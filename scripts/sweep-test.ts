@@ -375,11 +375,17 @@ check(
 const tonAddr = tonWallet(tonKp.publicKey).address.toString({ bounceable: false });
 check("ton: non-bounceable address starts with UQ", tonAddr.startsWith("UQ"), tonAddr);
 
+// `buildTonTransfer` defaults the message `valid_until` to the wall clock
+// (now + 60s), which is correct for a real transfer but makes the BOC depend on
+// when it is built. Pin it so "same inputs" really means the same bytes — this
+// is what the determinism assertion is about.
+const TON_VALID_UNTIL = 1_700_000_000;
 const tonCell = buildTonTransfer({
   seed: tonSeed,
   seqno: 0,
   toAddress: tonAddr,
   amount: 1_000_000_000n,
+  validUntil: TON_VALID_UNTIL,
 });
 const tonBocA = tonCell.toBoc({ idx: false }).toString("base64");
 const tonBocB = buildTonTransfer({
@@ -387,13 +393,20 @@ const tonBocB = buildTonTransfer({
   seqno: 0,
   toAddress: tonAddr,
   amount: 1_000_000_000n,
+  validUntil: TON_VALID_UNTIL,
 })
   .toBoc({ idx: false })
   .toString("base64");
 check("ton: transfer BOC is deterministic", tonBocA === tonBocB);
 check(
   "ton: different seqno yields a different signature",
-  buildTonTransfer({ seed: tonSeed, seqno: 1, toAddress: tonAddr, amount: 1_000_000_000n })
+  buildTonTransfer({
+    seed: tonSeed,
+    seqno: 1,
+    toAddress: tonAddr,
+    amount: 1_000_000_000n,
+    validUntil: TON_VALID_UNTIL,
+  })
     .toBoc({ idx: false })
     .toString("base64") !== tonBocA,
 );
