@@ -20,6 +20,11 @@ values: `EXTERNAL_REVIEW_REQUIRED`, `EXTERNAL_REVIEW_SCHEDULED`,
 > compatibility experiments, baseline stamping + drift detection, expanded
 > redaction, `role="alert"` form announcements). None of it grants an external
 > review. Every row below remains `EXTERNAL_REVIEW_REQUIRED`.
+>
+> **Follow-up (2026-11-29): unchanged — still open.** The legal pages now carry
+> the operator's published details and the R-06 CAPTCHA once-only gap was closed
+> in code, but **no external review has been granted**. Every row below remains
+> `EXTERNAL_REVIEW_REQUIRED`.
 
 Owner column: who must commission/own the review (not who performs it).
 
@@ -29,9 +34,9 @@ Owner column: who must commission/own the review (not who performs it).
 | XR-02 | Custody of funds & segregation | IgnisPayments is **custodial**: buyer deposits consolidate to an operator payout address. Segregation of merchant funds vs operator funds, and whether the custody model is disclosed correctly, need legal + financial review. | Public claims now custodial-consistent; `RISK_REGISTER` R-01/R-03 | Legal counsel + financial auditor | EXTERNAL_REVIEW_REQUIRED |
 | XR-03 | Key management (KMS/HSM), hot/cold split | Whether hot-wallet signing keys live in an adequate KMS/HSM, and the hot/cold threshold, must be validated by a security specialist against real infrastructure. | Custodial architecture documented; no live key review performed | Security specialist | EXTERNAL_REVIEW_REQUIRED |
 | XR-04 | Reconciliation & settlement proof | Merchant-credited amounts must reconcile to on-chain deposits; the reconciliation runbook has not been independently executed against real data. | Fee math centralized and unit-tested; runbook in `INCIDENT_RESPONSE.md` | External accountant | EXTERNAL_REVIEW_REQUIRED |
-| XR-05 | Legal classification of the service | Whether the product is a payment processor, money transmitter, or VASP in each operating jurisdiction is a legal determination. | Legal drafts + `LEGAL_REVIEW_CHECKLIST.md` with bracketed placeholders | Legal counsel | EXTERNAL_REVIEW_REQUIRED |
-| XR-06 | Privacy / data-protection (GDPR/DPDP) | Lawful basis, retention, and cross-border transfer for merchant and buyer data need a privacy counsel review. | Privacy policy draft marked pending; data-map needed | Legal counsel / DPO | EXTERNAL_REVIEW_REQUIRED |
-| XR-07 | AML / KYC program | Whether AML/KYC obligations apply and whether the implemented controls are sufficient is a regulatory question. | Not implemented; noted as out of scope for this program | Compliance officer | EXTERNAL_REVIEW_REQUIRED |
+| XR-05 | Legal classification of the service | Whether the product is a payment processor, money transmitter, or VASP in each operating jurisdiction is a legal determination. | Finalized policy copy with the operator's published details (`src/lib/company.ts`); pages remain `noindex`; `LEGAL_REVIEW_CHECKLIST.md` is the review pack | Legal counsel | EXTERNAL_REVIEW_REQUIRED |
+| XR-06 | Privacy / data-protection (GDPR/DPDP) | Lawful basis, retention, and cross-border transfer for merchant and buyer data need a privacy counsel review. | Privacy policy finalized (categories, 5-year retention, grievance contact); data-map still to be produced | Legal counsel / DPO | EXTERNAL_REVIEW_REQUIRED |
+| XR-07 | AML / KYC program | Whether AML/KYC obligations apply and whether the implemented controls are sufficient is a regulatory question. | AML/KYC policy drafted; the screening/monitoring controls it describes must be confirmed as actually operated | Compliance officer | EXTERNAL_REVIEW_REQUIRED |
 | XR-08 | Penetration test / adversarial security review | Automated tests cover primitives; a black-box pen-test of auth, session, refund, and withdrawal flows is still required. | Hardening shipped (2FA, revocable sessions, CSRF, CSP, rate limiting, logging) | Security firm | EXTERNAL_REVIEW_REQUIRED |
 | XR-09 | Smart-contract / on-chain settlement review | Token movements (sweeps, gas, refunds, swaps) should be reviewed by a chain-security reviewer before scaling volume. | Deterministic tests only; no live review | Blockchain security reviewer | EXTERNAL_REVIEW_REQUIRED |
 | XR-10 | Accessibility conformance (WCAG 2.2 AA) | Semantic fixes were applied, but conformance against a formal audit (screen reader, contrast, keyboard) has not been verified by a specialist. | Tables labelled, form labels associated, focus-visible styles; Round 4 automated axe/Lighthouse/heading-order evidence; see `docs/accessibility/ACCESSIBILITY_REPORT.md` | Accessibility auditor | EXTERNAL_REVIEW_REQUIRED |
@@ -49,7 +54,7 @@ Owner column: who must commission/own the review (not who performs it).
 
 ## Deployment Status
 
-- **Deployed this round?** **NO** (Round 5) — no review status changed.
-- **Live version:** `6976cdda-32bf-4670-be49-abfad6673149` (unchanged).
+- **Deployed this round?** **YES** — R-06 code fix and the legal-content release are live. No review status changed.
+- **Live version:** `d1ca9c51-dc8a-40d1-97db-e047b3666c65` (rollback `f82af645-41f5-476e-bcee-948138424199`).
 - **Production DB:** not modified.
 - **Rollback:** `docs/deployment/ROLLBACK_PLAN.md`.
