@@ -24,9 +24,8 @@ migration, no financial operation.
 ## 2. Cloudflare deployment configuration
 
 - **Worker:** `cryptopay` — `wrangler.jsonc`.
-- **Account:** `Smartkeysdaily@gmail.com's Account`, ID
-  `913aeea009c2973606d487abc57d6f68` (OAuth token in
-  `%APPDATA%\xdg.config\.wrangler\config\default.toml`; `wrangler whoami` green).
+- **Account:** `913aee…` (Cloudflare login *redacted*); OAuth token in
+  `%APPDATA%\xdg.config\.wrangler\config\default.toml`; `wrangler whoami` green.
 - **Routes:** `ignispayments.in` and `www.ignispayments.in` (custom domains);
   `workers_dev: false`. No `*.workers.dev` endpoint.
 - **Cron:** `*/5 * * * *`; vars `SWAP_ENABLED=true`, `AUTO_PAYOUT_ENABLED=true`,
@@ -45,7 +44,7 @@ migration, no financial operation.
 - `wrangler versions list` reports every version's `Source: Unknown
   (version_upload)` — i.e. **direct `wrangler` uploads**, not Cloudflare
   **Workers Builds** (which would show a git source). The author on every
-  version is `smartkeysdaily@gmail.com`.
+  version is the operator's Cloudflare login (*redacted*).
 - **Conclusion:** deployments are **manual**, run from `npm run cf:deploy`.
   There is no watcher that republishes this folder.
 - *Read-only limitation:* the Cloudflare dashboard's "Workers Builds / Git

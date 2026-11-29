@@ -40,6 +40,9 @@ should have meant. No production code changed.
 
 ## Blocker: branch protection needs GitHub Pro on a private repo
 
+> **Resolved the same day — see §Resolution below.** The operator chose to make
+> the repository public, which enables branch protection on the free tier.
+
 Attempting to enable protection on `master` returned **HTTP 403**:
 
 ```
@@ -65,14 +68,42 @@ operator explicitly asked to keep this repo **private**, so a server-side
    - CI runs on every push/PR and its result is visible, but a red run does **not
      block** a direct push to `master`.
 
+## Resolution (same day): repo made public → protection enabled
+
+On the operator's explicit decision, the repository was switched to **public**
+so GitHub's free-tier branch protection applies (it is not available for a
+private repo on the Free plan; Pro was deferred). With the repo public we
+enabled:
+
+- a **branch protection rule on `master`**: require a pull request, require the
+  CI checks (`Typecheck & unit tests`, `Production build`, `Cloudflare Worker
+  build`, `Postgres & webhook engine`, `Docker image`), require branches to be
+  up to date, block force-push and deletion, and require conversation
+  resolution;
+- **admin enforcement** — a direct push to `master` is rejected for everyone,
+  including the owner; changes go through a PR;
+- GitHub **secret scanning + push protection** (free for public repos).
+
+Before the switch, personal identifiers in docs (Cloudflare account id / login)
+were redacted; no real secrets were ever committed (verified: no
+`.env`/`.dev.vars`/keys; no token/key/API-key patterns).
+
+Trade-off, recorded honestly: the **source code is now public**. The
+zero-commission allowlist email in `src/lib/settlement.ts` is therefore public
+source; moving it to configuration is a future, behaviour-preserving change.
+Human *approval* of PRs is not required (single operator); add a second reviewer
+to require one.
+
 ## Status
 
-- **R-23:** substantially improved (remote + CI exist). Residual: no
-  required-check *enforcement*.
-- **R-21:** the *deploy* gate is in place and version-controlled; the
-  *branch-protection* half is **blocked on the GitHub plan**. Still
-  `PARTIALLY_RESOLVED`.
-- No score change: nothing here removes an external/custody/legal gate.
+- **R-23:** **resolved** — public remote, CI on every push/PR, required-check
+  enforcement on `master`.
+- **R-21:** **mitigated (enforced)** — the deploy gate (manual-only + typed
+  `DEPLOY` + local `IGNIS_CONFIRM_DEPLOY`) is version-controlled and `master` is
+  protected by required CI checks. Human approval not required (single
+  operator).
+- No score change: the external custody/legal/accounting gates (R-02/R-03/R-04,
+  XR-01…XR-11) are untouched.
 
 ## Security note
 

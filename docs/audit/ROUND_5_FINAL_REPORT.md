@@ -309,7 +309,7 @@ changed.
 
 - **Deployed this round?** **NO.**
 - **Target (unchanged, not used this round):** Cloudflare Workers via OpenNext —
-  worker `cryptopay`, account `913aeea009c2973606d487abc57d6f68`.
+  worker `cryptopay`, account `913aee…`.
 - **Live version:** `6976cdda-32bf-4670-be49-abfad6673149` (unchanged).
 - **Rollback target (if ever needed):** `e5bb3b26-d731-4683-a9a3-49fb431c7dd7`.
 - **Local vs live:** **local is ahead** — Round-5 changes are undeployed.

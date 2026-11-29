@@ -55,7 +55,7 @@ in professional English.
   `docs/audit/ROUND_4_FINAL_REPORT.md`.)*
 - **Target:** Cloudflare Workers via OpenNext — `npm run cf:deploy`
   - Worker: `cryptopay`
-  - Account: `913aeea009c2973606d487abc57d6f68` (OAuth: `smartkeysdaily@gmail.com`)
+  - Account: `913aee…` (Cloudflare login: *redacted*)
 - **Live version:** `d1ca9c51-dc8a-40d1-97db-e047b3666c65`. (Post-Round-6,
   operator-approved deploys on 2026-11-29: legal content → `f82af645-...`, then
   the R-06 CAPTCHA once-only fix → `d1ca9c51-...`.) Previous / **rollback
