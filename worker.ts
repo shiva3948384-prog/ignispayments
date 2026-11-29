@@ -218,9 +218,12 @@ async function loggedFetch(request, env, ctx) {
   const requestId = requestIdFrom(request);
   let status = 0;
 
-  // Install the error-tracking sink from the (already-populated) Worker env.
-  // A no-op unless `ERROR_TRACKING_DSN` is configured.
-  installErrorTracking();
+  // Install the error-tracking sink. Pass the Worker `env` bindings directly:
+  // OpenNext populates `process.env` only *inside* the Next handler, i.e. after
+  // this line runs, so on a cold isolate reading `process.env` here would miss
+  // the DSN on the very first request. `env` already carries the secrets
+  // (`ERROR_TRACKING_DSN`, ...). No-op unless a DSN is configured.
+  installErrorTracking(env);
 
   try {
     const response = await guardedFetch(request, env, ctx);
