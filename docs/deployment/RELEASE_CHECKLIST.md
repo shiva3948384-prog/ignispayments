@@ -21,7 +21,7 @@ stands: no automatic production deploy.
       type-check step overflow the stack.)
 - [ ] `npm test` → all offline files pass (currently **17/17 files**, incl. the
       isolation guard). **No test disabled.**
-- [ ] `npm run isolation-test` → 59 assertions pass (env isolation guard; asserts
+- [ ] `npm run isolation-test` → 60 assertions pass (env isolation guard; asserts
       every app/DB harness calls `assertIsolatedDatabase()`).
 - [ ] `npm run migration-test` → 39 assertions pass (isolated SQLite).
 - [ ] `npm run postgres-test` → real throw-away PostgreSQL; **52 checks** pass
@@ -94,7 +94,10 @@ stands: no automatic production deploy.
 - [ ] `npm run cf:secrets` if secrets changed (never commit them).
 - [ ] `npm run cf:deploy` (build + deploy) — or staging first, then prod. In this
       repo `cf:deploy` is gated by the operator and is **never** run in a
-      "no-deploy" round.
+      "no-deploy" round. It now refuses to build/upload unless
+      `IGNIS_CONFIRM_DEPLOY=DEPLOY` is set (Round 6 confirmation gate,
+      `scripts/require-deploy-confirmation.mjs`), so an accidental keystroke
+      cannot reach production.
 - [ ] Record the new version id.
 
 ## 6. Post-deploy smoke (production, read-only / non-financial)

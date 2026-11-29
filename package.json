@@ -54,7 +54,7 @@
     "db:edge-functions": "node scripts/apply-edge-functions.mjs",
     "cf:build": "opennextjs-cloudflare build",
     "cf:preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
-    "cf:deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+    "cf:deploy": "node scripts/require-deploy-confirmation.mjs && opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "cf:secrets": "node scripts/push-worker-secrets.mjs",
     "cf:typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
     "cf:devvars": "node scripts/gen-dev-vars.mjs"

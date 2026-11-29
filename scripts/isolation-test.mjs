@@ -73,6 +73,12 @@ for (const name of ["verify", "verify:fast", "test", "build", "build:prod"]) {
 check("verify runs the full PostgreSQL harness", /postgres-test/.test(pkg.scripts.verify ?? ""));
 check("verify runs the real-Postgres rate-limit harness", /ratelimit-pg-test/.test(pkg.scripts.verify ?? ""));
 check("CI workflow does not invoke the deploy script", !/npm run cf:deploy/.test(ci));
+// A manual `npm run cf:deploy` must pass an explicit confirmation gate before it
+// can build/upload to production (R-21).
+check(
+  "cf:deploy requires an explicit confirmation guard",
+  /require-deploy-confirmation/.test(pkg.scripts["cf:deploy"] ?? ""),
+);
 // The Next build type-check can overflow the default Node stack
 // non-deterministically; every build entrypoint must raise it.
 check(

@@ -102,11 +102,12 @@ closed by code and are not claimed as complete.
 | Was | Now |
 |---|---|
 | Rate limiter proven only with a mock store | **real-PostgreSQL HTTP integration, 24/24** |
-| Isolation guard opt-in (imported but not called in E2E) | **enforced for every app/DB harness (59 guard assertions)** |
+| Isolation guard opt-in (imported but not called in E2E) | **enforced for every app/DB harness (60 guard assertions)** |
 | Lighthouse counts read as "16 vs 8" | **documented as two different suites** |
 | Mobile-home score rounding unexplained | **raw-vs-rounded explained; both now 100** |
-| Stale doc counts (29/42/51/217/813) | **reconciled (59/52/218/830)** |
+| Stale doc counts (29/42/51/217/813) | **reconciled (60/52/218/831)** |
 | `next build` type-check intermittent stack overflow | **`--stack-size=8192` on all build entrypoints + guard** |
+| Accidental `npm run cf:deploy` could reach production | **local confirmation gate (`IGNIS_CONFIRM_DEPLOY=DEPLOY`) + guard assertion** |
 
 ---
 

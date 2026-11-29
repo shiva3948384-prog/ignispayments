@@ -75,7 +75,7 @@ asserts both facts so a future edit cannot quietly add a real deploy to CI.
 `wallet*.json`, `seed*.txt`, `mnemonic*.txt`, `*.bak`, `*.dump`, `*.sqlite*`,
 `prisma/dev.db*`, `.e2e/`, `.open-next/`, `.wrangler/` and coverage output.
 
-## 3. The guard test — `scripts/isolation-test.mjs` (59 assertions, Round 6)
+## 3. The guard test — `scripts/isolation-test.mjs` (60 assertions, Round 6)
 
 Runs offline, prints no secrets, and fails the suite if any of the following
 regresses:
@@ -105,7 +105,7 @@ now fails if isolation breaks.**
 
 | Command | Result |
 |---|---|
-| `node scripts/isolation-test.mjs` | **59/59 passed** (Round 6; 42 in Round 5) |
+| `node scripts/isolation-test.mjs` | **60/60 passed** (Round 6; 42 in Round 5) |
 | `npm test` (17 files) | all pass (isolation file included) |
 | `npm run build` | PASS |
 
@@ -127,7 +127,7 @@ now fails if isolation breaks.**
 | Auto-deploy-on-push removed | **RESOLVED_AND_VERIFIED** |
 | CI proven non-deploying | **RESOLVED_AND_VERIFIED** |
 | Ignore rules hardened | **IMPLEMENTED** (verified by guard test) |
-| Isolation regression guard in `npm test` | **RESOLVED_AND_VERIFIED** (59/59) |
+| Isolation regression guard in `npm test` | **RESOLVED_AND_VERIFIED** (60/60) |
 | Production secrets never loaded by tests | **RESOLVED_AND_VERIFIED** (guard + stripped env) |
 | Every app/DB harness calls the guard (R6) | **RESOLVED_AND_VERIFIED** (static wiring assertion) |
 | No verify/CI step executes a deploy (R6) | **RESOLVED_AND_VERIFIED** |

@@ -18,7 +18,7 @@
 | Gate | Command | Result |
 |---|---|---|
 | Type checking | `npx tsc --noEmit` | **PASS** (exit 0) |
-| Automated tests | `npm test` | **PASS - 17/17 files, 830 assertions** (Round 6; 813 at Round 5; 729 at Round 4) |
+| Automated tests | `npm test` | **PASS - 17/17 files, 831 assertions** (Round 6; 813 at Round 5; 729 at Round 4) |
 | SEO regression | `npm run seo-test` | **PASS — 164 assertions** |
 | Production build | `npm run build` | **PASS** — `/manifest.webmanifest`, `/robots.txt`, `/sitemap.xml` present; middleware builds |
 

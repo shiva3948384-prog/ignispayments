@@ -25,7 +25,7 @@ defect, and re-ran the entire gate.
 | Headline | Result |
 |---|---|
 | Full `npm run verify` | **PASS (exit 0)** — typecheck → 17 offline files → Postgres → HTTP rate limit → **real-Postgres rate limit** → build → browser + Lighthouse |
-| Offline unit/integration | **830 assertions / 17 files**, 0 failed |
+| Offline unit/integration | **831 assertions / 17 files**, 0 failed |
 | Browser E2E | **218 / 218**, 0 failed, 0 skipped |
 | Real PostgreSQL | **52 / 52** |
 | Rate-limit HTTP (mock store) | **25 / 25** |
@@ -59,8 +59,8 @@ them explicitly so the same number is never double-counted.
 
 | Suite | Command | Count | Notes |
 |---|---|---:|---|
-| Offline unit/integration | `npm test` | **830** (17 files) | includes the isolation guard |
-| — Isolation guard | `npm run isolation-test` | **59** | subset of the 17 files |
+| Offline unit/integration | `npm test` | **831** (17 files) | includes the isolation guard |
+| — Isolation guard | `npm run isolation-test` | **60** | subset of the 17 files |
 | — Migration (SQLite) | `npm run migration-test` | 39 | subset |
 | — Contract drift | `npm run contract-test` | 76 | subset |
 | — SEO | `npm run seo-test` | 164 | subset |
@@ -76,7 +76,7 @@ them explicitly so the same number is never double-counted.
 (16 combos, authoritative); `verify`/`e2e:full` audits 8 pages in **mobile only**
 with **1 run** (8 combos, smoke-level). They are not a contradiction and are not
 summed together. Per-suite counts above are never added across rows that overlap
-(e.g. SEO 164 is already inside the 830).
+(e.g. SEO 164 is already inside the 831).
 
 ---
 
@@ -143,7 +143,7 @@ No secret value was read or printed. Improvements:
 - New `ratelimit-postgres-e2e.mjs` calls it before starting either instance.
 - `scripts/isolation-test.mjs` now **statically asserts** that every app/DB
   harness imports the helper **and calls** it, and that no `verify`/`build`
-  script and no CI step invokes a deploy — **59 assertions** (was 42).
+  script and no CI step invokes a deploy — **60 assertions** (was 42).
 
 Detail: `docs/testing/ENVIRONMENT_ISOLATION_REPORT.md`.
 
@@ -189,6 +189,11 @@ Detail: `docs/testing/BROWSER_TEST_REPORT.md`.
 - New guard assertions: no `verify`/`build` script contains a deploy command; CI
   does not invoke `cf:deploy`; `verify` includes both rate-limit harnesses and
   the Postgres harness.
+- **New local deploy confirmation gate:** `npm run cf:deploy` now runs
+  `scripts/require-deploy-confirmation.mjs` first and refuses to build/upload
+  unless `IGNIS_CONFIRM_DEPLOY=DEPLOY` is set (guard-tested). This blocks an
+  accidental local keystroke from reaching production; the GitHub path is
+  unchanged (already `workflow_dispatch` + typed `DEPLOY`).
 - **New reliability fix (R6-F11):** `next build`'s internal type-check was
   observed overflowing the default Node stack (`Maximum call stack size
   exceeded`) **intermittently**; Round 5 had hardened only `npm run typecheck`.
@@ -204,7 +209,7 @@ Detail: `docs/testing/BROWSER_TEST_REPORT.md`.
 
 ```
 typecheck (clean)
-→ npm test                       17/17 files, 830 assertions
+→ npm test                       17/17 files, 831 assertions
 → postgres-test                  52/52
 → ratelimit-http-test            25/25
 → ratelimit-pg-test              24/24   (new)
@@ -250,6 +255,7 @@ inconsistency, rounding, stale docs) are **resolved**.
 ## 14. Files changed in Round 6
 
 - Code/tests: `scripts/ratelimit-postgres-e2e.mjs` (new),
+  `scripts/require-deploy-confirmation.mjs` (new),
   `scripts/e2e-browser.mjs`, `scripts/e2e-run.mjs`,
   `scripts/ratelimit-http-e2e.mjs`, `scripts/postgres-integration.mjs`,
   `scripts/isolation-test.mjs`, `package.json` (+ lockfile).

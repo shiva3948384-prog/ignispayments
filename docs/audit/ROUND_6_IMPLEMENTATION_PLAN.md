@@ -104,7 +104,7 @@ During execution two items changed shape and one was newly discovered:
   typecheck`. All build entrypoints now run Next with `--stack-size=8192`, and
   the isolation guard asserts it.
 - **R6-F03 / F04 / F05 / F06 / F07 closed:** real-Postgres HTTP limiter (24/24),
-  universal guard wiring (59 assertions), measurement taxonomy, raw-vs-rounded
+  universal guard wiring (60 assertions), measurement taxonomy, raw-vs-rounded
   explanation, and stale-doc fixes.
 - **R6-F02 statuses recorded per advisory:** `zod`/`@ton/ton`
   `UPSTREAM_BLOCKED`; the Prisma chain `DEFERRED`; `npm audit fix` explicitly
