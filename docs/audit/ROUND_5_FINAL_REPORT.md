@@ -204,8 +204,15 @@ Created: `ROUND_5_FINAL_REPORT.md`, `ROUND_5_IMPLEMENTATION_PLAN.md`,
 | Lighthouse (multi) | `npm run lighthouse:multi` | **16/16 combos, median of 3** |
 | Production build | `npm run build` | **PASS** |
 | Dependency audit | `npm audit` | **6 high, 0 moderate, 0 critical** (triaged) |
+| Full gate | `npm run verify` | **PASS** — typecheck → 17 test files → Postgres 51 → rate-limit 25 → build → browser 217 + 8-page Lighthouse, exit 0 |
 
 **Failed: 0. Skipped: 0. Disabled: 0.**
+
+Final `npm run verify` on the finished tree: **PASS (exit 0)** — typecheck,
+17/17 test files, real-Postgres **51/51**, HTTP rate-limit **25/25**, production
+build, browser **217/217**, and the 8-page Lighthouse lab audit (**8/8**).
+Local repository: `master`, commits `49e63d4` → `dc5dcc1`, **no remote, nothing
+pushed**.
 
 ### 4.1 Regression notes (issues found and fixed while running the gate)
 
