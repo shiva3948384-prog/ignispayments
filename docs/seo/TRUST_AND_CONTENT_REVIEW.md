@@ -40,14 +40,16 @@ The site does **not** claim, and the code does not emit:
 
 ## 4. Legal & compliance trust
 
-- Seven policy pages + a merchant agreement ship as **clearly-marked drafts** with
-  bracketed placeholders (`src/lib/company.ts`, `isPlaceholder: true`).
+- Seven policy pages + a merchant agreement now carry the operator's **published
+  details** (IgnisPayments, Agra, India; `hello@ignispayments.in`; phone
+  `9557825058`) from `src/lib/company.ts` (`isPlaceholder: false`) — no bracketed
+  placeholders remain.
 - **These pages are `noindex`** and excluded from the sitemap while unreviewed, so
   unreviewed legal text never enters the search index. They remain *crawlable* so
   a crawler can read the `noindex`.
 - Publication to the index is gated on
   `docs/compliance/LEGAL_REVIEW_CHECKLIST.md` and the external legal review
-  (XR-02). The code will not invent entity, registration, address, phone, or
+  (XR-05). The code will not invent entity, registration, address, phone, or
   support-inbox details.
 
 ## 5. Third-party / comparative content
@@ -76,9 +78,10 @@ The site does **not** claim, and the code does not emit:
 
 | Ref | Item | Why it blocks |
 |---|---|---|
-| XR-02 | Legal/regulatory classification + policy sign-off | Only a qualified reviewer can approve; until then legal pages stay drafts + `noindex`. |
-| XR-03 | Custody / key-management review | Nothing money-movement-related may be claimed as safe. |
-| XR-05 | Privacy regime confirmation | Retention/cross-border statements cannot be finalised. |
+| XR-05 | Legal/regulatory classification + policy sign-off | Only a qualified reviewer can approve; until then legal pages stay `noindex`. |
+| XR-02 | Custody of funds & segregation review | Nothing money-movement-related may be claimed as safe. |
+| XR-03 | Key management (KMS/HSM), hot/cold split | Custodial key handling has had no independent review. |
+| XR-06 | Privacy / data-protection confirmation | Retention/cross-border statements cannot be finalised without counsel. |
 | XR-05 (input) | Legal classification needs real business details | The operator must supply a verified entity, registration number, address and support contact; the code will not invent them. Feeds the XR-05 determination. |
-| XR-07 | AML / KYC program | Whether AML/KYC obligations apply is a regulatory question; no program is implemented. |
+| XR-07 | AML / KYC program | Whether AML/KYC obligations apply is a regulatory question; confirm the policy's controls are actually operated. |
 | — | Real ranking/traffic outcomes | Require real Search Console data (see [`SEARCH_CONSOLE_GUIDE.md`](./SEARCH_CONSOLE_GUIDE.md)). |

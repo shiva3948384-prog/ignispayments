@@ -42,8 +42,8 @@ Source: `docs/security/CSP_EVALUATION.md` §10.
 | ID | Action | Blocked on | Status |
 |---|---|---|---|
 | C1 | Stamp the production `_prisma_migrations` baseline (`prisma migrate resolve --applied 0001_baseline`) | approved maintenance window | **BLOCKED** |
-| C3 | Create a remote repo + CI + branch protection | operator decision; **no push** in Rounds 4–6 | **BLOCKED** |
-| C4 | First approved production deploy of the current candidate | operator approval; Round 3 deploy is recorded as a process failure | **BLOCKED** |
+| C3 | Create a remote repo + CI + branch protection | branch protection is unavailable on the GitHub plan (private repo needs GitHub Pro) | **PARTIALLY_RESOLVED** (2026-11-29) — private remote `github.com/shiva3948384-prog/ignispayments` + `.github/workflows/ci.yml` now live; required-check enforcement blocked. See `REMOTE_CI_SETUP_2026-11-29.md` |
+| C4 | First approved production deploy of the current candidate | — | **DONE** (2026-11-29) — deployed on explicit operator approval (legal release + R-06 fix); live `d1ca9c51-dc8a-40d1-97db-e047b3666c65` |
 
 > **Already applied (not open):** the production `RateLimit` table and
 > `rate_limit_hit` function were created additively on 2026-11-29 (Round 3) and
@@ -81,16 +81,17 @@ Source: `docs/performance/LIGHTHOUSE_REPORT.md`, `docs/seo/FINAL_SEO_REPORT.md`.
 
 `docs/audit/EXTERNAL_REVIEW_REGISTER.md` — **XR-01 … XR-11, all open**:
 
-1. Legal / regulatory classification and licensing (XR-02).
-2. Financial custody, key management (KMS/HSM), wallet policy, segregation (XR-05).
-3. Double-entry accounting / reconciliation review (XR-01/XR-04, FIND-LEDGER-01).
-4. Privacy regime and data-retention/cross-border (XR-03).
-5. Independent penetration test (XR-06).
-6. On-chain settlement review (XR-07).
-7. Formal WCAG 2.2 AA audit (XR-10).
-8. Independent review of the bespoke auth/session/2FA stack (XR-11).
-9. AML/KYC obligations (XR-08).
-10. Operator-supplied real business/entity details (XR-09).
+1. Accounting integrity / double-entry ledger (XR-01, FIND-LEDGER-01).
+2. Custody of funds & segregation (XR-02).
+3. Key management KMS/HSM, hot/cold split (XR-03).
+4. Reconciliation & settlement proof (XR-04).
+5. Legal / regulatory classification and licensing (XR-05).
+6. Privacy / data-protection, retention, cross-border (XR-06).
+7. AML / KYC program (XR-07).
+8. Independent penetration test / adversarial review (XR-08).
+9. On-chain (smart-contract) settlement review (XR-09).
+10. Formal WCAG 2.2 AA audit (XR-10).
+11. Independent review of the bespoke auth/session/2FA stack (XR-11).
 
 **Any money-movement change remains blocked pending #2/#3.** These cannot be
 closed by code and are not claimed as complete.
@@ -113,7 +114,9 @@ closed by code and are not claimed as complete.
 
 ## Deployment Status
 
-- **Deployed this round?** **NO** (Round 6) — this is an actions list.
-- **Live version:** `6976cdda-32bf-4670-be49-abfad6673149` (unchanged).
+- **Deployed this round?** **YES** (2026-11-29, operator-approved) — legal-content
+  release + R-06 CAPTCHA fix are live. The remaining actions in this list are
+  unchanged by that deploy.
+- **Live version:** `d1ca9c51-dc8a-40d1-97db-e047b3666c65` (rollback `f82af645-41f5-476e-bcee-948138424199`).
 - **Production DB:** not contacted or modified.
 - **Rollback:** `docs/deployment/ROLLBACK_PLAN.md`.

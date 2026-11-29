@@ -178,8 +178,8 @@ denominator mislabelled as `/100`); it is corrected here and not carried forward
 | Core Web Vitals — field (INP / real users, CrUX) | **FIELD_DATA_UNAVAILABLE** (offline; no field data) |
 | Search Console verification & sitemap submission | **EXTERNAL_REVIEW_REQUIRED** (manual, owner's account) |
 | Backlinks / off-page authority | **EXTERNAL** (marketing, not code) |
-| Legal pages indexable | **BLOCKED** on XR-02 legal review |
-| Production deployment | **LIVE VERIFIED** — `6976cdda-32bf-4670-be49-abfad6673149` (2026-11-29) |
+| Legal pages indexable | **BLOCKED** on XR-05 legal review |
+| Production deployment | **LIVE VERIFIED** — `d1ca9c51-dc8a-40d1-97db-e047b3666c65` (2026-11-29) |
 
 ### 8.1 Round 5 note — denominators and what is measured
 
@@ -195,7 +195,7 @@ denominator mislabelled as `/100`); it is corrected here and not carried forward
   number is not a field number and is never reported as one.
 - External SEO items are unchanged: Search Console, backlinks and the legal
   review stay `EXTERNAL_REVIEW_REQUIRED`/`EXTERNAL`. **XR-10 (accessibility) and
-  XR-02 (legal) remain open**.
+  XR-05 (legal) remain open**.
 
 ## 9. Recommended next steps (outside this round)
 
@@ -204,7 +204,7 @@ denominator mislabelled as `/100`); it is corrected here and not carried forward
 2. ~~Run a Lighthouse/CWV pass from a real browser session~~ **Done (Round 4/5)** —
    see `docs/performance/LIGHTHOUSE_REPORT.md`. Remaining: collect **field/CrUX**
    data once the site has real traffic.
-3. Complete the external legal review (XR-02); only then move the legal pages
+3. Complete the external legal review (XR-05); only then move the legal pages
    from `NOINDEX_ROUTES` to `PUBLIC_ROUTES`.
 4. Start an off-page/backlink program (external marketing).
 

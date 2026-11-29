@@ -1,5 +1,4 @@
 import path from "node:path";
-import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
 
 const isProd = process.env.NODE_ENV === "production";
 
@@ -118,5 +117,14 @@ const nextConfig = {
 export default nextConfig;
 
 // Make Cloudflare bindings available to `next dev` so local development matches
-// the Worker runtime. No-op outside the dev server.
-void initOpenNextCloudflareForDev();
+// the Worker runtime.
+//
+// This must NOT run during `next build`: `initOpenNextCloudflareForDev` loads
+// `wrangler` (and its native `workerd` binary), which is pointless for a
+// production build and fails to relocate on musl (Alpine / Docker). Loading it
+// lazily and only in the dev server keeps `next build` free of the edge runtime.
+if (process.env.NODE_ENV === "development") {
+  void import("@opennextjs/cloudflare").then(({ initOpenNextCloudflareForDev }) => {
+    void initOpenNextCloudflareForDev();
+  });
+}

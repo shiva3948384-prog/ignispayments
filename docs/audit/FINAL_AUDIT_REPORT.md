@@ -524,7 +524,7 @@ Still open (require approval or an external party):
 7. **SEO (done in R3):** technical SEO is implemented and tested. Still external:
    run `docs/seo/SEARCH_CONSOLE_GUIDE.md` after an approved deploy, submit the
    sitemap once, collect real **field** CWV, and start an off-page/backlink
-   program. Legal pages stay `noindex` until XR-02 sign-off.
+   program. Legal pages stay `noindex` until XR-05 sign-off.
 
 ---
 

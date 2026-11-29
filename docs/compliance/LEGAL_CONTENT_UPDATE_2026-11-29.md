@@ -50,7 +50,7 @@ Code changes:
 
 ## Still required
 
-- Qualified legal review (XR-02, XR-05) of the finalized copy for the operating
+- Qualified legal review (XR-05 legal, XR-06 privacy) of the finalized copy for the operating
   jurisdiction, in particular the AML/licensing and consumer-law positions.
 - Before indexing: move the legal routes from `NOINDEX_ROUTES` to
   `PUBLIC_ROUTES` and remove `robots: { index: false }` from each page in the

@@ -43,14 +43,14 @@ touched.
 
 | Risk | Why code cannot close it |
 |---|---|
-| R-02 legal review | Needs a qualified lawyer (XR-02); pages stay `noindex`. |
-| R-03 custody / key management | Independent financial-security review (XR-05). |
+| R-02 legal review | Needs a qualified lawyer (XR-05); pages stay `noindex`. |
+| R-03 custody / key management | Independent financial-security review (XR-02 custody, XR-03 keys). |
 | R-04 ledger / reconciliation | Independent accounting review (XR-01/XR-04). |
 | R-05 dependency advisories | Upstream: `@ton/ton` pins `zod ^3`, Prisma 7 pins `effect@3.20.0`. `npm audit fix` would *downgrade* Prisma — rejected. |
 | R-08 / R-22 migration stamp | Requires an approved production maintenance window. |
 | R-10 CSP `script-src 'unsafe-inline'` | A nonce/hash policy forces dynamic rendering (loses static/edge caching); documented trade-off, already guarded by a provenance test. |
 | R-15 single operator | Operational staffing, not code. |
-| R-21 / R-23 remote CI, branch protection, approval gate | Operator decision — this repo has no remote and nothing is pushed. |
+| R-21 / R-23 remote CI, branch protection, approval gate | Remote + CI now exist (private repo, `master`); branch protection is blocked on the GitHub plan (private repo needs GitHub Pro). See `REMOTE_CI_SETUP_2026-11-29.md`. |
 | R-25 / D1 / D2 error tracking | Blocked on operator authorisation + account. |
 | R-01/R-11/R-12/R-14/R-17/R-18/R-19/R-20/R-24 | Already mitigated / resolved / controlled. |
 | XR-01…XR-11 | External reviews, all still open. |

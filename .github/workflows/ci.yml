@@ -36,6 +36,15 @@ jobs:
     name: Production build
     runs-on: ubuntu-latest
     needs: test
+    env:
+      # Build-time placeholders ONLY. The production build evaluates API routes
+      # that read these at import time; the real values come from the runtime
+      # environment / Worker secrets. Same values as the `edge` and `database`
+      # jobs below.
+      APP_URL: http://localhost:3000
+      APP_SECRET: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+      WALLET_MNEMONIC: abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about
+      NETWORK: mainnet
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

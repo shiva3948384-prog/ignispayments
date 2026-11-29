@@ -59,4 +59,4 @@ Last updated: 2026-11-28 (**Round 3 — Advanced SEO**)
 - Real index coverage, rankings, traffic, Core Web Vitals field data → require
   live Search Console (external).
 - Backlink acquisition → ongoing marketing, not code.
-- Legal-page indexability → blocked on XR-02 legal review.
+- Legal-page indexability → blocked on XR-05 legal review.

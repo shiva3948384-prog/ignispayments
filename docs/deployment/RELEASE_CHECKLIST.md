@@ -58,7 +58,7 @@ stands: no automatic production deploy.
 - [ ] `robots.txt` still disallows `/api/ /dashboard /admin /pay/ /link/ /demo`
       and references the sitemap.
 - [ ] No fabricated ratings/addresses/claims in structured data.
-- [ ] Legal pages are **not** moved into `PUBLIC_ROUTES` before XR-02 sign-off.
+- [ ] Legal pages are **not** moved into `PUBLIC_ROUTES` before XR-05 sign-off.
 
 ## 3. Security
 - [ ] Security headers / CSP unchanged or improved (`next.config.mjs`).
@@ -121,7 +121,7 @@ stands: no automatic production deploy.
 - Do **not** submit / re-submit the sitemap as part of a deploy. Search Console
   setup and sitemap submission are deliberate, manual actions
   (`docs/seo/SEARCH_CONSOLE_GUIDE.md`), taken only when marketing is ready.
-- Do **not** make the unreviewed legal pages indexable before XR-02 sign-off.
+- Do **not** make the unreviewed legal pages indexable before XR-05 sign-off.
 - Do **not** change prices, wallets, or balances as part of a release.
 - Do **not** enable live financial automation (payouts/sweeps) without an
   explicit, separate decision and custody review.

@@ -33,15 +33,20 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
 ENV NEXT_TELEMETRY_DISABLED=1
-# Satisfy any build-time env reads. This value is never used at runtime — the
-# runner image gets the real DATABASE_URL from compose.
-ENV DATABASE_URL="postgresql://build:build@localhost:5432/build"
+# Satisfy any build-time env reads. These values are never used at runtime — the
+# runner image gets the real values from compose / the environment.
+ENV DATABASE_URL="postgresql://build:build@localhost:5432/build" \
+    APP_URL="https://example.workers.dev" \
+    APP_SECRET="build-only-placeholder-0123456789abcdef0123456789abcdef" \
+    WALLET_MNEMONIC="abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about" \
+    NETWORK="mainnet"
 # Production talks to Postgres, so generate that client and build the standalone
 # server bundle. (scripts/postgres-schema.mjs derives the Postgres schema from
-# the SQLite one.)
+# the SQLite one.) Use the documented `--stack-size` flag: the project's type
+# check intermittently overflows the default V8 stack without it.
 RUN node scripts/postgres-schema.mjs \
  && npx prisma generate --schema prisma/schema.postgres.prisma \
- && npx next build
+ && node --stack-size=8192 ./node_modules/next/dist/bin/next build
 
 ########################
 # 3. runner
