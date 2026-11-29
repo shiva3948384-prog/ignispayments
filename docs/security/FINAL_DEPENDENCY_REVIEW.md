@@ -1,6 +1,6 @@
 # IgnisPayments — Final Dependency Security Review
 
-**Round:** 4 (initial review) + 5 (isolated compatibility assessment)
+**Round:** 4 (initial review) + 5 (isolated compatibility assessment) + 6 (per-advisory re-assessment)
 **Date:** 2026-11-29
 **Scope:** the complete production dependency graph (`dependencies` + `devDependencies`)
 and the six remaining high-severity advisories carried over from Round 2.
@@ -229,11 +229,50 @@ Round-4 *assumption* that the upgrades are viable with **executed evidence**.
 | Zero unresolved *exploitable* vulnerabilities | **RESOLVED_AND_VERIFIED** |
 | Zero open advisories (report count) | **PARTIALLY_RESOLVED** (2 upstream roots) |
 
+## 11. Round 6 — per-advisory re-assessment
+
+Re-run on 2026-11-29 against the live GitHub Advisory Database and the current
+registry. `npm audit` is unchanged (**6 high, 0 moderate, 0 critical**; 639 deps,
+`--omit=dev` identical). New this round: `npm audit fix --dry-run` was inspected
+and **rejected** (see below).
+
+| # | Package | Installed | First patched | Genuine remediation | Status |
+|---|---------|-----------|---------------|---------------------|--------|
+| 1 | `zod` | 3.25.76 | `4.6.6` | zod 4 major — but `@ton/ton@16.3.0` (latest) pins `zod ^3.21.4` | **UPSTREAM_BLOCKED** |
+| 2 | `@ton/ton` | 16.3.0 | — (via zod) | none until `@ton/ton` allows zod 4 | **UPSTREAM_BLOCKED** |
+| 3 | `prisma` | 6.19.3 | `7.10.1` | Prisma 7 major migration | **DEFERRED** |
+| 4 | `@prisma/config` | 6.19.3 | (follows prisma) | ships with Prisma 7 | **DEFERRED** |
+| 5 | `deepmerge-ts` | 7.1.5 | `8.0.0` | transitive; pinned by `@prisma/config` 6.x | **DEFERRED** |
+| 6 | `effect` | 3.21.0 | `>3.22.0` | transitive; pinned by `@prisma/config` 6.x | **DEFERRED** |
+
+**Why `npm audit fix` was rejected.** `npm audit fix --dry-run` claims a fix is
+available, but the plan it prints **downgrades `prisma` 6.19.3 → 6.12.0**, removes
+26 packages and "changes" 8 — i.e. it *avoids* the advisory range
+(`@prisma/config >=6.13.0-dev.1`) by moving the ORM **backwards**, not forwards.
+That is not a remediation and would drop bug/security fixes already in 6.19.x. It
+was therefore not run. `npm audit fix --force` was likewise not run, and no
+`overrides` entry was added for these packages (an override on `deepmerge-ts`/
+`effect`/`zod` would risk the financial/encoding libraries without review).
+
+**Note on the Prisma-7 path.** Even `@prisma/config@7.10.1` (the first
+non-vulnerable `prisma`) still depends on `effect@3.20.0`, which is inside the
+advisory range `<=3.22.0`. So a Prisma major alone may **not** clear advisory #6;
+that row needs its own upstream check when the migration is planned.
+
+**Safe update applied this round:** `wrangler 4.169.0 → 4.169.1` (devDependency,
+no advisory; unrelated to the six). No runtime/dependency resolution changed.
+
+**Exposure (unchanged):** all four Prisma-chain packages are build/CLI-time only
+(the Worker uses PostgREST, not Prisma engines), and `zod` is reachable only
+through `@ton/ton` TON address parsing under a 1 MB body cap with no
+attacker-controlled unconstrained array schema. No reported path is reachable at
+runtime.
+
 ---
 
 ## Deployment Status
 
-- **Deployed this round?** **NO** — Round 4 is an isolated development round.
+- **Deployed this round?** **NO** — Round 6 is an isolated verification round.
 - **Live version:** `6976cdda-32bf-4670-be49-abfad6673149` (unchanged; no deploy performed).
 - **Dependency changes:** applied to the local working tree only; **not** uploaded to production.
 - **Pending production actions:** none from this review (upgrades still deferred).

@@ -4,9 +4,9 @@
   "private": true,
   "scripts": {
     "dev": "next dev -p 3000",
-    "build": "prisma generate && next build",
-    "build:next": "next build",
-    "build:prod": "node scripts/postgres-schema.mjs && prisma generate --schema prisma/schema.postgres.prisma && next build",
+    "build": "prisma generate && node --stack-size=8192 ./node_modules/next/dist/bin/next build",
+    "build:next": "node --stack-size=8192 ./node_modules/next/dist/bin/next build",
+    "build:prod": "node scripts/postgres-schema.mjs && prisma generate --schema prisma/schema.postgres.prisma && node --stack-size=8192 ./node_modules/next/dist/bin/next build",
     "start": "next start -p 3000",
     "start:prod": "node .next/standalone/server.js",
     "db:push": "prisma db push",
@@ -44,8 +44,9 @@
     "lighthouse:multi": "node scripts/e2e-run.mjs --lighthouse --lighthouse-multi",
     "isolation-test": "node scripts/isolation-test.mjs",
     "ratelimit-http-test": "node scripts/ratelimit-http-e2e.mjs",
+    "ratelimit-pg-test": "node scripts/ratelimit-postgres-e2e.mjs",
     "verify:fast": "npm run typecheck && npm test && npm run build",
-    "verify": "npm run typecheck && npm test && npm run postgres-test && npm run ratelimit-http-test && npm run build && npm run e2e:full",
+    "verify": "npm run typecheck && npm test && npm run postgres-test && npm run ratelimit-http-test && npm run ratelimit-pg-test && npm run build && npm run e2e:full",
     "captcha-live": "node scripts/captcha-live.mjs",
     "readiness-live": "node scripts/readiness-live.mjs",
     "edge-db-test": "node --env-file-if-exists=.env --import tsx scripts/edge-db-test.ts",
@@ -89,7 +90,7 @@
     "prisma": "^6.2.1",
     "tsx": "^4.23.15",
     "typescript": "^5.7.3",
-    "wrangler": "^4.169.0"
+    "wrangler": "^4.169.1"
   },
   "overrides": {
     "postcss": "^8.5.34"

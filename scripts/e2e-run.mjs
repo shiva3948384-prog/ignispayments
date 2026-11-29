@@ -43,7 +43,7 @@ function runNode(args, extraEnv = {}) {
 }
 
 function baseEnv() {
-  return syntheticE2eEnv(process.env, {
+  const env = syntheticE2eEnv(process.env, {
     DATABASE_URL: dbUrl,
     APP_URL: BASE,
     APP_SECRET: "e2e-only-synthetic-app-secret-0123456789abcdef0123456789",
@@ -57,6 +57,9 @@ function baseEnv() {
     SUPABASE_ANON_KEY: "e2e-anon-key",
     SUPABASE_SERVICE_ROLE_KEY: "e2e-service-role-key",
   });
+  // Refuse to start the suite if the effective environment is not local.
+  assertIsolatedDatabase(env, { context: "e2e-run" });
+  return env;
 }
 
 async function waitForHealth(timeoutMs = 120000) {

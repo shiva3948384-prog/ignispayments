@@ -21,20 +21,23 @@ stands: no automatic production deploy.
       type-check step overflow the stack.)
 - [ ] `npm test` → all offline files pass (currently **17/17 files**, incl. the
       isolation guard). **No test disabled.**
-- [ ] `npm run isolation-test` → 42 assertions pass (env isolation guard).
+- [ ] `npm run isolation-test` → 59 assertions pass (env isolation guard; asserts
+      every app/DB harness calls `assertIsolatedDatabase()`).
 - [ ] `npm run migration-test` → 39 assertions pass (isolated SQLite).
-- [ ] `npm run postgres-test` → real throw-away PostgreSQL; **51 checks** pass
+- [ ] `npm run postgres-test` → real throw-away PostgreSQL; **52 checks** pass
       (baseline stamp write + schema-fingerprint drift detection). Needs no network.
 - [ ] `npm run ratelimit-http-test` → **25/25** HTTP-level limiter checks (two
-      real server instances, shared store, cross-instance sharing, fail-safe).
+      real server instances, mock shared store, cross-instance sharing, fail-safe).
+- [ ] `npm run ratelimit-pg-test` → **24/24** end-to-end checks: HTTP → **real
+      PostgreSQL** `rate_limit_hit` (two instances, concurrency, expiry, recovery).
 - [ ] `npm run contract-test` → OpenAPI matches routes; no admin route leaked.
 - [ ] `npm run seo-test` → 164 assertions pass (metadata, canonical, sitemap, robots, noindex, JSON-LD, links, favicon consistency, minimums).
 - [ ] `npm run build` → PASS; new routes appear in the route map; middleware builds.
-- [ ] `npm run e2e:browser` → production build served locally; **217 browser assertions** pass (16 a11y pages, 6 viewports, axe, CSP, heading order, live-region announcements, no-dialog guard). Add `--lighthouse` (`npm run e2e:full`) for the 8-page lab audit; `npm run lighthouse:multi` runs mobile **and** desktop, median of 3.
+- [ ] `npm run e2e:browser` → production build served locally; **218 browser assertions** pass (16 a11y pages, 6 viewports, axe, CSP, inline-script provenance, heading order, live-region announcements, no-dialog guard). Add `--lighthouse` (`npm run e2e:full`) for the 8-page lab audit; `npm run lighthouse:multi` runs mobile **and** desktop, median of 3 (**16/16** combos).
 - [ ] `npm run verify` → the full gate end to end: `typecheck` + `test` (incl.
       isolation/migration/contract/seo) + `postgres-test` + `ratelimit-http-test`
-      + `build` + `e2e:full` (browser + 8-page Lighthouse). Use `npm run verify:fast`
-      for the offline subset.
+      + `ratelimit-pg-test` + `build` + `e2e:full` (browser + 8-page Lighthouse). Use
+      `npm run verify:fast` for the offline subset.
 - [ ] No `any`/`ts-ignore`/`eslint-disable` added to `src/`.
 - [ ] `npm audit` reviewed (known: 6 high, 0 moderate — see `docs/security/FINAL_DEPENDENCY_REVIEW.md`; no new critical, no new moderate).
 
@@ -76,7 +79,7 @@ stands: no automatic production deploy.
       unstamped** in `_prisma_migrations` — stamp it in an approved maintenance
       window. See
       [`DEPLOYMENT_VERIFICATION_2026-11-29.md`](./DEPLOYMENT_VERIFICATION_2026-11-29.md).
-- [ ] Round-5 real-Postgres proof is green (`npm run postgres-test`, **51 checks**
+- [ ] Round-5/6 real-Postgres proof is green (`npm run postgres-test`, **52 checks**
       incl. `_prisma_migrations` stamp write + schema-fingerprint drift) — see
       `docs/testing/POSTGRES_INTEGRATION_REPORT.md`.
 - [ ] Schema change? Then: backup taken, additive-only, rollback written.

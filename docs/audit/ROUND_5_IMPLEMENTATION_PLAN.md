@@ -113,7 +113,7 @@ These are issues the previous reports did **not** list.
 | Task | Deliverable | Status | Evidence |
 |---|---|---|---|
 | 1 | Re-verified baseline + issue inventory | **DONE** | this document §0–§3 |
-| 2 | Isolation guard + ignore hardening + deploy trigger disabled | **DONE** | `scripts/lib/isolation.mjs`, `scripts/isolation-test.mjs` (29), `docs/testing/ENVIRONMENT_ISOLATION_REPORT.md` |
+| 2 | Isolation guard + ignore hardening + deploy trigger disabled | **DONE** | `scripts/lib/isolation.mjs`, `scripts/isolation-test.mjs` (42; expanded to 58 in Round 6), `docs/testing/ENVIRONMENT_ISOLATION_REPORT.md` |
 | 3 | Isolated zod-4 / Prisma-7 assessment | **DONE** | `FINAL_DEPENDENCY_REVIEW.md` §9–§10 (repo deps unchanged) |
 | 4 | HTTP-level rate-limit E2E | **DONE** | `scripts/ratelimit-http-e2e.mjs` (25/25), `docs/testing/RATE_LIMIT_HTTP_E2E_REPORT.md` |
 | 5 | Auth regression additions | **DONE** | `auth-test.ts` extensions; `verify`/`resend-verification` use shared limiter |

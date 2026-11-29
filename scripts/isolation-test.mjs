@@ -63,6 +63,23 @@ const deployLines = ci.split("\n").filter((l) => /wrangler\s+deploy/.test(l));
 check("CI wrangler deploy (if any) is dry-run only", deployLines.every((l) => l.includes("--dry-run")));
 check("CI has no CLOUDFLARE_API_TOKEN usage", !ci.includes("CLOUDFLARE_API_TOKEN"));
 
+// ---- the local verification chain never deploys ---------------------------
+console.log("release safety");
+const pkg = JSON.parse(read("package.json"));
+const deployPattern = /wrangler\s+deploy|opennextjs-cloudflare\s+deploy|npm run cf:deploy/;
+for (const name of ["verify", "verify:fast", "test", "build", "build:prod"]) {
+  check(`npm run ${name} contains no deploy command`, !deployPattern.test(pkg.scripts[name] ?? ""));
+}
+check("verify runs the full PostgreSQL harness", /postgres-test/.test(pkg.scripts.verify ?? ""));
+check("verify runs the real-Postgres rate-limit harness", /ratelimit-pg-test/.test(pkg.scripts.verify ?? ""));
+check("CI workflow does not invoke the deploy script", !/npm run cf:deploy/.test(ci));
+// The Next build type-check can overflow the default Node stack
+// non-deterministically; every build entrypoint must raise it.
+check(
+  "build scripts raise the Node stack for the type-check",
+  /stack-size=8192/.test(pkg.scripts.build ?? "") && /stack-size=8192/.test(pkg.scripts["build:prod"] ?? ""),
+);
+
 // ---- pure isolation helpers ----------------------------------------------
 console.log("isolation helpers");
 check("sqlite file URL is local", isLocalDatabaseUrl("file:C:/tmp/x.db"));
@@ -111,6 +128,21 @@ const e2eRun = read("scripts/e2e-run.mjs");
 check("e2e-run imports the shared isolation helper", e2eRun.includes("./lib/isolation.mjs"));
 check("e2e-run uses syntheticE2eEnv", e2eRun.includes("syntheticE2eEnv("));
 check("e2e-run passes the stripped env to the seed", /e2e-seed\.ts"\],\s*syntheticE2eEnv\(process\.env\)/.test(e2eRun));
+
+// Every harness that starts an app instance or a database must prove its
+// effective environment is local before it spawns anything. This static guard
+// prevents a future harness from silently omitting the check.
+const guardedHarnesses = [
+  "scripts/e2e-run.mjs",
+  "scripts/ratelimit-http-e2e.mjs",
+  "scripts/ratelimit-postgres-e2e.mjs",
+  "scripts/postgres-integration.mjs",
+];
+for (const h of guardedHarnesses) {
+  const src = read(h);
+  check(`${h} imports the shared isolation helper`, src.includes("./lib/isolation.mjs"));
+  check(`${h} calls assertIsolatedDatabase()`, src.includes("assertIsolatedDatabase("));
+}
 
 const runTests = read("scripts/run-tests.mjs");
 check("npm test never loads .env", !runTests.includes("--env-file"));

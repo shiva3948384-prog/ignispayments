@@ -17,6 +17,8 @@ import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 import EmbeddedPostgres from "embedded-postgres";
 
+import { assertIsolatedDatabase, isLocalDatabaseUrl } from "./lib/isolation.mjs";
+
 const require = createRequire(import.meta.url);
 const { Client } = require("pg");
 
@@ -150,6 +152,8 @@ async function main() {
     client = new Client({ connectionString: conn(MAIN_DB) });
     await client.connect();
     check("connected to isolated PostgreSQL", true);
+    assertIsolatedDatabase({ DATABASE_URL: conn(MAIN_DB) }, { context: "postgres-integration" });
+    check("harness database URL is loopback-only", isLocalDatabaseUrl(conn(MAIN_DB)));
 
     const baseline = readFileSync(
       path.join(root, "prisma", "migrations_postgres", "0001_baseline", "migration.sql"),

@@ -1,6 +1,6 @@
 # IgnisPayments — Final Audit Report
 
-- **Date:** 2026-11-29 (**Round 5** update; Rounds 1–4 completed earlier)
+- **Date:** 2026-11-29 (**Round 6** update; Rounds 1–5 completed earlier)
 - **Scope:** Prioritized engineering program (security → reliability → data
   integrity → legal transparency → functionality → UI/UX → performance).
   Round 2: session security, distributed rate limiting, dependency triage,
@@ -23,6 +23,11 @@
   mobile+desktop Lighthouse (median of 3), manual-only deploy workflow, a
   local-only git repo, and `npm run verify`. Full detail:
   `docs/audit/ROUND_5_FINAL_REPORT.md` and `docs/audit/ROUND_5_IMPLEMENTATION_PLAN.md`.
+  Round 6: **final technical closure & verification (no deploy)** — inline-script
+  provenance guard for the CSP, a real-PostgreSQL rate-limiter HTTP integration
+  (24/24), isolation-guard wiring enforced for every app/DB harness, a canonical
+  measurement table (offline 830, browser 218, Postgres 52), and a per-advisory
+  dependency re-assessment. Full detail: `docs/audit/ROUND_6_FINAL_REPORT.md`.
 - **Priority note:** SEO was DEFERRED in Round 1–2 and is now **IMPLEMENTED and
   VERIFIED** (Round 3). See `docs/seo/FINAL_SEO_REPORT.md`.
 - **Production deploy (Round 3):** **Performed 2026-11-29** — Worker version
@@ -51,14 +56,15 @@
 |---|---|---|
 | Type checking | `npm run typecheck` | **PASS** (exit 0; runs `tsc` with a larger Node stack) |
 | Automated tests | `npm test` | **PASS — 17/17 files** (R2: 15/523; R3 added `seo-test`; R4 extended `auth-test`/`observability-test`; R5 added `isolation-test` + error-tracker tests) |
-| Environment isolation guard | `npm run isolation-test` | **PASS — 42 assertions** (R5) |
+| Environment isolation guard | `npm run isolation-test` | **PASS — 59 assertions** (R5: 42; R6 adds per-harness wiring + release-safety guards) |
 | Migration validation (SQLite) | `npm run migration-test` | **PASS — 39 assertions** (isolated SQLite) |
-| Migration validation (real Postgres) | `npm run postgres-test` | **PASS — 51 checks** on a throw-away PostgreSQL 19 cluster (R4: 43; R5: +8 baseline-stamp/drift) |
-| Rate limiter (HTTP, two instances) | `npm run ratelimit-http-test` | **PASS — 25/25 checks** (R5) |
+| Migration validation (real Postgres) | `npm run postgres-test` | **PASS — 52 checks** on a throw-away PostgreSQL 19 cluster (R4: 43; R5: +8 baseline-stamp/drift; R6: +1 loopback guard) |
+| Rate limiter (HTTP, two instances, mock store) | `npm run ratelimit-http-test` | **PASS — 25/25 checks** (R5) |
+| Rate limiter (HTTP → **real PostgreSQL**) | `npm run ratelimit-pg-test` | **PASS — 24/24 checks** (R6, new) |
 | API-contract drift | `npm run contract-test` | **PASS — 76 assertions** (OpenAPI ↔ routes, headers, middleware) |
 | SEO regression | `npm run seo-test` | **PASS — 164 assertions** |
-| Browser E2E | `npm run e2e:browser` | **PASS — 217 assertions** (Edge + axe-core, 6 viewports; R4: 213) |
-| Lighthouse | `npm run lighthouse:multi` | **PASS** — mobile **+** desktop, median of 3; Performance/A11y/Best-Practices/SEO ≈ **100** (lab) |
+| Browser E2E | `npm run e2e:browser` | **PASS — 218 assertions** (Edge + axe-core, 6 viewports; R4: 213; R5: 217; R6: +1 CSP provenance) |
+| Lighthouse | `npm run lighthouse:multi` | **PASS — 16/16 combos** (median of 3 × mobile+desktop); single-run mobile suite (`e2e:full`) = **8/8** (different configuration) |
 | Production build | `npm run build` | **PASS** — public routes prerendered; middleware compiled |
 | Dependency audit | `npm audit` | 6 high (0 moderate/critical); **triaged** in `docs/security/FINAL_DEPENDENCY_REVIEW.md` |
 
@@ -281,7 +287,7 @@ high advisories with exploitability evidence and an upgrade regression plan.
 synthetic E2E environment and `assertIsolatedDatabase()` refuses to run unless the
 database path/host is loopback and clearly synthetic; the seed subprocess gets a
 stripped env; `.gitignore` hardened. Guarded by `scripts/isolation-test.mjs`
-(42 assertions). Detail: `docs/testing/ENVIRONMENT_ISOLATION_REPORT.md`.
+(59 assertions in R6, up from 42). Detail: `docs/testing/ENVIRONMENT_ISOLATION_REPORT.md`.
 
 **HTTP-level rate-limit proof (new).** `scripts/ratelimit-http-e2e.mjs` starts
 **two** real Next server instances against **one** mock shared store
@@ -299,7 +305,8 @@ project. Repo dependencies are **unchanged**; both majors stay deferred
 **Database baseline stamping & drift detection.** `scripts/postgres-integration.mjs`
 now exercises Prisma's real `_prisma_migrations` shape (stamp write, duplicate-key
 rejection) and a deterministic schema fingerprint with an out-of-band
-`ALTER TABLE` drift check — **51 checks**. Production stamping is still an
+`ALTER TABLE` drift check — **52 checks** (R6 adds a loopback guard). Production
+stamping is still an
 operator step. Detail: `MIGRATION_STRATEGY.md` §6.1,
 `POSTGRES_INTEGRATION_REPORT.md`.
 
@@ -338,6 +345,48 @@ cache made the Next type-check overflow), and `npm run typecheck` runs `tsc`
 with `--stack-size=8192` because the type graph can overflow Node's default
 stack non-deterministically.
 
+### 2.12 Round 6 — final technical closure & verification
+
+**CSP inline-script provenance guard (new).** `scripts/e2e-browser.mjs` now
+inspects every inline `<script>` on all 14 public pages and asserts each is
+either Next.js's RSC hydration bootstrap (`__next_f`) or a static
+`application/ld+json` block that parses — never app-authored executable JS. A
+scan of the 22 built HTML documents found **440** bootstrap scripts, **24**
+JSON-LD blocks and **0** others. Nonce/hash CSP remains incompatible (nonce
+forces dynamic rendering and loses static/edge caching; hashing 440 per-page
+payloads is not stable), so `script-src 'unsafe-inline'` stays but is now
+structurally justified and regression-guarded. Detail: `CSP_EVALUATION.md` §10.
+
+**Real-PostgreSQL rate-limiter HTTP integration (new).**
+`scripts/ratelimit-postgres-e2e.mjs` starts a throw-away `embedded-postgres`
+cluster, installs the real `rate_limit_hit` SQL, and fronts it with a thin
+PostgREST-protocol shim; **two** real Next server instances then exercise the
+limiter through HTTP against **real SQL** — normal traffic, limit + `Retry-After`,
+client isolation, cross-instance sharing, exact concurrency (20 of 45), fail-safe
+fallback, recovery and window expiry — **24/24**. Detail:
+`RATE_LIMIT_POSTGRES_E2E_REPORT.md`; wired into `npm run verify`.
+
+**Isolation guard enforced for every harness (strengthened).** The static guard
+in `scripts/isolation-test.mjs` now asserts that each app/DB harness
+(`e2e-run`, `ratelimit-http-e2e`, `ratelimit-postgres-e2e`,
+`postgres-integration`) imports the shared helper **and calls**
+`assertIsolatedDatabase()`, and that no `verify`/`build` script and no CI step
+invokes a deploy command — **59 assertions** (up from 42).
+
+**Dependency re-assessment.** All six remaining high advisories were re-checked
+against the live advisory DB: `zod < 4.6.6` (GHSA-mrhx-c7xc-m3w5) and
+`@ton/ton` remain `UPSTREAM_BLOCKED` (only `@ton/ton@16.3.0` exists and pins
+`zod ^3.21.4`); the `prisma`/`@prisma/config`/`deepmerge-ts`/`effect` chain
+stays `DEFERRED` behind a Prisma-7 major. `npm audit fix` was **rejected**: it
+proposes **downgrading prisma 6.19.3 → 6.12.0**. Detail:
+`FINAL_DEPENDENCY_REVIEW.md` §11. Only safe maintenance patch applied:
+`wrangler 4.169.0 → 4.169.1` (no advisory; unrelated to the six).
+
+**Canonical measurement table (new).** Offline **830**, browser **218**,
+real-Postgres **52**, rate-limit HTTP **25**, rate-limit real-Postgres **24**,
+isolation **59**, Lighthouse **16/16** median-of-3 (mobile+desktop) and **8/8**
+single-run mobile. Detail: `ROUND_6_FINAL_REPORT.md` §3.
+
 ---
 
 ## 3. Remaining issues (honest, not resolved this round)
@@ -345,15 +394,15 @@ stack non-deterministically.
 | Ref | Severity | Issue | Status / why |
 |---|---|---|---|
 | FIND-SESSION-01 | MEDIUM | No server-side revocation / 2FA | **RESOLVED_AND_VERIFIED** — DB sessions + TOTP 2FA. |
-| FIND-RATE-01 | MEDIUM | Per-isolate rate limiting | **IMPLEMENTED** — pluggable shared store, fail-safe; RPC manual SQL; failure/recovery proven on real Postgres (R4) and at the **HTTP level across two instances** (R5, 25/25). |
-| FIND-DEP-01 | MEDIUM | Dependency advisories | **PARTIALLY_RESOLVED** — 8→6, 0 moderate; re-reviewed with exposure proof; R5 ran isolated zod-4 (byte-identical TON output) and Prisma-7 (schema valid) experiments; upgrades still upstream/plan-gated. |
+| FIND-RATE-01 | MEDIUM | Per-isolate rate limiting | **IMPLEMENTED** — pluggable shared store, fail-safe; RPC manual SQL; failure/recovery proven on real Postgres (R4), at the **HTTP level across two instances** (R5, 25/25) and, in R6, **end-to-end HTTP → real PostgreSQL** (24/24). |
+| FIND-DEP-01 | MEDIUM | Dependency advisories | **PARTIALLY_RESOLVED** — 8→6, 0 moderate; re-reviewed with exposure proof; R5 ran isolated zod-4 (byte-identical TON output) and Prisma-7 (schema valid) experiments; R6 re-assessed all six with a per-advisory status and rejected `npm audit fix` (it proposes a Prisma *downgrade*); upgrades still upstream/plan-gated. |
 | FIND-DB-01 | MEDIUM | No versioned migration history | **IMPLEMENTED** — strategy + baselines + isolated SQLite **and real-Postgres** tests; R5 exercises `_prisma_migrations` stamping + drift detection (mechanics); not applied/stamped to prod. |
 | FIND-LEDGER-01 | MEDIUM | Derived (non-double-entry) ledger | **EXTERNAL_REVIEW_REQUIRED** (XR-01/XR-04) — money-movement change. |
 | FIND-OBS-01 | MEDIUM | Logging/metrics/error tracking | **IMPLEMENTED** — structured logs + request IDs + deep redaction (R5 expands to credential/PII classes) + a no-op error-tracker adapter seam; real sink activation blocked on authorisation. |
 | FIND-DOCS-API | LOW | No machine-readable OpenAPI spec | **RESOLVED** — `public/openapi.json` + drift test. |
-| CSP unsafe-inline | LOW | CSP `'unsafe-inline'` | **PARTIALLY_RESOLVED** — `script-src-attr 'none'`; R5 splits `style-src` (`'self'`, inline `<style>` blocked) from `style-src-attr`; script `'unsafe-inline'` remains (Next bootstrap); browser proves 0 violations. |
+| CSP unsafe-inline | LOW | CSP `'unsafe-inline'` | **PARTIALLY_RESOLVED** — `script-src-attr 'none'`; R5 splits `style-src` (`'self'`, inline `<style>` blocked) from `style-src-attr`; R6 adds a browser guard proving every inline script is Next's RSC bootstrap or static JSON-LD (0 others); script `'unsafe-inline'` remains (Next bootstrap); browser proves 0 violations. |
 | CSRF token | LOW | No CSRF token on dashboard POSTs | **IMPLEMENTED** — cross-origin guard + body cap (on SameSite=Lax). |
-| FIND-TEST-01 | MEDIUM | No live DB/E2E/a11y tests | **RESOLVED_AND_VERIFIED** (harnesses) — browser 217 + Postgres 51 + rate-limit HTTP 25 + isolation 29 + Lighthouse; CI wiring still `BLOCKED` (no remote repo/CI). |
+| FIND-TEST-01 | MEDIUM | No live DB/E2E/a11y tests | **RESOLVED_AND_VERIFIED** (harnesses) — offline 830, browser 218, Postgres 52, rate-limit HTTP 25, rate-limit real-Postgres 24, isolation 59, Lighthouse 16/16; CI wiring still `BLOCKED` (no remote repo/CI). |
 | FIND-A11Y-01 | LOW | Heading-order skips lowered Lighthouse a11y to 98 | **RESOLVED_AND_VERIFIED** — `h5→h2`, `h4→h3`, `sr-only` headings; regression guard added. |
 | FIND-A11Y-02 | LOW | Dynamic form errors not announced to screen readers | **RESOLVED_AND_VERIFIED** (R5) — `role="alert"`/`role="status"` + regression assertion; no in-page dialog exists. |
 | FIND-GOV-01 | HIGH | Round-3 production deploy despite restriction | **PARTIALLY_RESOLVED** — recorded; R4/R5 perform zero deploy; R5 makes the deploy workflow manual-only with a typed confirmation + adds an isolation guard. An enforced approval gate is still required. |
@@ -388,26 +437,25 @@ cannot be satisfied by code changes alone and are **not** claimed as done:
 
 ## 5. Scorecard (evidence-based, updated)
 
-| Category | Max | Initial | R1 | R2 | R3 | R4 | R5 | Basis for the latest change |
-|---|--:|--:|--:|--:|--:|--:|--:|---|
-| Application Security | 20 | 15 | 16 | 17 | 17 | 17 | **18** | +R5: HTTP-level limiter proof (two instances), CSP `style-src` narrowed to `'self'`, expanded credential/PII redaction, isolation guard. Caps: no pen-test, script `'unsafe-inline'`, zod/Prisma majors deferred, bespoke auth unreviewed. |
-| Reliability & Data Integrity | 20 | 12 | 13 | 15 | 15 | 17 | **18** | +R5: baseline-stamp + schema-drift detection on real Postgres (51 checks), env-isolation guard, local-only git. Caps: derived ledger, unstamped prod baseline, no remote CI. |
-| Legal & Business Transparency | 15 | 5 | 12 | 12 | 12 | 12 | **12** | No change; drafts/placeholders unchanged. |
-| Feature Completeness | 10 | 7 | 9 | 9 | 9 | 9 | **9** | No change. |
-| API Documentation | 10 | 5 | 7 | 9 | 9 | 9 | **9** | No change. |
-| UI/UX | 10 | 8 | 9 | 9 | 9 | 9 | **9** | No redesign by instruction; a11y/semantic fixes only. |
-| Performance | 5 | 4 | 4 | 4 | 4 | 5 | **5** | Lab CWV now mobile+desktop, median of 3; still capped by field CWV/INP `FIELD_DATA_UNAVAILABLE`. |
-| SEO | 5 | 4 | 4 | 4 | 5 | 5 | **5** | Unchanged; 164 assertions green; deeper SEO scorecard stays 78/100 (denominator 100). |
-| Accessibility | 5 | 2 | 3 | 4 | 4 | 4 | **4** | +R5: live-region (`role="alert"`/`status`) form announcements + no-dialog guard. Formal WCAG 2.2 AA certification still external, which caps this category. |
-| **TOTAL** | **100** | **62** | **77** | **83** | **84** | **87** | **89** | Internal software evidence only. |
+| Category | Max | Initial | R1 | R2 | R3 | R4 | R5 | R6 | Basis for the latest change |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|---|
+| Application Security | 20 | 15 | 16 | 17 | 17 | 17 | 18 | **18** | +R5: HTTP-level limiter proof (two instances), CSP `style-src` narrowed to `'self'`, expanded credential/PII redaction, isolation guard. R6 adds the HTTP→**real-Postgres** limiter proof and the inline-script provenance guard but removes no cap (no pen-test, script `'unsafe-inline'`, zod/Prisma majors deferred, bespoke auth unreviewed) → unchanged. |
+| Reliability & Data Integrity | 20 | 12 | 13 | 15 | 15 | 17 | 18 | **18** | +R5: baseline-stamp + schema-drift detection on real Postgres (52 checks), env-isolation guard, local-only git. R6 enforces the guard for every app/DB harness; caps (derived ledger, unstamped prod baseline, no remote CI) remain → unchanged. |
+| Legal & Business Transparency | 15 | 5 | 12 | 12 | 12 | 12 | 12 | **12** | No change; drafts/placeholders unchanged. |
+| Feature Completeness | 10 | 7 | 9 | 9 | 9 | 9 | 9 | **9** | No change. |
+| API Documentation | 10 | 5 | 7 | 9 | 9 | 9 | 9 | **9** | No change. |
+| UI/UX | 10 | 8 | 9 | 9 | 9 | 9 | 9 | **9** | No redesign by instruction; a11y/semantic fixes only. |
+| Performance | 5 | 4 | 4 | 4 | 4 | 5 | 5 | **5** | Lab CWV mobile+desktop, median of 3; R6 re-run all 100 (mobile home TBT 15 ms); still capped by field CWV/INP `FIELD_DATA_UNAVAILABLE`. |
+| SEO | 5 | 4 | 4 | 4 | 5 | 5 | 5 | **5** | Unchanged; 164 assertions green; deeper SEO scorecard stays 78/100 (denominator 100). |
+| Accessibility | 5 | 2 | 3 | 4 | 4 | 4 | 4 | **4** | +R5: live-region (`role="alert"`/`status`) form announcements + no-dialog guard. Formal WCAG 2.2 AA certification still external, which caps this category. |
+| **TOTAL** | **100** | **62** | **77** | **83** | **84** | **87** | **89** | **89** | Internal software evidence only. |
 
-The rise (87 → 89) is deliberately modest and evidence-bound: Security +1
-(HTTP-level limiter proof, CSP `style-src` narrowing, expanded redaction) and
-Reliability +1 (baseline stamping + schema-drift detection on a real engine,
-environment-isolation guard). Legal, Feature, API, UI/UX, Performance, SEO and
-Accessibility did not move because their caps are external (legal sign-off,
-pen-test, formal WCAG) or already saturated. Off-page authority, Search-Console
-measurement and field CWV remain external. **The score is not a promise of
+Round 6 **does not raise the score**: it converted two already-credited
+capabilities into stronger, end-to-end evidence (HTTP → real PostgreSQL rate
+limiting; a structural CSP inline-script provenance guard) and expanded the
+watchdog coverage, but it removed no cap (pen-test, script `'unsafe-inline'`,
+zod/Prisma majors, unapproved-governance, external reviews). Same discipline as
+Round 5: **no credit without a removed cap.** **The score is not a promise of
 production readiness** — see §4 and the external-review register.
 
 ### 5b. Independent financial / legal / operational readiness
@@ -453,10 +501,16 @@ redaction + error-tracker adapter seam, live-region form announcements,
 mobile+desktop Lighthouse (median of 3), manual-only deploy workflow, local-only
 git repo, and `npm run verify`. **No deploy.**
 
+Done in Round 6: CSP inline-script provenance guard (browser 218), real-PostgreSQL
+rate-limiter HTTP integration (24/24), isolation guard enforced for every
+app/DB harness (59), per-advisory dependency re-assessment (rejected the
+`npm audit fix` Prisma downgrade), canonical measurement table, and a full
+`npm run verify` regression. **No deploy.**
+
 Still open (require approval or an external party):
 1. Plan the **Prisma major upgrade** and the **zod 4 migration** (with
-   `@ton/ton` compatibility), each behind a full regression run. (R5 ran the
-   isolated experiments; the repo deps are unchanged.)
+   `@ton/ton` compatibility), each behind a full regression run. (R5/R6 confirmed
+   they remain upstream/plan-gated; the repo deps are unchanged.)
 2. **Apply** the Postgres baseline + `rate_limit_hit` to staging, then approve a
    production migration window (currently `db:push:prod`).
 3. Add an **error-tracking sink** and wire dashboards/alerts to the structured
@@ -476,7 +530,7 @@ Still open (require approval or an external party):
 
 ## Deployment Status
 
-- **Deployed this round?** **NO** (Round 5) — the Round-3 deploy is recorded above.
+- **Deployed this round?** **NO** (Round 6) — the Round-3 deploy is recorded above.
 - **Live version:** `6976cdda-32bf-4670-be49-abfad6673149` (unchanged).
 - **Production DB:** not modified.
 - **Rollback:** `docs/deployment/ROLLBACK_PLAN.md`.

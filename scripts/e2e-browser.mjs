@@ -113,6 +113,7 @@ export async function run({ baseUrl }) {
     badResponses.push(`${r.status()} ${url.slice(0, 160)}`);
   });
 
+  const inlineScriptProblems = [];
   for (const [p, expectText] of publicPages) {
     await step("public", `GET ${p}`, async () => {
       const resp = await page.goto(baseUrl + p, { waitUntil: "load", timeout: 45000 });
@@ -126,8 +127,44 @@ export async function run({ baseUrl }) {
       record("public", `${p} renders expected content`, bodyText.includes(expectText) || bodyText.length > 400, `missing "${expectText}"`);
       const canonical = await page.locator('link[rel="canonical"]').first().getAttribute("href").catch(() => null);
       record("public", `${p} self-referencing canonical`, isSelfCanonical(canonical, p, baseUrl), `canonical=${canonical}`);
+
+      // CSP provenance guard: `script-src` needs 'unsafe-inline' only because
+      // Next.js streams its RSC payload through inline bootstrap scripts. Prove
+      // that every inline script on every public page is either that bootstrap
+      // or a static JSON-LD data block — never app-authored executable JS.
+      const inlineScripts = await page.evaluate(() =>
+        Array.from(document.querySelectorAll("script:not([src])")).map((s) => ({
+          type: (s.getAttribute("type") || "").toLowerCase(),
+          text: s.textContent || "",
+        })),
+      );
+      for (const s of inlineScripts) {
+        const isNextBootstrap = s.text.includes("__next_f");
+        const isJsonLd = s.type === "application/ld+json";
+        if (!isNextBootstrap && !isJsonLd) {
+          inlineScriptProblems.push(`${p}: unexpected inline script ${JSON.stringify(s.text.slice(0, 80))}`);
+          continue;
+        }
+        if (isJsonLd) {
+          try {
+            JSON.parse(s.text);
+          } catch {
+            inlineScriptProblems.push(`${p}: inline JSON-LD does not parse`);
+          }
+        }
+      }
     });
   }
+
+  // One aggregate assertion across the 14 public pages (not 14 duplicates).
+  await step("security", "inline script provenance", async () => {
+    record(
+      "security",
+      "inline scripts are only Next bootstrap or static JSON-LD",
+      inlineScriptProblems.length === 0,
+      inlineScriptProblems.slice(0, 3).join(" | "),
+    );
+  });
 
   // --------------------------------------------------------------- security headers
   await step("security", "response security headers", async () => {

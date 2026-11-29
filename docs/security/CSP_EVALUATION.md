@@ -1,4 +1,4 @@
-# Content-Security-Policy — Round 4 & Round 5 Evaluation
+# Content-Security-Policy — Round 4, Round 5 & Round 6 Evaluation
 
 **Date:** 2026-11-29 (Round 4 evaluation; Round 5 update below)
 **Scope:** evaluate a nonce-based or hash-based CSP against the current Next.js
@@ -97,14 +97,16 @@ brittle and would still break on any dynamic content. Rejected.
 - All 213 browser assertions pass with the policy active (Round 4 final run).
 - **Round 5:** two assertions were added for the `style-src` split (215 at that
   point); two accessibility live-region/no-dialog assertions followed, so the
-  final suite is **217/217** with the tightened policy (see §8).
+  suite reached **217/217** with the tightened policy (see §8).
+- **Round 6:** one assertion was added for inline-script **provenance** (§10), so
+  the final suite is **218/218**, still **0 CSP violations**.
 
 ## 7. Status
 
 | Item | Status |
 |---|---|
 | CSP evaluated (nonce + hash) | **RESOLVED_AND_VERIFIED** (evaluation) |
-| Browser verification that CSP does not break functionality | **RESOLVED_AND_VERIFIED** (217/217, 0 violations) |
+| Browser verification that CSP does not break functionality | **RESOLVED_AND_VERIFIED** (218/218, 0 violations) |
 | `unsafe-inline` removal (styles) | **RESOLVED_AND_VERIFIED** (Round 5 `style-src` split) |
 | `unsafe-inline` removal (scripts) | **PARTIALLY_RESOLVED** (blocked by Next static rendering; `script-src-attr 'none'` mitigates) |
 
@@ -130,7 +132,8 @@ is now refused.
 - The browser suite was extended with two assertions:
   `CSP style-src forbids inline style elements` and
   `CSP keeps inline style attributes scoped`.
-- Full browser run: **217/217 assertions pass**, including
+- Full browser run: **217/217 assertions pass** (218/218 after Round 6),
+  including
   **`no CSP violations while browsing`** across every public, auth, dashboard,
   blog and 404 page — so no page depends on an inline `<style>` element.
 - TypeScript clean; the full unit suite (17 files) green.
@@ -148,10 +151,49 @@ A nonce CSP for scripts remains a deliberate **deferral tied to a performance
 trade-off**, not an oversight. Revisit only alongside a broader architecture
 decision to make the public site dynamic.
 
+## 10. Round 6 — inline-script provenance guard
+
+The remaining `script-src 'unsafe-inline'` had only ever been justified
+*indirectly* (zero violations). Round 6 makes the justification **structural and
+regression-tested**.
+
+**Static scan of the production build.** All **22** built HTML documents under
+`.next/server/app/` were parsed for inline `<script>` tags (tags without `src`):
+**464** inline scripts total = **440** Next.js RSC hydration bootstrap
+(`self.__next_f.push(...)`) + **24** `application/ld+json` data blocks +
+**0** others. In other words, the production build contains **no app-authored
+inline executable JavaScript**; every executable inline script is Next's own
+framework bootstrap.
+
+**Browser guard (added).** `scripts/e2e-browser.mjs` now, on each of the **14**
+public pages, enumerates `script:not([src])` in the live DOM and records a
+failure unless each script is either (a) text containing `__next_f`, or (b) a
+`type="application/ld+json"` block whose text parses as JSON. One aggregate
+assertion (`inline scripts are only Next bootstrap or static JSON-LD`) fails if
+any page introduces another inline script. The suite is now **218/218**.
+
+**Why nonce/hash are still not adopted (re-confirmed):**
+
+- **Nonce** must be unique per response, which forces every page to be rendered
+  dynamically (or revalidated) on each request — losing the static/edge caching
+  the public site relies on, with a measurable LCP/TTFB cost. Not worth it while
+  the only inline script is the framework bootstrap.
+- **Hash** cannot be applied reliably: the RSC payload is streamed as many
+  per-page, per-build `__next_f` chunks (440 across 22 documents) whose exact
+  bytes change between builds and routes, so a static `script-src
+  'sha256-...'` list is not maintainable. A hash CSP would also need
+  `'strict-dynamic'`, which is itself a broad relaxation.
+
+**Decision:** keep `script-src 'self' 'unsafe-inline'` with `script-src-attr
+'none'`, now backed by the provenance guard. This issue stays
+`PARTIALLY_RESOLVED` (not closed) until a nonce/hash approach is affordable.
+
+- Full browser run after the guard: **218/218**, **0 CSP violations**.
+
 ---
 
 ## Deployment Status
 
-- **Deployed this round?** **NO** — policy changes are local only.
+- **Deployed this round?** **NO** (Round 6) — policy changes are local only.
 - **Live version:** `6976cdda-32bf-4670-be49-abfad6673149` (unchanged).
 - **Rollback:** `docs/deployment/ROLLBACK_PLAN.md`.

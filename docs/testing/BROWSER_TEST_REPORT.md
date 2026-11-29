@@ -1,16 +1,17 @@
-# IgnisPayments — Browser End-to-End Test Report (Round 4, updated Round 5)
+# IgnisPayments — Browser End-to-End Test Report (Round 4, updated Round 5 & Round 6)
 
-- **Date:** 2026-11-29 (Round 4); updated Round 5
+- **Date:** 2026-11-29 (Round 4); updated Round 5 and Round 6
 - **Task:** Round 4, Tasks 8 / 11 / 12 — real browser E2E, mobile responsiveness,
   and automated accessibility. Round 5 adds CSP `style-src` assertions and
-  accessibility live-region / no-dialog assertions.
+  accessibility live-region / no-dialog assertions. Round 6 adds a CSP
+  inline-script **provenance** assertion.
 - **Tooling:** `playwright-core` driving **Microsoft Edge** (installed channel,
   headless) + **axe-core** injected at runtime. No test framework is stubbed and
   no assertion is skipped.
 - **Target:** the **production build** (`next start`) of the local repository on
   `http://127.0.0.1:3100`, backed by an **isolated, synthetic SQLite database**
   (`cryptopay/.e2e/e2e.db`) and an offline mock Supabase storage on `127.0.0.1:54321`.
-- **Result:** **217 / 217 assertions passed, 0 failed, 0 skipped.**
+- **Result:** **218 / 218 assertions passed, 0 failed, 0 skipped.**
   Artifacts: `.e2e/browser-results.json`.
 
 > **No production contact.** The suite never touches `ignispayments.in`, the
@@ -37,7 +38,7 @@
 | Group | Assertions | What it proves |
 |---|---:|---|
 | `public` | 70 | 14 public routes return 200, have `<title>`, exactly one `<h1>`, expected content, and a self-referencing canonical |
-| `security` | 17 | CSP present and strict (no `unsafe-eval`, no wildcard scripts, `script-src-attr 'none'`, **`style-src 'self'`**, `object-src`/`frame-ancestors`/`base-uri` locked), `nosniff`, `DENY`, strict referrer, Permissions-Policy, COOP, HSTS, no `X-Powered-By`; **0 CSP violations** while browsing |
+| `security` | 18 | CSP present and strict (no `unsafe-eval`, no wildcard scripts, `script-src-attr 'none'`, **`style-src 'self'`**, `object-src`/`frame-ancestors`/`base-uri` locked), `nosniff`, `DENY`, strict referrer, Permissions-Policy, COOP, HSTS, no `X-Powered-By`; **0 CSP violations** while browsing; **R6: every inline `<script>` is Next's `__next_f` bootstrap or a parsable JSON-LD block (0 others)** |
 | `seo` | 20 | legal drafts + auth/verify routes are `noindex`; private routes stay de-indexed |
 | `nav` | 1 | desktop navigation works |
 | `mobile` | 4 | mobile menu control visible, opens, shows links, navigates |
@@ -48,7 +49,7 @@
 | `responsive` | 31 | no horizontal overflow at **320/360/390/414/768/1024/1440/1920 px**; hamburger at ≤390 px; desktop nav at ≥1024 px; primary controls meet the 24×24 px target |
 | `a11y` | 34 | axe serious/critical = 0 **and** heading order never skips a level, on **16 pages**; **login error is announced via `role="alert"`**; **no in-page `<dialog>`** (so no focus trap is needed) |
 | `console` | 3 | no uncaught console errors, no failed network requests, no unexpected 4xx/5xx |
-| **Total** | **217** | **0 failed, 0 skipped** |
+| **Total** | **218** | **0 failed, 0 skipped** |
 
 ## 3. Accessibility detail (axe-core)
 
@@ -123,7 +124,7 @@ npm run e2e:full             # browser suite + 8-page Lighthouse lab audit
 
 ## Deployment Status
 
-- **Deployed this round?** **NO** (Round 5) — the suite runs against a local build only.
+- **Deployed this round?** **NO** (Round 6) — the suite runs against a local build only.
 - **Live version:** `6976cdda-32bf-4670-be49-abfad6673149` (unchanged).
 - **Production data:** **not read or modified**.
 - **Rollback:** `docs/deployment/ROLLBACK_PLAN.md`.

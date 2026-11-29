@@ -30,7 +30,7 @@ import { copyFileSync, existsSync, mkdirSync, rmSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { syntheticE2eEnv } from "./lib/isolation.mjs";
+import { syntheticE2eEnv, assertIsolatedDatabase } from "./lib/isolation.mjs";
 
 const require = createRequire(import.meta.url);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -168,7 +168,7 @@ async function waitForHealth(port, timeoutMs = 120_000) {
 }
 
 function serverEnv(port) {
-  return syntheticE2eEnv(process.env, {
+  const env = syntheticE2eEnv(process.env, {
     DATABASE_URL: testDbUrl,
     APP_URL: `http://127.0.0.1:${port}`,
     APP_SECRET: `ratelimit-e2e-synthetic-secret-${port}-0123456789abcdef`,
@@ -182,6 +182,9 @@ function serverEnv(port) {
     SUPABASE_SERVICE_ROLE_KEY: "rl-service-role-key",
     RATE_LIMIT_STORE: "db",
   });
+  // Refuse to start an instance if the effective environment is not local.
+  assertIsolatedDatabase(env, { context: `ratelimit-http :${port}` });
+  return env;
 }
 
 function startServer(port) {

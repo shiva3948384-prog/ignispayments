@@ -1,4 +1,4 @@
-# IgnisPayments — Lighthouse & Core Web Vitals Report (Round 4, updated Round 5)
+# IgnisPayments — Lighthouse & Core Web Vitals Report (Round 4, updated Round 5 & Round 6)
 
 - **Date:** 2026-11-29 (Round 4); updated Round 5
 - **Task:** Round 4, Tasks 9 / 10 — real Lighthouse lab audits and Core Web
@@ -147,11 +147,63 @@ as-is and not rounded up to 100.
 | Lab interaction response (TBT proxy) | **RESOLVED_AND_VERIFIED** (TBT ≤ 65 ms) |
 | **INP / real-user field CWV** | **FIELD_DATA_UNAVAILABLE** (no CrUX/field data offline) |
 
+## 8. Round 6 — re-verification (median of 3, mobile **and** desktop)
+
+Re-run 2026-11-29 against the local production build. Result: **16/16
+page/profile combos** audited; **every** category on **every** page is **100**.
+
+### Mobile (median of 3)
+
+| Page | Performance | A11y | Best-Practices | SEO | LCP | CLS | TBT |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `/` | 100 | 100 | 100 | 100 | 945 ms | 0 | 15 ms |
+| `/pricing` | 100 | 100 | 100 | 100 | 759 ms | 0.006 | 11 ms |
+| `/about` | 100 | 100 | 100 | 100 | 758 ms | 0.010 | 12 ms |
+| `/security` | 100 | 100 | 100 | 100 | 759 ms | 0 | 10 ms |
+| `/docs` | 100 | 100 | 100 | 100 | 938 ms | 0.059 | 13 ms |
+| `/blog` | 100 | 100 | 100 | 100 | 709 ms | 0 | 12 ms |
+| `/blog/e2e-synthetic-article` | 100 | 100 | 100 | 100 | 739 ms | 0 | 18 ms |
+| `/support` | 100 | 100 | 100 | 100 | 758 ms | 0 | 12 ms |
+
+### Desktop (median of 3)
+
+| Page | Performance | A11y | Best-Practices | SEO | LCP | CLS | TBT |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `/` | 100 | 100 | 100 | 100 | 253 ms | 0 | 0 ms |
+| `/pricing` | 100 | 100 | 100 | 100 | 209 ms | 0.003 | 0 ms |
+| `/about` | 100 | 100 | 100 | 100 | 208 ms | 0.008 | 0 ms |
+| `/security` | 100 | 100 | 100 | 100 | 208 ms | 0.001 | 0 ms |
+| `/docs` | 100 | 100 | 100 | 100 | 251 ms | 0.009 | 0 ms |
+| `/blog` | 100 | 100 | 100 | 100 | 212 ms | 0.001 | 0 ms |
+| `/blog/e2e-synthetic-article` | 100 | 100 | 100 | 100 | 212 ms | 0 | 0 ms |
+| `/support` | 100 | 100 | 100 | 100 | 209 ms | 0 | 0 ms |
+
+**Raw-vs-rounded (R6-F06).** Lighthouse stores each category as a 0–1 float; the
+runner reports `Math.round(score × 100)`. Round 5's mobile-home median was
+**99.5** (TBT ≈ 65 ms) and a cold single run could show **99** (TBT ≈ 119 ms).
+Round 6's median is **100** (TBT 15 ms): the score crossed the rounding boundary
+that Round 5 sat just below. This is lab measurement noise around the 100
+boundary, **not** a code change — no application code changed in Round 6 (only
+test harnesses). The median-of-3 remains the authoritative figure.
+
+**Suite taxonomy (R6-F05).** The two Lighthouse suites are **not** the same
+measurement, which is why the counts differ:
+
+- `npm run lighthouse:multi` → `runs=3`, form factors `{mobile, desktop}`,
+  8 pages → **16/16 combos**, median of 3. **Authoritative.**
+- `npm run e2e:full` / `npm run verify` → `runs=1`, form factor `{mobile}`,
+  8 pages → **8/8 combos**, single run. Smoke-level.
+
+`16/16` and `8/8` are therefore different configurations, not a contradiction.
+
+**Interaction responsiveness unchanged:** desktop TBT 0 ms, mobile TBT 10–18 ms.
+**INP / field CWV remain `FIELD_DATA_UNAVAILABLE`.**
+
 ---
 
 ## Deployment Status
 
-- **Deployed this round?** **NO** (Round 5) — lab audits ran against a local build.
+- **Deployed this round?** **NO** (Round 6) — lab audits ran against a local build.
 - **Live version:** `6976cdda-32bf-4670-be49-abfad6673149` (unchanged).
 - **Field/CrUX data:** none collected; **INP `FIELD_DATA_UNAVAILABLE`**.
 - **Rollback:** `docs/deployment/ROLLBACK_PLAN.md`.

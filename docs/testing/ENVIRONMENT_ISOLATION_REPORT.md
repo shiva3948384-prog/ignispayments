@@ -1,4 +1,4 @@
-# Environment Isolation Report — Round 5
+# Environment Isolation Report — Round 5 & Round 6
 
 **Date:** 2026-11-29
 **Round:** 5 (final technical hardening, dependency security & release safety)
@@ -75,7 +75,7 @@ asserts both facts so a future edit cannot quietly add a real deploy to CI.
 `wallet*.json`, `seed*.txt`, `mnemonic*.txt`, `*.bak`, `*.dump`, `*.sqlite*`,
 `prisma/dev.db*`, `.e2e/`, `.open-next/`, `.wrangler/` and coverage output.
 
-## 3. The guard test — `scripts/isolation-test.mjs` (42 assertions)
+## 3. The guard test — `scripts/isolation-test.mjs` (59 assertions, Round 6)
 
 Runs offline, prints no secrets, and fails the suite if any of the following
 regresses:
@@ -105,7 +105,7 @@ now fails if isolation breaks.**
 
 | Command | Result |
 |---|---|
-| `node scripts/isolation-test.mjs` | **42/42 passed** |
+| `node scripts/isolation-test.mjs` | **59/59 passed** (Round 6; 42 in Round 5) |
 | `npm test` (17 files) | all pass (isolation file included) |
 | `npm run build` | PASS |
 
@@ -114,7 +114,7 @@ now fails if isolation breaks.**
 | Limitation | Assessment |
 |---|---|
 | `.env` still exists on disk with real values | Required for local `next dev`/`next start`. It is gitignored and now guarded at every automated entry point; it is **not** copied into production (Worker uses encrypted secrets). |
-| `assertIsolatedDatabase` is opt-in per harness | The E2E and rate-limit harnesses call it; it is not a global preload. A future harness must import it — enforced socially by the guard test pattern and documented here. |
+| `assertIsolatedDatabase` is opt-in per harness | **Strengthened in Round 6**: the guard test now asserts that *every* harness that starts an app instance or a database (`e2e-run`, `ratelimit-http-e2e`, `ratelimit-postgres-e2e`, `postgres-integration`) imports the helper **and calls** `assertIsolatedDatabase()`. It is still not a global preload, but a harness that omits it now fails the guard test. |
 | Node still loads `.env` for `next start`/`next dev` | That is why E2E builds run with a **stripped, synthetic** environment instead. |
 | Ignore rules cannot un-leak a value already committed | The repository is now local-only git (`master`, no remote). The first commit was scanned and is **secret-free**; `.env`/`.dev.vars` were never staged. |
 
@@ -127,14 +127,16 @@ now fails if isolation breaks.**
 | Auto-deploy-on-push removed | **RESOLVED_AND_VERIFIED** |
 | CI proven non-deploying | **RESOLVED_AND_VERIFIED** |
 | Ignore rules hardened | **IMPLEMENTED** (verified by guard test) |
-| Isolation regression guard in `npm test` | **RESOLVED_AND_VERIFIED** (42/42) |
+| Isolation regression guard in `npm test` | **RESOLVED_AND_VERIFIED** (59/59) |
 | Production secrets never loaded by tests | **RESOLVED_AND_VERIFIED** (guard + stripped env) |
+| Every app/DB harness calls the guard (R6) | **RESOLVED_AND_VERIFIED** (static wiring assertion) |
+| No verify/CI step executes a deploy (R6) | **RESOLVED_AND_VERIFIED** |
 
 ---
 
 ## Deployment Status
 
-- **Deployed this round?** **NO** — isolation work is local only.
+- **Deployed this round?** **NO** (Round 6) — isolation work is local only.
 - **Live version:** `6976cdda-32bf-4670-be49-abfad6673149` (unchanged).
 - **Production DB:** not contacted or modified.
 - **Rollback:** `docs/deployment/ROLLBACK_PLAN.md`.

@@ -18,7 +18,7 @@
 | Gate | Command | Result |
 |---|---|---|
 | Type checking | `npx tsc --noEmit` | **PASS** (exit 0) |
-| Automated tests | `npm test` | **PASS - 17/17 files, 813 assertions** (Round 5; 729 at Round 4) |
+| Automated tests | `npm test` | **PASS - 17/17 files, 830 assertions** (Round 6; 813 at Round 5; 729 at Round 4) |
 | SEO regression | `npm run seo-test` | **PASS — 164 assertions** |
 | Production build | `npm run build` | **PASS** — `/manifest.webmanifest`, `/robots.txt`, `/sitemap.xml` present; middleware builds |
 
@@ -212,7 +212,7 @@ denominator mislabelled as `/100`); it is corrected here and not carried forward
 
 ## Deployment Status
 
-- **Deployed this round?** **NO** (Round 5) — SEO/code changes are local only.
+- **Deployed this round?** **NO** (Round 6) — SEO/code changes are local only.
 - **Live version:** `6976cdda-32bf-4670-be49-abfad6673149` (unchanged).
 - **Production DB:** not modified.
 - **Rollback:** `docs/deployment/ROLLBACK_PLAN.md`.
