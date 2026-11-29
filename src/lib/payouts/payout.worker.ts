@@ -1,0 +1,152 @@
+// PROPOSED — Mass Payouts execution worker (Part 1B). NOT wired.
+//
+// This is the function a BullMQ `Worker` calls for the `payout.item` queue. The
+// queue itself is a port; see docs/architecture/PART1B_MASS_PAYOUTS_AND_WEBHOOKS.md
+// for the 20-line BullMQ/Redis adapter.
+//
+// Safety:
+//   * idempotent — a completed item is skipped;
+//   * no double-spend — the executor resumes from the persisted txHash/nonce;
+//   * retries — transient errors are re-thrown so the queue backs off
+//     exponentially; permanent errors mark the item failed.
+
+import { isTransientError } from "./execution";
+import type {
+  BatchStatus,
+  BatchStore,
+  Clock,
+  PayoutExecuteRequest,
+  PayoutExecutor,
+  PayoutItemRecord,
+  PayoutJobData,
+} from "./types";
+
+export interface PayoutWorkerDeps {
+  store: BatchStore;
+  executor: PayoutExecutor;
+  clock: Clock;
+}
+
+function requestOf(raw: PayoutJobData): PayoutExecuteRequest {
+  return {
+    batchId: raw.batchId,
+    itemId: raw.itemId,
+    fundingCurrency: raw.fundingCurrency,
+    recipient: raw.recipient,
+    amountUsdCents: BigInt(raw.amountUsdCents),
+  };
+}
+
+async function finalizeIfDone(deps: PayoutWorkerDeps, batchId: string): Promise<void> {
+  const batch = await deps.store.get(batchId);
+  if (!batch) return;
+  const done = batch.items.every((i) => i.status === "completed" || i.status === "failed");
+  if (!done) return;
+  const completed = batch.items.filter((i) => i.status === "completed").length;
+  const failed = batch.items.length - completed;
+  const status: BatchStatus =
+    failed === 0 ? "completed" : completed === 0 ? "failed" : "partially_completed";
+  await deps.store.updateBatch(batchId, {
+    status,
+    updatedAt: deps.clock.now().toISOString(),
+  });
+}
+
+/** Process one recipient. Safe to call twice for the same job. */
+export async function processPayoutJob(
+  raw: PayoutJobData,
+  deps: PayoutWorkerDeps,
+): Promise<void> {
+  const batch = await deps.store.get(raw.batchId);
+  if (!batch) throw new Error(`batch ${raw.batchId} not found`);
+  const item = batch.items.find((i) => i.id === raw.itemId);
+  if (!item) throw new Error(`item ${raw.itemId} not found`);
+
+  if (item.status === "completed") return; // idempotent no-op
+
+  const now = () => deps.clock.now().toISOString();
+  await deps.store.updateItem(raw.batchId, raw.itemId, {
+    status: "processing",
+    attempts: item.attempts + 1,
+    updatedAt: now(),
+  });
+  await deps.store.updateBatch(raw.batchId, { status: "processing", updatedAt: now() });
+
+  let result: Awaited<ReturnType<PayoutExecutor["execute"]>>;
+  try {
+    result = await deps.executor.execute(requestOf(raw), {
+      txHash: item.txHash,
+      nonce: item.nonce,
+      providerRef: item.providerRef,
+    });
+  } catch (err) {
+    if (isTransientError(err)) {
+      await deps.store.updateItem(raw.batchId, raw.itemId, {
+        status: "queued",
+        error: (err as Error).message,
+        updatedAt: now(),
+      });
+      throw err; // the queue retries with exponential backoff
+    }
+    await deps.store.updateItem(raw.batchId, raw.itemId, {
+      status: "failed",
+      error: (err as Error).message,
+      updatedAt: now(),
+    });
+    await finalizeIfDone(deps, raw.batchId);
+    return;
+  }
+
+  await deps.store.updateItem(raw.batchId, raw.itemId, {
+    status: result.status === "completed" ? "completed" : "confirming",
+    txHash: result.txHash,
+    nonce: result.nonce,
+    providerRef: result.providerRef,
+    error: undefined,
+    updatedAt: now(),
+  });
+  await finalizeIfDone(deps, raw.batchId);
+}
+
+/**
+ * Confirmation poll — call on a short interval for items in `confirming`. It
+ * only observes the persisted tx/provider ref; it never creates a new tx.
+ */
+export async function confirmPayoutItem(
+  raw: PayoutJobData,
+  deps: PayoutWorkerDeps,
+): Promise<"confirming" | "completed" | "failed" | "skipped"> {
+  const batch = await deps.store.get(raw.batchId);
+  const item: PayoutItemRecord | undefined = batch?.items.find((i) => i.id === raw.itemId);
+  if (!batch || !item) return "skipped";
+  if (item.status === "completed") return "completed";
+  if (item.status !== "confirming") return "skipped";
+
+  let result: Awaited<ReturnType<PayoutExecutor["execute"]>>;
+  try {
+    result = await deps.executor.execute(requestOf(raw), {
+      txHash: item.txHash,
+      nonce: item.nonce,
+      providerRef: item.providerRef,
+    });
+  } catch (err) {
+    if (isTransientError(err)) return "confirming";
+    await deps.store.updateItem(raw.batchId, raw.itemId, {
+      status: "failed",
+      error: (err as Error).message,
+      updatedAt: deps.clock.now().toISOString(),
+    });
+    await finalizeIfDone(deps, raw.batchId);
+    return "failed";
+  }
+
+  if (result.status === "completed") {
+    await deps.store.updateItem(raw.batchId, raw.itemId, {
+      status: "completed",
+      updatedAt: deps.clock.now().toISOString(),
+    });
+    await finalizeIfDone(deps, raw.batchId);
+    return "completed";
+  }
+  return "confirming";
+}

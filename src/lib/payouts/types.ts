@@ -1,0 +1,232 @@
+// =============================================================================
+// PROPOSED — Mass Payouts (Part 1B). NOT wired into the live app.
+// =============================================================================
+//
+// Production-quality, dependency-injected code for the Mass Payouts API and its
+// execution worker. Nothing imports it into the running app; the queue, Redis,
+// signers and broadcasters are all behind ports, so it type-checks and unit-tests
+// without BullMQ/Redis installed. See
+// docs/architecture/PART1B_MASS_PAYOUTS_AND_WEBHOOKS.md for the BullMQ adapter
+// and the go-live gate (XR-12).
+//
+// Money on this path is always integer USD cents (bigint). A "batch" is funded
+// in `fundingCurrency`; a recipient paid in a different currency is a
+// cross-chain swap whose swap + liquidity costs are separate, itemised lines.
+
+export type PayoutStatus =
+  | "queued"
+  | "processing"
+  | "confirming"
+  | "completed"
+  | "failed";
+
+export type BatchStatus =
+  | "pending"
+  | "processing"
+  | "completed"
+  | "partially_completed"
+  | "failed"
+  | "rejected";
+
+export interface PayoutRecipientInput {
+  /** Destination on-chain address. */
+  address: string;
+  /** Decimal string in `currency`, e.g. "12.5". */
+  amount: string;
+  /** Canonical currency id, e.g. "USDT.BEP20", "BTC", "SOL". */
+  currency: string;
+  /** Network code, e.g. "BEP20", "TRC20", "SOL". */
+  network: string;
+}
+
+export interface PayoutBatchInput {
+  /** What the merchant funds the batch with, e.g. "USDT.BEP20". */
+  fundingCurrency: string;
+  recipients: PayoutRecipientInput[];
+}
+
+export interface PayoutEstimateRecipient {
+  index: number;
+  address: string;
+  amount: string;
+  currency: string;
+  network: string;
+  route: "DIRECT" | "CROSS_CHAIN";
+  targetAmount?: string;
+  principalUsdCents: bigint;
+  networkGasUsdCents: bigint;
+  swapPartnerFeeUsdCents: bigint;
+  liquidityUsdCents: bigint;
+  /** What this recipient costs the merchant: principal + its fees. */
+  totalDebitUsdCents: bigint;
+  error?: string;
+}
+
+export type PayoutFeeCode =
+  | "PAYOUT_PRINCIPAL"
+  | "PAYOUT_FLAT"
+  | "NETWORK_GAS"
+  | "SWAP_PARTNER"
+  | "THIRD_PARTY_LIQUIDITY";
+
+export interface PayoutFeeLine {
+  code: PayoutFeeCode;
+  label: string;
+  amountUsdCents: bigint;
+}
+
+export interface PayoutEstimate {
+  version: "1.0";
+  valid: boolean;
+  errors: string[];
+  warnings: string[];
+  fundingCurrency: string;
+  recipientCount: number;
+  principalUsdCents: bigint;
+  flatFeeUsdCents: bigint;
+  networkGasUsdCents: bigint;
+  swapPartnerFeeUsdCents: bigint;
+  liquidityUsdCents: bigint;
+  /** Exact total the merchant must hold: principal + every fee. */
+  totalRequiredUsdCents: bigint;
+  recipients: PayoutEstimateRecipient[];
+  lineItems: PayoutFeeLine[];
+  quoteExpiresAt: string;
+}
+
+export interface PayoutItemRecord {
+  id: string;
+  batchId: string;
+  index: number;
+  address: string;
+  amount: string;
+  currency: string;
+  network: string;
+  amountUsdCents: bigint;
+  status: PayoutStatus;
+  txHash?: string;
+  nonce?: string;
+  providerRef?: string;
+  error?: string;
+  attempts: number;
+  updatedAt: string;
+}
+
+export interface PayoutBatchRecord {
+  id: string;
+  merchantId: string;
+  fundingCurrency: string;
+  idempotencyKey: string;
+  status: BatchStatus;
+  recipientCount: number;
+  /** The itemised receipt saved at creation (reproducible). */
+  receipt: PayoutEstimate;
+  items: PayoutItemRecord[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+/* ================================= ports ================================= */
+
+export interface BatchStore {
+  create(batch: PayoutBatchRecord): Promise<void>;
+  get(batchId: string): Promise<PayoutBatchRecord | null>;
+  updateItem(batchId: string, itemId: string, patch: Partial<PayoutItemRecord>): Promise<void>;
+  updateBatch(batchId: string, patch: Partial<PayoutBatchRecord>): Promise<void>;
+}
+
+export interface IdempotencyStore {
+  begin(
+    key: string,
+    merchantId: string,
+    requestHash: string,
+  ): Promise<
+    | { kind: "new" }
+    | { kind: "replay"; batchId: string }
+    | { kind: "conflict" }
+    | { kind: "in_progress" }
+  >;
+  complete(key: string, merchantId: string, batchId: string): Promise<void>;
+  abort(key: string, merchantId: string): Promise<void>;
+}
+
+export interface BalanceReader {
+  /** Settled, spendable balance in USD cents. */
+  availableUsdCents(merchantId: string): Promise<bigint>;
+}
+
+export interface QueuePort {
+  add(
+    name: string,
+    data: unknown,
+    opts?: {
+      jobId?: string;
+      attempts?: number;
+      backoff?: { type: "exponential"; delay: number };
+      removeOnComplete?: number | boolean;
+      removeOnFail?: number | boolean;
+    },
+  ): Promise<void>;
+}
+
+export interface Clock {
+  now(): Date;
+}
+
+export interface IdFactory {
+  batch(): string;
+  item(): string;
+}
+
+/* ================================ errors ================================= */
+
+export class ApiError extends Error {
+  constructor(
+    public readonly status: number,
+    public readonly code: string,
+    message?: string,
+    public readonly details?: unknown,
+  ) {
+    super(message ?? code);
+    this.name = "ApiError";
+  }
+}
+
+/* =============================== execution =============================== */
+
+export interface PayoutExecuteRequest {
+  batchId: string;
+  itemId: string;
+  fundingCurrency: string;
+  recipient: PayoutRecipientInput;
+  amountUsdCents: bigint;
+}
+
+export interface PayoutExecutionResult {
+  /** "confirming" once a tx/provider ref exists; "completed" if already final. */
+  status: "confirming" | "completed";
+  txHash?: string;
+  nonce?: string;
+  providerRef?: string;
+}
+
+export interface PayoutExecutor {
+  /**
+   * `existing` is the persisted state of the item, so a retry never creates a
+   * second transaction: if a txHash/nonce is already recorded, the executor
+   * checks its status instead of signing again.
+   */
+  execute(
+    req: PayoutExecuteRequest,
+    existing?: { txHash?: string; nonce?: string; providerRef?: string },
+  ): Promise<PayoutExecutionResult>;
+}
+
+export interface PayoutJobData {
+  batchId: string;
+  itemId: string;
+  fundingCurrency: string;
+  recipient: PayoutRecipientInput;
+  /** bigint as a string across the queue boundary. */
+  amountUsdCents: string;
+}
