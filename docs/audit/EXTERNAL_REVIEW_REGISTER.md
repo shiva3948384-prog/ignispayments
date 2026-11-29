@@ -38,6 +38,14 @@ values: `EXTERNAL_REVIEW_REQUIRED`, `EXTERNAL_REVIEW_SCHEDULED`,
 > engine are staged **in isolation** the same way — tested offline, **not wired,
 > not migrated, not deployed**. No row is resolved; XR-12 now also covers payout
 > signing/nonce safety and webhook signing.
+>
+> **Part 3 proposal (2026-11-29): new gate XR-13.** Two Solidity routers
+> (`PaymentFeeSplitter`, `BatchPayoutRouter`) and a ChangeNOW v2 + 1inch
+> cross-chain swap service are staged **in isolation** — compiled with
+> `solc 0.8.20`, tested with a local Hardhat suite (**18 passing**) and a
+> hermetic swap suite (**78 assertions**), **not audited, not deployed, not
+> wired**. No row is resolved; XR-13 now covers smart-contract / on-chain
+> settlement review.
 
 Owner column: who must commission/own the review (not who performs it).
 
@@ -55,6 +63,7 @@ Owner column: who must commission/own the review (not who performs it).
 | XR-10 | Accessibility conformance (WCAG 2.2 AA) | Semantic fixes were applied, but conformance against a formal audit (screen reader, contrast, keyboard) has not been verified by a specialist. | Tables labelled, form labels associated, focus-visible styles; Round 4 automated axe/Lighthouse/heading-order evidence; see `docs/accessibility/ACCESSIBILITY_REPORT.md` | Accessibility auditor | EXTERNAL_REVIEW_REQUIRED |
 | XR-11 | Custom authentication & session stack | The login, session, TOTP 2FA, recovery-code and CSRF implementation is bespoke; primitives are tested but the design has had no independent security assessment. | `scripts/auth-test.ts` (57 assertions), revocable sessions, hashed recovery codes; `docs/security/SECURITY_ARCHITECTURE.md` | Security firm | EXTERNAL_REVIEW_REQUIRED |
 | XR-12 | Transparent payments model (non-custodial/hybrid, tiered fees, cross-chain swaps, **mass payouts, HMAC-signed webhooks, hot-wallet payout signing**) | The proposed Part 1/1B model changes custody semantics, introduces fee tiers (0% to ₹5L/mo then 0.30%; Pro ₹699/mo at 0.30%), and adds cross-chain auto-swaps, mass payouts that **sign and broadcast from a hot wallet** (EVM nonce management, Tron energy, ChangeNOW Payout API), and NOWPayments-compatible HMAC-SHA512 webhooks. Whether the disclosure is honest, the custody/refund flows are safe, the payout signing/nonce model cannot double-spend, and the fee/custody model is compliant is a specialist + legal determination — it cannot be self-certified. | Design + hermetic tests + proposed schema staged **in isolation**: `docs/architecture/PART1_TRANSPARENT_PAYMENTS.md`, `docs/architecture/PART1B_MASS_PAYOUTS_AND_WEBHOOKS.md`, `src/lib/fee/`, `src/lib/payouts/`, `src/lib/webhooks/`, `prisma/proposed/transparent-payments.prisma`, `scripts/fee-engine-test.ts` (80), `scripts/payouts-test.ts` (171). **Not wired, not migrated, not deployed.** | Finance lead + legal counsel + blockchain security reviewer | EXTERNAL_REVIEW_REQUIRED |
+| XR-13 | Smart contracts & on-chain settlement (`PaymentFeeSplitter`, `BatchPayoutRouter`, cross-chain swap routing) | Two new Solidity routers split pay-ins and batch payouts **on-chain** and route fees to an admin wallet; a ChangeNOW v2 + 1inch service prices 350+ swaps. Whether the contracts are free of fund-loss/reentrancy/signature-replay defects, whether the EIP-712 authorization model is safe, whether the fee math and event accounting are correct, and whether the swap fee separation is honest are on-chain-security and financial determinations — local tests cannot certify them. | **PROPOSED · UNAUDITED · NOT DEPLOYED.** `contracts/proposed/` (solc 0.8.20, OZ 5.0.2, Hardhat tests **18 passing**), `src/lib/swap/swapRouter.service.ts` (hermetic **78 assertions**), `docs/architecture/PART3_CONTRACTS_AND_CROSSCHAIN_SWAP.md`. **Not audited, not wired, not deployed.** | Blockchain security auditor + finance lead | EXTERNAL_REVIEW_REQUIRED |
 
 ## Notes
 
