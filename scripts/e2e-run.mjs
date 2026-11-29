@@ -31,6 +31,7 @@ const BASE = "http://127.0.0.1:3100";
 const STORAGE_PORT = 54321;
 
 const withLighthouse = process.argv.includes("--lighthouse");
+const lighthouseMulti = process.argv.includes("--lighthouse-multi");
 
 function runNode(args, extraEnv = {}) {
   const res = spawnSync(process.execPath, args, {
@@ -122,7 +123,11 @@ async function main() {
     if (withLighthouse) {
       console.log("\n[e2e] running Lighthouse lab audits…");
       const { runLighthouse } = await import("./lighthouse-run.mjs");
-      lighthouse = await runLighthouse({ baseUrl: BASE, outDir: path.join(e2eDir, "lighthouse") });
+      lighthouse = await runLighthouse({
+        baseUrl: BASE,
+        outDir: path.join(e2eDir, "lighthouse"),
+        ...(lighthouseMulti ? { runs: 3, formFactors: ["mobile", "desktop"] } : {}),
+      });
     }
 
     const report = { ranAt: new Date().toISOString(), baseUrl: BASE, browser: summary, lighthouse };

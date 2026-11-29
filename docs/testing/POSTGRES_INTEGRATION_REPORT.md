@@ -1,12 +1,15 @@
-# IgnisPayments — PostgreSQL Integration Report (Round 4)
+# IgnisPayments — PostgreSQL Integration Report (Round 4, updated Round 5)
 
-- **Date:** 2026-11-29
+- **Date:** 2026-11-29 (Round 4); updated Round 5
 - **Task:** Round 4, Task 4 — verify the database layer against a **real**
-  PostgreSQL server, not only SQLite.
+  PostgreSQL server, not only SQLite. Round 5 adds baseline stamping and schema
+  drift detection (§6.1 of `MIGRATION_STRATEGY.md`).
 - **Engine:** real `postgres.exe` from `@embedded-postgres/windows-x64`
   (PostgreSQL 19, Windows x64), spawned programmatically by
   `embedded-postgres`.
-- **Result:** **43 / 43 checks passed** (`node scripts/postgres-integration.mjs`).
+- **Result:** **51 / 51 checks passed** (`node scripts/postgres-integration.mjs`).
+  Round 4 was 43/43; Round 5 adds 8 checks for `_prisma_migrations` stamping and
+  schema-fingerprint drift detection.
 
 > **Isolation guarantee.** The cluster is a throw-away instance created under
 > `cryptopay/.e2e/pgdata`, bound to `127.0.0.1:55432`, initialised with
@@ -15,6 +18,12 @@
 > the production database, or any networked server. All rows are synthetic
 > (`m1@test.local`, `PG-ORDER-1`, addresses starting `TPgSynthetic…`). No live
 > financial operation is executed.
+
+> **Windows note (Round 5):** PostgreSQL releases file handles a moment after it
+> stops, so directory deletion is retried (`maxRetries: 20`, 250 ms apart) and
+> downgraded to a warning if the OS still holds a handle. The directory lives
+> under the git-ignored `.e2e/` tree and is rebuilt each run, so an OS-level lock
+> can never fail the suite or mask a real check failure.
 
 ## 1. Why this matters
 
@@ -87,7 +96,10 @@ round closes that gap with a genuine Postgres engine.
 | `rate_limit_hit` fixed-window RPC works on real PL/pgSQL | — | **RESOLVED_AND_VERIFIED** |
 | Cascade delete + session revocation at storage layer | — | **RESOLVED_AND_VERIFIED** |
 | Logical backup restores to a fully-constrained database | — | **RESOLVED_AND_VERIFIED** |
-| Production `_prisma_migrations` history is still unstamped; tables were added additively | Medium | **PARTIALLY_RESOLVED** — real-engine proof done; stamping a baseline in prod needs an approved maintenance window (not this round) |
+| `_prisma_migrations` stamp write (Prisma's table shape) | — | **RESOLVED_AND_VERIFIED** (Round 5, isolated) |
+| Schema fingerprint is deterministic | — | **RESOLVED_AND_VERIFIED** (Round 5) |
+| Out-of-band schema drift is detected | — | **RESOLVED_AND_VERIFIED** (Round 5) |
+| Production `_prisma_migrations` history is still unstamped; tables were added additively | Medium | **PARTIALLY_RESOLVED** — stamping *mechanics* verified on a real engine; the production stamp itself needs an approved maintenance window (not this round) |
 
 ## 4. Honest limits
 

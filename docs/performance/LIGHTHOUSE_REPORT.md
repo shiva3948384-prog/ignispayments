@@ -1,14 +1,15 @@
-# IgnisPayments — Lighthouse & Core Web Vitals Report (Round 4)
+# IgnisPayments — Lighthouse & Core Web Vitals Report (Round 4, updated Round 5)
 
-- **Date:** 2026-11-29
+- **Date:** 2026-11-29 (Round 4); updated Round 5
 - **Task:** Round 4, Tasks 9 / 10 — real Lighthouse lab audits and Core Web
-  Vitals assessment.
+  Vitals assessment. Round 5 (Task 12) upgrades the runner to **mobile + desktop,
+  median of 3 runs** per page (`npm run lighthouse:multi`).
 - **Tooling:** `lighthouse` + `chrome-launcher` driving **Microsoft Edge**
-  (headless), mobile form factor, `throttlingMethod: "simulate"`.
+  (headless), `throttlingMethod: "simulate"`.
 - **Target:** the local **production build** on `http://127.0.0.1:3100` with an
   isolated synthetic database. No production URL was audited.
-- **Artifacts:** `.e2e/lighthouse/{home,pricing,about,security,docs,blog,blog-article,support}.{json,html}`
-  and `.e2e/lighthouse/summary.json`.
+- **Artifacts:** `.e2e/lighthouse/{page}-{mobile|desktop}[-rN].{json,html}` and
+  `.e2e/lighthouse/summary.json`.
 
 > **Lab vs field.** These are **laboratory** measurements on one machine. They
 > are **not** field/CrUX data. INP and real-user Core Web Vitals are **not**
@@ -86,14 +87,71 @@ run is stable at Performance 100 with LCP 983 ms.
 
 ```sh
 # from cryptopay/
-npm run e2e:full    # browser suite + Lighthouse; writes .e2e/lighthouse/
+npm run e2e:full          # browser suite + Lighthouse (1 run/profile; writes .e2e/lighthouse/)
+npm run lighthouse:multi  # mobile + desktop, median of 3 runs per page
 ```
+
+## 7. Round 5 — multi-run, mobile **and** desktop (median of 3)
+
+The single-run numbers above are kept for history. Round 5 replaced the runner
+so that each page is audited **3 times per form factor** and the **median** is
+reported, which removes single-run noise. Result: **16/16 page/profile combos**
+audited; every category is **100** except the mobile homepage Performance score
+of **99.5** (median).
+
+### Mobile (median of 3)
+
+| Page | Performance | A11y | Best-Practices | SEO | LCP | CLS | TBT |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `/` | 99.5 | 100 | 100 | 100 | 1087 ms | 0 | 65 ms |
+| `/pricing` | 100 | 100 | 100 | 100 | 767 ms | 0.006 | 12 ms |
+| `/about` | 100 | 100 | 100 | 100 | 769 ms | 0.010 | 13 ms |
+| `/security` | 100 | 100 | 100 | 100 | 767 ms | 0 | 13 ms |
+| `/docs` | 100 | 100 | 100 | 100 | 972 ms | 0.059 | 16 ms |
+| `/blog` | 100 | 100 | 100 | 100 | 723 ms | 0 | 20 ms |
+| `/blog/e2e-synthetic-article` | 100 | 100 | 100 | 100 | 707 ms | 0 | 17 ms |
+| `/support` | 100 | 100 | 100 | 100 | 766 ms | 0 | 18 ms |
+
+### Desktop (median of 3)
+
+| Page | Performance | A11y | Best-Practices | SEO | LCP | CLS | TBT |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `/` | 100 | 100 | 100 | 100 | 261 ms | 0 | 0 ms |
+| `/pricing` | 100 | 100 | 100 | 100 | 220 ms | 0.003 | 0 ms |
+| `/about` | 100 | 100 | 100 | 100 | 219 ms | 0.008 | 0 ms |
+| `/security` | 100 | 100 | 100 | 100 | 217 ms | 0.001 | 0 ms |
+| `/docs` | 100 | 100 | 100 | 100 | 263 ms | 0.009 | 0 ms |
+| `/blog` | 100 | 100 | 100 | 100 | 197 ms | 0.001 | 0 ms |
+| `/blog/e2e-synthetic-article` | 100 | 100 | 100 | 100 | 197 ms | 0 | 0 ms |
+| `/support` | 100 | 100 | 100 | 100 | 219 ms | 0 | 0 ms |
+
+> **Single-run variance (honest note).** The `e2e:full` gate also runs a
+> one-run profile, and on a cold local machine the mobile homepage can score
+> **99** (TBT ≈ 119 ms) instead of the 99.5 median. That is single-run noise, not
+> a regression: the median-of-3 result in the tables above is the authoritative
+> figure, and no category on any other page moved.
+
+**Interaction responsiveness.** Desktop TBT is 0 ms and mobile TBT is 12–65 ms.
+TBT is a **lab proxy** for responsiveness, **not** INP. **INP remains
+`FIELD_DATA_UNAVAILABLE`** — it can only be measured with real users, and no
+field/CrUX data exists for this local build. The mobile homepage's 99.5 is the
+transparent median of a 65 ms-TBT profile (heaviest landing page); it is recorded
+as-is and not rounded up to 100.
+
+### 7.1 Round 5 status
+
+| Item | Status |
+|---|---|
+| Lab Performance / A11y / Best-Practices / SEO | **RESOLVED_AND_VERIFIED** (mobile + desktop, median of 3) |
+| Lab LCP / CLS (Core Web Vitals, lab) | **RESOLVED_AND_VERIFIED** (LCP ≤ 1087 ms; CLS ≤ 0.059) |
+| Lab interaction response (TBT proxy) | **RESOLVED_AND_VERIFIED** (TBT ≤ 65 ms) |
+| **INP / real-user field CWV** | **FIELD_DATA_UNAVAILABLE** (no CrUX/field data offline) |
 
 ---
 
 ## Deployment Status
 
-- **Deployed this round?** **NO** — lab audits ran against a local build.
+- **Deployed this round?** **NO** (Round 5) — lab audits ran against a local build.
 - **Live version:** `6976cdda-32bf-4670-be49-abfad6673149` (unchanged).
-- **Field/CrUX data:** none collected; INP unclaimed.
+- **Field/CrUX data:** none collected; **INP `FIELD_DATA_UNAVAILABLE`**.
 - **Rollback:** `docs/deployment/ROLLBACK_PLAN.md`.

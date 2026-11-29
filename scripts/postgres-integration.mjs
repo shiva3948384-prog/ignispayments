@@ -29,6 +29,22 @@ const PASSWORD = "ignis_test_pw";
 const MAIN_DB = "ignis_test";
 const RESTORE_DB = "ignis_restore";
 
+// Windows keeps file handles on the cluster directory for a short time after
+// PostgreSQL stops, so a plain rmSync can throw EPERM/EBUSY. The data dir lives
+// under the git-ignored `.e2e/` tree and is rebuilt on every run, so cleanup is
+// best-effort: retry, then warn instead of failing an otherwise green run.
+function removeDataDir() {
+  try {
+    rmSync(dataDir, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 });
+    return true;
+  } catch (err) {
+    console.warn(
+      `[pg] warning: could not remove ${dataDir} (${err && err.code ? err.code : err}); it will be recreated on the next run`,
+    );
+    return false;
+  }
+}
+
 let passed = 0;
 let failed = 0;
 function check(label, ok, detail = "") {
@@ -107,7 +123,7 @@ const EXPECTED_TABLES = [
 ];
 
 async function main() {
-  rmSync(dataDir, { recursive: true, force: true });
+  removeDataDir();
   mkdirSync(dataDir, { recursive: true });
 
   const pg = new EmbeddedPostgres({
@@ -417,7 +433,7 @@ async function main() {
     if (restoreClient) await restoreClient.end().catch(() => {});
     if (client) await client.end().catch(() => {});
     await pg.stop().catch(() => {});
-    rmSync(dataDir, { recursive: true, force: true });
+    removeDataDir();
   }
 
   console.log(`\n${passed} passed, ${failed} failed.`);

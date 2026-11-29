@@ -64,7 +64,10 @@ export default function SignupPage() {
             </p>
           </div>
 
-          <div className={verificationSent ? "alert alert-ok" : "alert alert-error"}>
+          <div
+            className={verificationSent ? "alert alert-ok" : "alert alert-error"}
+            role={verificationSent ? "status" : "alert"}
+          >
             <Icon name={verificationSent ? "check" : "clock"} size={16} />
             {verificationSent ? (
               <span>
@@ -118,7 +121,11 @@ export default function SignupPage() {
             </div>
           )}
 
-          {copyError && <div className="alert alert-error">{copyError}</div>}
+          {copyError && (
+            <div className="alert alert-error" role="alert">
+              {copyError}
+            </div>
+          )}
 
           <button type="button" className="btn btn-primary" onClick={() => router.push("/dashboard")}>
             Go to dashboard
@@ -142,7 +149,11 @@ export default function SignupPage() {
         </p>
 
         <form className="stack" onSubmit={submit}>
-          {error && <div className="alert alert-error">{error}</div>}
+          {error && (
+            <div className="alert alert-error" role="alert">
+              {error}
+            </div>
+          )}
 
           <div className="field">
             <label htmlFor="signup-name">Store / business name</label>

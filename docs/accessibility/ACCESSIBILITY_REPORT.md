@@ -1,8 +1,9 @@
-# IgnisPayments — Accessibility Report (Round 4)
+# IgnisPayments — Accessibility Report (Round 4, updated Round 5)
 
-- **Date:** 2026-11-29
+- **Date:** 2026-11-29 (Round 4); updated Round 5
 - **Task:** Round 4, Task 12 — accessibility optimization against WCAG 2.2 AA
-  principles.
+  principles. Round 5, Task 13 — close the "claimed but not asserted" gaps for
+  form-validation announcements and in-page dialogs.
 - **Tools:** `axe-core` (WCAG 2.0/2.1/2.2 A+AA tags) injected into the real
   production build via Playwright/Edge, plus Lighthouse accessibility audits,
   plus targeted DOM checks.
@@ -25,8 +26,9 @@
 | 2.4.7 Focus visible | `:focus-visible` styles | CSS review |
 | 2.5.8 Target size (min) | primary controls ≥ 24×24 px | `[responsive] primary controls meet 24x24 target` |
 | 1.3.1 Info & relationships | semantic landmarks, one `<h1>` per page, labelled tables | `[public] exactly one <h1>`; dashboard `scope`/`aria-label` |
-| 3.3.1/3.3.2 Labels & errors | associated form labels, invalid-form feedback | login validation assertions |
+| 3.3.1/3.3.2 Labels & errors | associated form labels, invalid-form feedback | login validation assertions; **Round 5: `role="alert"` announced** |
 | 4.1.2 Name/role/value | accessible names on controls | axe `link-name`/`button-name`/`label` = 0 violations |
+| 1.3.1 / 4.1.3 live regions | dynamic errors/success are announced | **Round 5: `role="alert"`/`role="status"` on login+signup banners** |
 | 2.3.3 Animation | reduced-motion support | `@media (prefers-reduced-motion: reduce)` in `globals.css` |
 | 1.1.1 Non-text content | alt text / ARIA on images and SVG | axe `image-alt` = 0; coin SVGs are decorative with labels nearby |
 | 1.4.10 Reflow | no horizontal overflow at 320–1920 px | 31 responsive assertions |
@@ -42,6 +44,8 @@
 | A11Y-04 | Muted text contrast below AA on some surfaces | Moderate | design token `--muted-2` | `#9a92b5` → `#655e79` (darker) | RESOLVED_AND_VERIFIED |
 | A11Y-05 | "POST" method chip contrast | Moderate | `.method-post` | `#047857` → `#036b4e` (darker) | RESOLVED_AND_VERIFIED |
 | A11Y-06 | No regression guard for heading order | Process | test suite | new assertion: heading order never skips a level, 16 pages | RESOLVED_AND_VERIFIED |
+| A11Y-07 | Dynamically-inserted form errors were not announced to screen readers (no live region) | Moderate | `/login`, `/signup` error alerts | `role="alert"` on error alerts; `role="status"` on the signup success banner; regression assertion "login error is announced via role=alert" (scoped to `.alert-error[role="alert"]` because Next.js also renders an empty route-announcer with `role="alert"`) | RESOLVED_AND_VERIFIED |
+| A11Y-08 | "Dialog focus behaviour" was claimed without a guard | Process | test suite | the site has **no in-page `<dialog>`/`role="dialog"`**; a regression assertion now enforces zero dialogs (so no focus trap is required unless one is added, in which case the test flags it) | RESOLVED_AND_VERIFIED |
 
 All were genuine remediations. No rule was disabled, filtered, or excluded to
 raise the score; the axe run uses the standard WCAG tag set with no `disableRules`.
@@ -85,6 +89,8 @@ raise the score; the axe run uses the standard WCAG tag set with no `disableRule
 | Heading-order correctness + regression guard | RESOLVED_AND_VERIFIED |
 | Contrast token remediation | RESOLVED_AND_VERIFIED |
 | Keyboard/focus/target-size checks | RESOLVED_AND_VERIFIED |
+| Form-validation announcements (live regions) | RESOLVED_AND_VERIFIED (Round 5) |
+| No in-page dialog / focus-trap requirement | RESOLVED_AND_VERIFIED (Round 5) |
 | Formal WCAG 2.2 AA certification | EXTERNAL_REVIEW_REQUIRED |
 
 ---

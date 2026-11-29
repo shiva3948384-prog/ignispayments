@@ -165,6 +165,10 @@ export function Captcha({
           counterRef.current = c;
           return c;
         });
+        // Mark an early rejection as handled so it cannot surface as an
+        // unhandled promise rejection before the visitor clicks; the click
+        // handler still awaits this promise and surfaces the error to the user.
+        counterPromiseRef.current.catch(() => {});
         setPhase("interactive");
         return;
       }

@@ -152,11 +152,12 @@ later:
      `Payment`/`Session`/`SecurityEvent`/`RateLimit` read/write paths against the
      isolated PostgreSQL instance from `scripts/postgres-integration.mjs`.
 2. **Full regression gate (already exists, must stay green):**
-   - `npx tsc --noEmit` → 0.
-   - `npm test` → **729** assertions, 16/16 files.
+   - `npm run typecheck` → 0.
+   - `npm test` → **17/17 files** (Round 5).
    - `npm run seo-test` → 164 assertions.
    - `npm run e2e:browser` → all browser assertions (incl. axe, CSP, heading order).
-   - `npm run postgres-test` → 43 checks.
+   - `npm run postgres-test` → **51 checks** (Round 5).
+   - `npm run ratelimit-http-test` → **25/25** (Round 5).
    - `npm run build` → PASS.
 3. **Rollback:** both upgrades must be isolated in their own change set so the
    previous lockfile can be restored without touching application code.

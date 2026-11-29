@@ -18,7 +18,7 @@
 | Gate | Command | Result |
 |---|---|---|
 | Type checking | `npx tsc --noEmit` | **PASS** (exit 0) |
-| Automated tests | `npm test` | **PASS — 16/16 files, 687 assertions** (Round-3 snapshot; **729** as of Round 4) |
+| Automated tests | `npm test` | **PASS - 17/17 files, 813 assertions** (Round 5; 729 at Round 4) |
 | SEO regression | `npm run seo-test` | **PASS — 164 assertions** |
 | Production build | `npm run build` | **PASS** — `/manifest.webmanifest`, `/robots.txt`, `/sitemap.xml` present; middleware builds |
 
@@ -174,17 +174,45 @@ denominator mislabelled as `/100`); it is corrected here and not carried forward
 | Technical SEO implementation | **VERIFIED** |
 | SEO regression suite | **VERIFIED (164 assertions)** |
 | Build / tsc / full test suite | **VERIFIED** |
-| Core Web Vitals measurement | **BLOCKED** (no browser runner) — source-level only |
+| Core Web Vitals — lab | **VERIFIED** (`docs/performance/LIGHTHOUSE_REPORT.md`; mobile + desktop, median of 3) |
+| Core Web Vitals — field (INP / real users, CrUX) | **FIELD_DATA_UNAVAILABLE** (offline; no field data) |
 | Search Console verification & sitemap submission | **EXTERNAL_REVIEW_REQUIRED** (manual, owner's account) |
 | Backlinks / off-page authority | **EXTERNAL** (marketing, not code) |
 | Legal pages indexable | **BLOCKED** on XR-02 legal review |
 | Production deployment | **LIVE VERIFIED** — `6976cdda-32bf-4670-be49-abfad6673149` (2026-11-29) |
 
+### 8.1 Round 5 note — denominators and what is measured
+
+- The **SEO regression suite is 164 assertions** and stays at 164 this round (no
+  assertion removed, none disabled). The **regression-assertion count (164)** and
+  the **100-point SEO scorecard (78/100)** are *different denominators* and are
+  never mixed: 164 asserts code-controlled behaviour; 78 scores SEO readiness
+  including off-page factors that code cannot move.
+- **Core Web Vitals are now lab-measured**, not "blocked": Round 4 added a real
+  Lighthouse runner and Round 5 upgraded it to **mobile + desktop, median of 3
+  runs** (`npm run lighthouse:multi`). This replaces the old "no browser runner"
+  status. **Field/CrUX and INP remain `FIELD_DATA_UNAVAILABLE`** — a lab TBT/LCP
+  number is not a field number and is never reported as one.
+- External SEO items are unchanged: Search Console, backlinks and the legal
+  review stay `EXTERNAL_REVIEW_REQUIRED`/`EXTERNAL`. **XR-10 (accessibility) and
+  XR-02 (legal) remain open**.
+
 ## 9. Recommended next steps (outside this round)
 
 1. Owner runs [`SEARCH_CONSOLE_GUIDE.md`](./SEARCH_CONSOLE_GUIDE.md) after an
    approved deploy, then submits `sitemap.xml` once.
-2. Run a Lighthouse/CWV pass from a real browser session and record real numbers.
+2. ~~Run a Lighthouse/CWV pass from a real browser session~~ **Done (Round 4/5)** —
+   see `docs/performance/LIGHTHOUSE_REPORT.md`. Remaining: collect **field/CrUX**
+   data once the site has real traffic.
 3. Complete the external legal review (XR-02); only then move the legal pages
    from `NOINDEX_ROUTES` to `PUBLIC_ROUTES`.
 4. Start an off-page/backlink program (external marketing).
+
+---
+
+## Deployment Status
+
+- **Deployed this round?** **NO** (Round 5) — SEO/code changes are local only.
+- **Live version:** `6976cdda-32bf-4670-be49-abfad6673149` (unchanged).
+- **Production DB:** not modified.
+- **Rollback:** `docs/deployment/ROLLBACK_PLAN.md`.

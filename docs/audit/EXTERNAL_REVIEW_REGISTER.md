@@ -14,6 +14,12 @@ values: `EXTERNAL_REVIEW_REQUIRED`, `EXTERNAL_REVIEW_SCHEDULED`,
 > real-PostgreSQL and Lighthouse evidence. That evidence *strengthens the
 > preparation* for these reviews and is linked from the Round-4 final report, but
 > it **cannot grant** any review. Every row below stays open.
+>
+> **Round 5 status (2026-11-29): unchanged — still open.** Round 5 added more
+> internal evidence (HTTP-level rate-limit proof, isolated zod-4 / Prisma-7
+> compatibility experiments, baseline stamping + drift detection, expanded
+> redaction, `role="alert"` form announcements). None of it grants an external
+> review. Every row below remains `EXTERNAL_REVIEW_REQUIRED`.
 
 Owner column: who must commission/own the review (not who performs it).
 
@@ -43,7 +49,7 @@ Owner column: who must commission/own the review (not who performs it).
 
 ## Deployment Status
 
-- **Deployed this round?** **NO** (Round 4) — no review status changed.
+- **Deployed this round?** **NO** (Round 5) — no review status changed.
 - **Live version:** `6976cdda-32bf-4670-be49-abfad6673149` (unchanged).
 - **Production DB:** not modified.
 - **Rollback:** `docs/deployment/ROLLBACK_PLAN.md`.

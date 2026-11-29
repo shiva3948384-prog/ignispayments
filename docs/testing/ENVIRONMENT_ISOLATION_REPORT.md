@@ -75,7 +75,7 @@ asserts both facts so a future edit cannot quietly add a real deploy to CI.
 `wallet*.json`, `seed*.txt`, `mnemonic*.txt`, `*.bak`, `*.dump`, `*.sqlite*`,
 `prisma/dev.db*`, `.e2e/`, `.open-next/`, `.wrangler/` and coverage output.
 
-## 3. The guard test — `scripts/isolation-test.mjs` (29 assertions)
+## 3. The guard test — `scripts/isolation-test.mjs` (42 assertions)
 
 Runs offline, prints no secrets, and fails the suite if any of the following
 regresses:
@@ -105,7 +105,7 @@ now fails if isolation breaks.**
 
 | Command | Result |
 |---|---|
-| `node scripts/isolation-test.mjs` | **29/29 passed** |
+| `node scripts/isolation-test.mjs` | **42/42 passed** |
 | `npm test` (17 files) | all pass (isolation file included) |
 | `npm run build` | PASS |
 
@@ -116,7 +116,7 @@ now fails if isolation breaks.**
 | `.env` still exists on disk with real values | Required for local `next dev`/`next start`. It is gitignored and now guarded at every automated entry point; it is **not** copied into production (Worker uses encrypted secrets). |
 | `assertIsolatedDatabase` is opt-in per harness | The E2E and rate-limit harnesses call it; it is not a global preload. A future harness must import it — enforced socially by the guard test pattern and documented here. |
 | Node still loads `.env` for `next start`/`next dev` | That is why E2E builds run with a **stripped, synthetic** environment instead. |
-| Ignore rules cannot un-leak a value already committed | The repo is not yet a git repo; `git init` (Task 8) verifies nothing secret is staged before the first commit. |
+| Ignore rules cannot un-leak a value already committed | The repository is now local-only git (`master`, no remote). The first commit was scanned and is **secret-free**; `.env`/`.dev.vars` were never staged. |
 
 ## 6. Status
 
@@ -127,7 +127,7 @@ now fails if isolation breaks.**
 | Auto-deploy-on-push removed | **RESOLVED_AND_VERIFIED** |
 | CI proven non-deploying | **RESOLVED_AND_VERIFIED** |
 | Ignore rules hardened | **IMPLEMENTED** (verified by guard test) |
-| Isolation regression guard in `npm test` | **RESOLVED_AND_VERIFIED** (29/29) |
+| Isolation regression guard in `npm test` | **RESOLVED_AND_VERIFIED** (42/42) |
 | Production secrets never loaded by tests | **RESOLVED_AND_VERIFIED** (guard + stripped env) |
 
 ---

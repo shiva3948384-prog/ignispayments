@@ -7,6 +7,8 @@ node_modules
 .wrangler
 cloudflare-env.d.ts
 next-env.d.ts
+tsconfig.tsbuildinfo
+*.tsbuildinfo
 
 # ---- databases ------------------------------------------------------------
 *.db

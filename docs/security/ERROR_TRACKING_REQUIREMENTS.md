@@ -1,8 +1,9 @@
 # Error Tracking & Observability — Requirements
 
-**Date:** 2026-11-29
-**Status:** logging **IMPLEMENTED**; external error-tracking integration
-**BLOCKED** pending explicit authorisation (no paid service was activated).
+**Date:** 2026-11-29 (Round 4); updated Round 5
+**Status:** logging **IMPLEMENTED**; **error-tracker adapter seam IMPLEMENTED**;
+external error-tracking integration **BLOCKED** pending explicit authorisation
+(no paid service was activated).
 
 ## 1. What already exists
 
@@ -17,6 +18,8 @@
 | Auth/security events | `recordSecurityEvent()` → `SecurityEvent` table (hashed IP, truncated UA, no secrets) | `scripts/auth-test.ts` |
 | Rate-limit telemetry | shared-store fallback warns once; decisions are observable via 429 responses | `scripts/observability-test.ts` |
 | Never-throwing logger | circular objects are caught | `logEvent never throws` test |
+| **Credential/PII redaction coverage (Round 5)** | `REDACT_KEY` extended to `otp`, `one-time`, `seed`, `credential`, `bearer`, `signature`, `csrf`, `captcha`, `cardNumber`, `cvv/cvc`, `iban`, `ssn`, `passport`, `phone`, `dateOfBirth/dob`, `email`, `addressLine/Street` | `scripts/observability-test.ts` (17 new key assertions) |
+| **Error-tracker adapter seam (Round 5)** | `src/lib/error-tracker.ts` — `setErrorSink`/`hasErrorSink`/`captureError`; default **no-op**; sanitized, never-throwing | 10 assertions incl. "raw password never reaches the sink" and "captureError never throws even when the sink does" |
 
 ## 2. Gap
 
@@ -47,6 +50,30 @@ Any integration must satisfy all of the following before it is enabled:
 
 Candidate integrations (operator's choice): Sentry, OpenTelemetry → Grafana
 Cloud, Cloudflare Logpush → R2 + query, or Axiom.
+
+### 3.1 Adapter seam (ready, inactive)
+
+`src/lib/error-tracker.ts` provides the plug point so enabling a backend is a
+wiring change, not a refactor:
+
+```ts
+import { setErrorSink, captureError } from "@/lib/error-tracker";
+
+setErrorSink({
+  capture(event) {
+    // e.g. Sentry.captureEvent(...)
+    // `event.context` is already sanitized; never forward `event.message` raw.
+  },
+});
+
+captureError(err, { request_id, route: "/api/..." }); // sanitized, never throws
+```
+
+The default sink is a **no-op**; nothing is transmitted today. `captureError`
+also emits a sanitized `app.error` structured log line, so errors are observable
+in `wrangler tail` immediately. Requirement 1 (explicit authorisation) is
+unchanged: installing a real sink is the operator's decision and must satisfy
+requirements 2–9 above.
 
 ## 4. What this round verified instead
 

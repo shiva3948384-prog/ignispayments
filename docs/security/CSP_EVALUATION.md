@@ -95,15 +95,16 @@ brittle and would still break on any dynamic content. Rejected.
   - **zero browser CSP-violation console messages** while navigating all public,
     auth, dashboard, blog and 404 pages.
 - All 213 browser assertions pass with the policy active (Round 4 final run).
-- **Round 5:** two assertions were added for the `style-src` split; the suite now
-  passes **215/215** with the tightened policy (see §8).
+- **Round 5:** two assertions were added for the `style-src` split (215 at that
+  point); two accessibility live-region/no-dialog assertions followed, so the
+  final suite is **217/217** with the tightened policy (see §8).
 
 ## 7. Status
 
 | Item | Status |
 |---|---|
 | CSP evaluated (nonce + hash) | **RESOLVED_AND_VERIFIED** (evaluation) |
-| Browser verification that CSP does not break functionality | **RESOLVED_AND_VERIFIED** (215/215, 0 violations) |
+| Browser verification that CSP does not break functionality | **RESOLVED_AND_VERIFIED** (217/217, 0 violations) |
 | `unsafe-inline` removal (styles) | **RESOLVED_AND_VERIFIED** (Round 5 `style-src` split) |
 | `unsafe-inline` removal (scripts) | **PARTIALLY_RESOLVED** (blocked by Next static rendering; `script-src-attr 'none'` mitigates) |
 
@@ -129,7 +130,7 @@ is now refused.
 - The browser suite was extended with two assertions:
   `CSP style-src forbids inline style elements` and
   `CSP keeps inline style attributes scoped`.
-- Full browser run: **215/215 assertions pass**, including
+- Full browser run: **217/217 assertions pass**, including
   **`no CSP violations while browsing`** across every public, auth, dashboard,
   blog and 404 page — so no page depends on an inline `<style>` element.
 - TypeScript clean; the full unit suite (17 files) green.

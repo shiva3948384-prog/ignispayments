@@ -244,6 +244,48 @@ export async function run({ baseUrl }) {
     record("auth", "invalid email rejected by the browser", emailValid === false, "invalid email accepted");
   });
 
+  await step("a11y", "form validation is announced and no stray dialog exists", async () => {
+    // Use a dedicated page so this *intentional* failed login does not pollute
+    // the suite-wide "no unexpected 4xx / no console errors" monitors.
+    const p = await context.newPage();
+    try {
+      await p.goto(baseUrl + "/login", { waitUntil: "load" });
+      record(
+        "a11y",
+        "no in-page dialog element needs a focus trap",
+        (await p.locator('dialog, [role="dialog"]').count()) === 0,
+        "a dialog element is present",
+      );
+      await p.fill("#login-email", "no-such-merchant@ignis.test");
+      await p.fill("#login-password", "definitely-not-the-password");
+      // Wait for the self-hosted human check to enable the submit button.
+      await p.waitForFunction(
+        () => {
+          const b = [...document.querySelectorAll("button")].find((x) => /^log in$/i.test((x.textContent || "").trim()));
+          return b && !b.disabled;
+        },
+        { timeout: 30000 },
+      );
+      await p.locator('button[type="submit"]').first().click();
+      // A failed login must surface an element a screen reader will announce.
+      // Scope to the error banner: Next.js also renders an empty route
+      // announcer with role="alert", which must not be mistaken for the error.
+      const alert = p.locator('.alert-error[role="alert"]').first();
+      await alert.waitFor({ state: "visible", timeout: 15000 }).catch(() => {});
+      const alertCount = await alert.count();
+      const alertText = alertCount ? (await alert.innerText()).trim() : "";
+      const bodyText = (await p.locator("body").innerText()).replace(/\s+/g, " ").slice(0, 300);
+      record(
+        "a11y",
+        "login error is announced via role=alert",
+        alertCount > 0 && alertText.length > 0,
+        `alertCount=${alertCount} alertText=${JSON.stringify(alertText)} body=${JSON.stringify(bodyText)}`,
+      );
+    } finally {
+      await p.close();
+    }
+  });
+
   const merchant = { email: "e2e.merchant@ignis.test", password: "E2e!Passw0rd-2026" };
 
   await step("auth", "synthetic login", async () => {

@@ -314,6 +314,42 @@ async function main(): Promise<void> {
   const longId = requestIdFrom(new Request("https://x/", { headers: { "x-request-id": "z".repeat(200) } }));
   check("an oversized inbound id is not trusted", longId !== "z".repeat(200) && longId.length <= 128);
 
+  // ---- error-tracker adapter seam -----------------------------------------
+  console.log("error tracker adapter seam");
+  const { setErrorSink, hasErrorSink, captureError } = await import("../src/lib/error-tracker");
+  eq("no real sink is installed by default", hasErrorSink(), false);
+  const forwarded: Array<{ message: string; name: string; requestId?: string; context: Record<string, unknown> }> = [];
+  setErrorSink({
+    capture(event) {
+      forwarded.push(event);
+    },
+  });
+  eq("installing a sink flips hasErrorSink", hasErrorSink(), true);
+  captureError(new TypeError("boom"), { request_id: "req_err", password: "hunter2", email: "a@b.co" });
+  eq("the sink receives exactly one event", forwarded.length, 1);
+  eq("the error name is preserved", forwarded[0].name, "TypeError");
+  eq("the sanitized context keeps request_id", forwarded[0].requestId, "req_err");
+  eq("the sink context redacts the password", forwarded[0].context.password, "[redacted]");
+  eq("the sink context redacts the email", forwarded[0].context.email, "[redacted]");
+  check("the raw password never reaches the sink", !JSON.stringify(forwarded[0]).includes("hunter2"));
+
+  // A throwing sink must not break the caller.
+  setErrorSink({
+    capture() {
+      throw new Error("sink exploded");
+    },
+  });
+  let captureThrew = false;
+  try {
+    captureError(new Error("x"));
+  } catch {
+    captureThrew = true;
+  }
+  check("captureError never throws even when the sink does", !captureThrew);
+
+  setErrorSink(null);
+  eq("clearing the sink restores the no-op default", hasErrorSink(), false);
+
   _resetSharedStoreForTests();
 
   console.log(`\n${passed} passed, ${failed} failed.`);

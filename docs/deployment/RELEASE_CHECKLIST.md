@@ -14,14 +14,27 @@ stands: no automatic production deploy.
       resolved on the basis of an internal test.
 
 ## 1. Code quality gates
-- [ ] `npx tsc --noEmit` → exit 0.
-- [ ] `npm test` → all offline files pass (currently **16/16, 729 assertions**). **No test disabled.**
+- [ ] `npm run typecheck` → exit 0. (It runs `tsc` with a larger Node stack;
+      the type graph is deep enough that the default stack can overflow
+      non-deterministically. `tsconfig.json` also sets `incremental: false` —
+      leaving the standalone `tsc` incremental cache on makes the Next.js
+      type-check step overflow the stack.)
+- [ ] `npm test` → all offline files pass (currently **17/17 files**, incl. the
+      isolation guard). **No test disabled.**
+- [ ] `npm run isolation-test` → 42 assertions pass (env isolation guard).
 - [ ] `npm run migration-test` → 39 assertions pass (isolated SQLite).
-- [ ] `npm run postgres-test` → real throw-away PostgreSQL; 43 checks pass (needs no network).
+- [ ] `npm run postgres-test` → real throw-away PostgreSQL; **51 checks** pass
+      (baseline stamp write + schema-fingerprint drift detection). Needs no network.
+- [ ] `npm run ratelimit-http-test` → **25/25** HTTP-level limiter checks (two
+      real server instances, shared store, cross-instance sharing, fail-safe).
 - [ ] `npm run contract-test` → OpenAPI matches routes; no admin route leaked.
 - [ ] `npm run seo-test` → 164 assertions pass (metadata, canonical, sitemap, robots, noindex, JSON-LD, links, favicon consistency, minimums).
 - [ ] `npm run build` → PASS; new routes appear in the route map; middleware builds.
-- [ ] `npm run e2e:browser` → production build served locally; **213 browser assertions** pass (16 a11y pages, 6 viewports, axe, CSP, heading order). Add `--lighthouse` (`npm run e2e:full`) for the 8-page lab audit.
+- [ ] `npm run e2e:browser` → production build served locally; **217 browser assertions** pass (16 a11y pages, 6 viewports, axe, CSP, heading order, live-region announcements, no-dialog guard). Add `--lighthouse` (`npm run e2e:full`) for the 8-page lab audit; `npm run lighthouse:multi` runs mobile **and** desktop, median of 3.
+- [ ] `npm run verify` → the full gate end to end: `typecheck` + `test` (incl.
+      isolation/migration/contract/seo) + `postgres-test` + `ratelimit-http-test`
+      + `build` + `e2e:full` (browser + 8-page Lighthouse). Use `npm run verify:fast`
+      for the offline subset.
 - [ ] No `any`/`ts-ignore`/`eslint-disable` added to `src/`.
 - [ ] `npm audit` reviewed (known: 6 high, 0 moderate — see `docs/security/FINAL_DEPENDENCY_REVIEW.md`; no new critical, no new moderate).
 
@@ -63,7 +76,8 @@ stands: no automatic production deploy.
       unstamped** in `_prisma_migrations` — stamp it in an approved maintenance
       window. See
       [`DEPLOYMENT_VERIFICATION_2026-11-29.md`](./DEPLOYMENT_VERIFICATION_2026-11-29.md).
-- [ ] Round-4 real-Postgres proof is green (`npm run postgres-test`, 43 checks) — see
+- [ ] Round-5 real-Postgres proof is green (`npm run postgres-test`, **51 checks**
+      incl. `_prisma_migrations` stamp write + schema-fingerprint drift) — see
       `docs/testing/POSTGRES_INTEGRATION_REPORT.md`.
 - [ ] Schema change? Then: backup taken, additive-only, rollback written.
 - [ ] Follow `docs/database/MIGRATION_STRATEGY.md`; review the SQL before applying.
@@ -71,9 +85,13 @@ stands: no automatic production deploy.
 - [ ] No hardcoded account ids, wallets, or balances changed.
 
 ## 5. Deploy (only when approved)
-- [ ] Record current live Worker version + commit (for rollback).
+- [ ] Record current live Worker version + commit (for rollback). See the version
+      taxonomy in `ROLLBACK_PLAN.md` §1.1 (production / previous / local rounds /
+      candidate).
 - [ ] `npm run cf:secrets` if secrets changed (never commit them).
-- [ ] `npm run cf:deploy` (build + deploy) — or staging first, then prod.
+- [ ] `npm run cf:deploy` (build + deploy) — or staging first, then prod. In this
+      repo `cf:deploy` is gated by the operator and is **never** run in a
+      "no-deploy" round.
 - [ ] Record the new version id.
 
 ## 6. Post-deploy smoke (production, read-only / non-financial)
@@ -106,7 +124,7 @@ stands: no automatic production deploy.
 
 ## Deployment Status
 
-- **Deployed this round?** **NO** (Round 4) — this checklist authorises nothing by itself.
+- **Deployed this round?** **NO** (Round 5) — this checklist authorises nothing by itself.
 - **Live version:** `6976cdda-32bf-4670-be49-abfad6673149` (unchanged).
 - **Production DB:** not modified.
 - **Rollback:** `docs/deployment/ROLLBACK_PLAN.md`.

@@ -38,6 +38,9 @@ in professional English.
 
 > Update this snapshot at the end of each round.
 
+- **Deployed this round (Round 5 — final technical hardening, dependency security & release safety):**
+  **NO.** Round 5 is an isolated round: no Worker upload, no production DB change,
+  no live financial operation. The live version below is **unchanged**.
 - **Deployed this round (Round 4 — final quality/security/performance verification):**
   **NO.** Round 4 is an isolated round: no Worker upload, no production DB change,
   no live financial operation. The live version below is **unchanged**.
@@ -52,11 +55,11 @@ in professional English.
 - **Live version:** `6976cdda-32bf-4670-be49-abfad6673149`. Previous /
   **rollback target:** `e5bb3b26-d731-4683-a9a3-49fb431c7dd7`.
 - **Local vs live:** **ahead** — Rounds 1/2/3 + the 2026-11-29 corrections are
-  deployed; **Round-4 local changes are NOT deployed** (isolated round).
-- **Automatic deployment:** **not active** from this folder — it is not a git
-  repository, and every Worker version is a direct `wrangler` upload
-  (`Source: version_upload`). See
-  [`deployment/DEPLOYMENT_VERIFICATION_2026-11-29.md`](./deployment/DEPLOYMENT_VERIFICATION_2026-11-29.md).
+  deployed; **Round-4 and Round-5 local changes are NOT deployed** (isolated rounds).
+- **Automatic deployment:** **not active**. Round 5 converted
+  `.github/workflows/deploy-cloudflare.yml` to **`workflow_dispatch`-only** with a
+  typed `DEPLOY` confirmation, and the local repo has **no remote** (nothing can
+  push). See `docs/deployment/VERSION_CONTROL_AND_CI_GUIDE.md`.
 - **Production DB:** `Session`, `SecurityEvent`, `RateLimit` were **missing**;
   created additively (`manual-2026-11-29-session-security.sql` +
   `manual-2026-11-28e-rate-limit.sql`). `RATE_LIMIT_STORE=db` enabled.

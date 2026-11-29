@@ -108,6 +108,30 @@ These are issues the previous reports did **not** list.
 13. **Task 16** — full regression.
 14. **Tasks 17–19** — register, scorecard, final documentation.
 
+## 4.1 Task status (as executed)
+
+| Task | Deliverable | Status | Evidence |
+|---|---|---|---|
+| 1 | Re-verified baseline + issue inventory | **DONE** | this document §0–§3 |
+| 2 | Isolation guard + ignore hardening + deploy trigger disabled | **DONE** | `scripts/lib/isolation.mjs`, `scripts/isolation-test.mjs` (29), `docs/testing/ENVIRONMENT_ISOLATION_REPORT.md` |
+| 3 | Isolated zod-4 / Prisma-7 assessment | **DONE** | `FINAL_DEPENDENCY_REVIEW.md` §9–§10 (repo deps unchanged) |
+| 4 | HTTP-level rate-limit E2E | **DONE** | `scripts/ratelimit-http-e2e.mjs` (25/25), `docs/testing/RATE_LIMIT_HTTP_E2E_REPORT.md` |
+| 5 | Auth regression additions | **DONE** | `auth-test.ts` extensions; `verify`/`resend-verification` use shared limiter |
+| 6 | CSP `style-src` split | **DONE** | `next.config.mjs`; browser suite asserts policy + 0 violations |
+| 7 | Redaction + adapter seam | **DONE** | `src/lib/error-tracker.ts` + tests; `ERROR_TRACKING_REQUIREMENTS.md` §3.1 |
+| 8 | Local git + verify gate + manual deploy | **DONE** | local-only `.git`, `deploy-cloudflare.yml` manual-only, `VERSION_CONTROL_AND_CI_GUIDE.md` |
+| 9 | Postgres stamp/drift checks | **DONE** | `postgres-integration.mjs` (51/51); `MIGRATION_STRATEGY.md` §6.1 |
+| 10 | Rollback taxonomy + compatibility matrix | **DONE** | `ROLLBACK_PLAN.md` §1.1–§1.2 |
+| 11/12 | Lighthouse median-of-3 mobile+desktop, lab CWV | **DONE** | `LIGHTHOUSE_REPORT.md` §7; INP `FIELD_DATA_UNAVAILABLE` |
+| 13 | Accessibility regression | **DONE** | `role="alert"`/`status` + assertions; `ACCESSIBILITY_REPORT.md` |
+| 14 | SEO regression + denominator note | **DONE** | `FINAL_SEO_REPORT.md` §8.1; suite stays 164; XR-10 open |
+| 15 | Code-quality fixes | **DONE** | wallets `fetch().catch`, handled CAPTCHA PoW promise, dead dir removed, tsconfig `incremental:false`, `typecheck` uses `--stack-size=8192` |
+| 16 | Full regression | **DONE** | `npm run verify` + browser (217) + Lighthouse (16) |
+| 17 | External-review register kept open | **DONE** | `EXTERNAL_REVIEW_REGISTER.md` (XR-01...XR-11 unchanged) |
+| 18 | Scorecard | **DONE** | R4 87 → **R5 89** (`FINAL_AUDIT_REPORT.md` §5) |
+| 19 | Final documentation | **DONE** | `ROUND_5_FINAL_REPORT.md` + register/checklist/tracker updates |
+
+
 ## 5. Out of scope (must not be done)
 
 - No `npm run cf:deploy`, no `wrangler deploy`, no Worker upload.

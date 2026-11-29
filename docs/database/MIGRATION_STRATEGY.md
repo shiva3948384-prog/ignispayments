@@ -107,9 +107,30 @@ a real Postgres instance is a manual, approved step.
 - The Postgres baseline and `manual-*.sql` files are **not** applied to
   production in Round 2. `db:push:prod` remains the current production path
   until the operator elects to switch.
-- Prisma's `_prisma_migrations` history table is **not** introduced yet —
-  switching to `prisma migrate deploy` changes the production workflow and
-  needs a maintenance window and approval.
+- Prisma's `_prisma_migrations` history table is **not** introduced in
+  production yet — switching to `prisma migrate deploy` changes the production
+  workflow and needs a maintenance window and approval.
+
+### 6.1 Round 5 — baseline stamping and drift detection (isolated)
+
+The stamping operation is now **exercised against a real PostgreSQL cluster** in
+`scripts/postgres-integration.mjs` (throw-away `embedded-postgres` under
+`.e2e/pgdata`, loopback only). The test:
+
+1. creates Prisma's `_prisma_migrations` table with its real column shape and
+   inserts a `0001_baseline` row whose `checksum` is the SHA-256 of the baseline
+   SQL (the write `prisma migrate resolve --applied 0001_baseline` performs);
+2. asserts the row is present, the checksum matches, `finished_at` is set, and a
+   duplicate primary key is rejected (`23505`);
+3. computes a **deterministic schema fingerprint** (SHA-256 of
+   `table.column:type` in ordinal order) and asserts it is stable;
+4. simulates an out-of-band change (`ALTER TABLE "Merchant" ADD COLUMN`), asserts
+   the fingerprint **changes** (drift detected), then reverts and asserts it
+   returns to baseline;
+5. writes the fingerprint to `.e2e/pg-schema-fingerprint.txt` for the report.
+
+The production stamp itself remains an **operator step** that requires the
+approved maintenance window; only the *mechanics* are tested here.
 
 ## 7. Verification evidence
 
@@ -120,6 +141,21 @@ a real Postgres instance is a manual, approved step.
 | Additive migration preserves rows | `npm run migration-test` | pass |
 | Rollback preserves rows | `npm run migration-test` | pass |
 | Postgres baseline has every model table | `npm run migration-test` | pass |
+| Real Postgres baseline applies + is reproducible | `npm run postgres-test` | pass |
+| `_prisma_migrations` stamp write works (isolated) | `npm run postgres-test` | pass (Round 5) |
+| Schema fingerprint is deterministic | `npm run postgres-test` | pass (Round 5) |
+| Out-of-band schema drift is detected | `npm run postgres-test` | pass (Round 5) |
+| Logical backup/restore round-trips | `npm run postgres-test` | pass |
+| Transactional DDL rolls back cleanly | `npm run postgres-test` | pass |
 
-All of the above run against in-memory/temp SQLite; no production database or
-real data is touched.
+All of the above run against in-memory/temp SQLite or a throw-away loopback
+Postgres cluster; no production database or real data is touched.
+
+---
+
+## Deployment Status
+
+- **Deployed this round?** **NO** (Round 5) — migration work is local and isolated only.
+- **Live version:** `6976cdda-32bf-4670-be49-abfad6673149` (unchanged).
+- **Production DB:** not modified; `_prisma_migrations` baseline still unstamped.
+- **Rollback:** `docs/deployment/ROLLBACK_PLAN.md`.

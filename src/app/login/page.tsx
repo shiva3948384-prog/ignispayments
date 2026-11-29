@@ -97,7 +97,11 @@ export default function LoginPage() {
               recovery codes.
             </p>
             <form className="stack" onSubmit={submitCode}>
-              {error && <div className="alert alert-error">{error}</div>}
+              {error && (
+                <div className="alert alert-error" role="alert">
+                  {error}
+                </div>
+              )}
               <div className="field">
                 <label htmlFor="login-code">Authentication code</label>
                 <input
@@ -136,7 +140,11 @@ export default function LoginPage() {
             </p>
 
             <form className="stack" onSubmit={submit}>
-              {error && <div className="alert alert-error">{error}</div>}
+              {error && (
+                <div className="alert alert-error" role="alert">
+                  {error}
+                </div>
+              )}
 
               <div className="field">
                 <label htmlFor="login-email">Email</label>
