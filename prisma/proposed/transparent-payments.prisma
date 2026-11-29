@@ -1,0 +1,292 @@
+// =============================================================================
+// PROPOSED — Transparent Payments schema (Part 1). NOT APPLIED. DO NOT MIGRATE.
+// =============================================================================
+//
+// This is a *design artefact* for the model described in
+// docs/architecture/PART1_TRANSPARENT_PAYMENTS.md. It is intentionally kept out
+// of prisma/schema.prisma (the live source of truth) so that:
+//   * `prisma generate` / `prisma db push` never touch it, and
+//   * the production database is not modified by it.
+//
+// At integration time (AFTER independent review, see
+// docs/audit/EXTERNAL_REVIEW_REGISTER.md XR-12) these models are merged into
+// prisma/schema.prisma (SQLite provider) and the Postgres schema is regenerated
+// with `npm run db:generate:postgres`. Until then nothing reads or writes them.
+//
+// Money rules (mirror src/lib/fee/feeEngine.ts):
+//   * amounts are integer minor units on the money path; in the DB they are
+//     Decimal(38,18) so they round-trip as strings with no float loss.
+//   * "IRP" suffix = INR paise; "USD" columns carry their unit in the name or an
+//     explicit currency column.
+//   * the exact receipt returned to a caller is snapshotted verbatim in a JSON
+//     column, so a displayed number can always be reproduced.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum PlanTier {
+  FREE
+  PRO
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  PAST_DUE
+  CANCELLED
+  EXPIRED
+}
+
+enum InvoiceStatus {
+  WAITING
+  CONFIRMING
+  PARTIALLY_PAID
+  FINISHED
+  FAILED
+  EXPIRED
+}
+
+enum PayoutStatus {
+  DRAFT
+  PENDING
+  PROCESSING
+  COMPLETED
+  PARTIALLY_COMPLETED
+  FAILED
+  REJECTED
+}
+
+enum PayoutItemStatus {
+  PENDING
+  BROADCAST
+  CONFIRMED
+  FAILED
+  SKIPPED
+}
+
+enum WebhookDirection {
+  OUTBOUND
+  INBOUND
+}
+
+enum WebhookStatus {
+  PENDING
+  SUCCESS
+  FAILED
+  DISCARDED
+}
+
+// A gateway user. Kept minimal: identity + API credentials + the current plan
+// (also derivable from the active Subscription; denormalised for cheap reads).
+model Merchant {
+  id         String   @id @default(cuid())
+  email      String   @unique
+  name       String?
+  // Deterministic hash of the API key (never the raw key), unique for lookup.
+  apiKeyHash String   @unique
+  apiKeyLast4 String
+  plan        PlanTier @default(FREE)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  subscriptions  Subscription[]
+  volumes        MonthlyVolumeTracker[]
+  invoices       Invoice[]
+  payoutBatches  PayoutBatch[]
+  webhookLogs    WebhookLog[]
+
+  @@index([plan])
+}
+
+// One billing record. FREE is a zero-price row so "what plan is this merchant
+// on, and until when" is a single query. PRO is ₹699/month.
+model Subscription {
+  id                String             @id @default(cuid())
+  merchantId        String
+  merchant          Merchant           @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+
+  plan              PlanTier
+  status            SubscriptionStatus @default(ACTIVE)
+  // Price actually charged, in INR paise (FREE -> 0; PRO -> 69900).
+  priceInrPaise     BigInt             @default(0)
+  currentPeriodStart DateTime
+  currentPeriodEnd   DateTime
+  cancelledAt        DateTime?
+  // Opaque reference to the payment processor that collected the fee (if any).
+  processorRef       String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([merchantId, status])
+  @@index([currentPeriodEnd])
+}
+
+// Real-time pay-in volume per merchant per calendar month (UTC), the input to
+// the ₹5,00,000 free-tier cap. Defaults to one row per (merchant, period);
+// updated atomically when an invoice settles.
+model MonthlyVolumeTracker {
+  id                String   @id @default(cuid())
+  merchantId        String
+  merchant          Merchant @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+
+  // "YYYY-MM" (UTC).
+  period            String
+  // Settled pay-in volume this period, INR paise. BigInt: never floats.
+  payinVolumeInrPaise BigInt @default(0)
+  invoiceCount      Int      @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([merchantId, period])
+  @@index([period])
+}
+
+// One pay-in. All money columns are itemised and stored separately, exactly as
+// returned to the caller, so no cost is hidden in a rate.
+model Invoice {
+  id          String    @id @default(cuid())
+  merchantId  String
+  merchant    Merchant  @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+
+  // Caller-supplied idempotency key: a retried create returns the same invoice.
+  idempotencyKey String?
+  orderId        String?
+
+  plan     PlanTier
+  status   InvoiceStatus @default(WAITING)
+
+  // ---- payment leg ----
+  payCurrency String   // e.g. "USDT.TRC20"
+  payNetwork  String
+  payAddress  String
+  payAmount   Decimal  @db.Decimal(38, 18)
+  // Settlement target (what the merchant is credited in), if a swap occurs.
+  settleCurrency String?
+
+  // ---- itemised money (the receipt, in numbers) ----
+  // Merchant's list price (the "gross" the buyer is charged), USD.
+  grossAmount        Decimal @db.Decimal(38, 18)
+  networkGasFee      Decimal @db.Decimal(38, 18) @default(0)
+  swapProviderFee    Decimal @db.Decimal(38, 18) @default(0)
+  thirdPartyLiquidityFee Decimal @db.Decimal(38, 18) @default(0)
+  gatewayFee         Decimal @db.Decimal(38, 18) @default(0)
+  totalFees          Decimal @db.Decimal(38, 18) @default(0)
+  netMerchantAmount  Decimal @db.Decimal(38, 18)
+
+  // FX used for the INR tier math (1 USD = usdToInrMicro / 1e6 INR), echoed.
+  usdToInrMicro BigInt
+  // Free-tier allowance consumed/remaining at quote time, INR paise.
+  volumeUsedInrPaise      BigInt @default(0)
+  volumeRemainingInrPaise BigInt @default(0)
+
+  // The exact FeeBreakdownDTO returned to the caller (reproducible receipt).
+  feeBreakdown Json
+  feesStoredAt DateTime?
+
+  // ---- chain state ----
+  txid          String?
+  confirmations Int      @default(0)
+  fromAddress   String?
+  expiresAt     DateTime
+  confirmedAt   DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([merchantId, orderId])
+  @@index([merchantId, createdAt])
+  @@index([status])
+  @@index([payAddress])
+}
+
+// A merchant-submitted mass payout. The batch is rejected whole if the balance
+// does not cover it (fail-closed), then processed item by item.
+model PayoutBatch {
+  id         String   @id @default(cuid())
+  merchantId String
+  merchant   Merchant @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+
+  idempotencyKey String?
+  status         PayoutStatus @default(PENDING)
+  recipientCount Int
+
+  // Batch totals, USD (gross = what recipients receive; fees = flat + gas).
+  totalGross Decimal @db.Decimal(38, 18)
+  totalFees  Decimal @db.Decimal(38, 18)
+  // What the merchant is debited: gross + fees.
+  totalDebit Decimal @db.Decimal(38, 18)
+
+  // The exact batch-level FeeBreakdownDTO (sum of per-recipient itemisations).
+  feeBreakdown Json
+
+  createdAt   DateTime  @default(now())
+  processedAt DateTime?
+
+  items PayoutItem[]
+
+  @@index([merchantId, createdAt])
+  @@index([status])
+}
+
+// One recipient inside a batch. Isolated so one bad address cannot fail the
+// whole payout.
+model PayoutItem {
+  id      String      @id @default(cuid())
+  batchId String
+  batch   PayoutBatch @relation(fields: [batchId], references: [id], onDelete: Cascade)
+
+  recipientAddress String
+  chain            String
+  asset            String
+  amount           Decimal @db.Decimal(38, 18)
+
+  // Per-item fees, USD (flat payout fee + this chain's gas).
+  payoutFlatFee  Decimal @db.Decimal(38, 18) @default(0)
+  networkGasFee  Decimal @db.Decimal(38, 18) @default(0)
+  totalDebit     Decimal @db.Decimal(38, 18)
+
+  status PayoutItemStatus @default(PENDING)
+  txid   String?
+  error  String?
+
+  createdAt   DateTime  @default(now())
+  processedAt DateTime?
+
+  @@index([batchId, status])
+  @@index([status])
+}
+
+// Every outbound IPN attempt and every inbound provider callback, stored with
+// the exact payload sent/received so a replay is byte-identical.
+model WebhookLog {
+  id          String   @id @default(cuid())
+  merchantId  String?
+  merchant    Merchant? @relation(fields: [merchantId], references: [id], onDelete: SetNull)
+
+  direction   WebhookDirection
+  event       String   // e.g. "payment.finished", "payout.item.confirmed"
+  url         String?  // outbound destination
+  provider    String?  // inbound source: "changenow", "1inch", ...
+  payload     Json     // exact body (sent for outbound, received for inbound)
+
+  status         WebhookStatus @default(PENDING)
+  responseStatus Int?
+  attempts       Int           @default(0)
+  maxAttempts    Int           @default(8)
+  error          String?
+  nextAttemptAt  DateTime      @default(now())
+  deliveredAt    DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status, nextAttemptAt])
+  @@index([merchantId, createdAt])
+}
