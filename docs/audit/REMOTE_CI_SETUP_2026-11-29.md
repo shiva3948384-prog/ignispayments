@@ -6,9 +6,10 @@ done, what is blocked, and by what.
 
 ## What was done
 
-- **Private remote created:** `github.com/shiva3948384-prog/ignispayments`
-  (visibility **private**, default branch `master`). Created via the GitHub REST
-  API with an operator-supplied classic token.
+- **Remote created:** `github.com/shiva3948384-prog/ignispayments` (created
+  **private**, default branch `master`; switched to **public** later the same day
+  to enable free-tier branch protection — see §Resolution). Created via the
+  GitHub REST API with an operator-supplied classic token.
 - **Initial push done** with the operator's explicit authorisation (this repo
   had *no* remote and a standing "no push" rule). Branch `master` now tracks
   `origin/master`.
@@ -93,6 +94,42 @@ zero-commission allowlist email in `src/lib/settlement.ts` is therefore public
 source; moving it to configuration is a future, behaviour-preserving change.
 Human *approval* of PRs is not required (single operator); add a second reviewer
 to require one.
+
+## Verification (REST API + live gate test)
+
+Confirmed after enabling, on 2026-11-29:
+
+- `GET /repos/.../branches/master/protection` returns: `strict=true`; contexts
+  `Typecheck & unit tests`, `Production build`, `Cloudflare Worker build`,
+  `Postgres & webhook engine`, `Docker image`; `enforce_admins.enabled=true`;
+  `required_approving_review_count=0`; `dismiss_stale_reviews=true`;
+  `required_conversation_resolution=true`; `required_linear_history=true`;
+  `allow_force_pushes=false`; `allow_deletions=false`.
+- **Live gate test:** a throwaway commit pushed straight to `master` was
+  rejected —
+  `GH006: Protected branch update failed for refs/heads/master … Changes must be
+  made through a pull request. … 5 of 5 required status checks are expected.`
+  (The throwaway commit was then reset locally; `master` was untouched.)
+- **Secret scanning + push protection:** enabled (public repo). **Dependabot
+  alerts** and **automated security fixes:** enabled. (`secret_scanning_non_provider_patterns`
+  and `secret_scanning_validity_checks` stayed `disabled` — not offered for this
+  repo/plan.)
+
+## Residual exposure (disclosed)
+
+No credentials, tokens, or keys exist anywhere in history (scanned every blob
+across `git rev-list --all`). Two **non-secret identifiers** remain in the
+already-pushed history (commits up to and including the redaction commit):
+
+- the Cloudflare **account id** in `docs/` historical files, and
+- the operator's **Cloudflare login email** in `docs/REPORTING_CONVENTIONS.md`.
+
+A Cloudflare account id is not a credential (it is not usable for
+authentication), so it was not treated as a secret. The working tree (HEAD) has
+these redacted; the earlier history retains them. Purging them from history
+would require a history rewrite + force-push, which was **not** performed.
+Separately, `src/lib/settlement.ts` keeps the zero-commission allowlist email
+because it **is** a live business rule (removing it would change behaviour).
 
 ## Status
 
