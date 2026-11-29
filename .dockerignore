@@ -1,0 +1,31 @@
+# Keep the build context small and never ship secrets or local artifacts.
+node_modules
+.next
+.git
+.gitignore
+
+# Secrets / local env
+.env
+.env.local
+.env.*.local
+
+# Local database files
+*.db
+*.db-journal
+prisma/dev.db*
+prisma/schema.postgres.prisma
+
+# Logs / editor noise
+*.log
+dev.log
+dev.err.log
+.DS_Store
+tsconfig.tsbuildinfo
+
+# Not needed inside the image
+Dockerfile
+.dockerignore
+docker-compose.yml
+DEPLOY.md
+README.md
+.github

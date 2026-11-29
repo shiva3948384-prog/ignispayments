@@ -1,0 +1,59 @@
+# ---- dependencies ---------------------------------------------------------
+node_modules
+
+# ---- build output ---------------------------------------------------------
+.next
+.open-next
+.wrangler
+cloudflare-env.d.ts
+next-env.d.ts
+
+# ---- databases ------------------------------------------------------------
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+dev.db
+prisma/dev.db*
+*.sqlite
+*.sqlite3
+*.dump
+
+# ---- secrets / credentials (never commit) ---------------------------------
+.env
+.env.local
+.env.*
+!.env.example
+.dev.vars
+.worker-secrets.json
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+wallet*.json
+seed*.txt
+mnemonic*.txt
+
+# Local secret backups — may contain real keys/seed phrases. Never commit.
+.env*.bak
+*.sqlite.bak
+*.bak
+
+# ---- test / E2E artifacts -------------------------------------------------
+.e2e/
+.playwright/
+.playwright-*/
+coverage/
+*.lcov
+
+# ---- Docker / logs --------------------------------------------------------
+*.log
+
+# ---- editors / OS ---------------------------------------------------------
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json

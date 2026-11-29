@@ -1,0 +1,360 @@
+// IgnisPayments — merchant gateway
+// Phase 1: merchants + API keys. Payments/models get added in later phases.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Merchant {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String?
+  // Shared secret used to sign outbound webhooks (whsec_...). Retrievable so we
+  // can sign; shown in the dashboard so the merchant can verify.
+  webhookSecret String  @default("")
+  // Who pays the on-chain network fee for this merchant's invoices:
+  //   "payer"    -> the buyer pays price + fee
+  //   "merchant" -> the fee is deducted from the merchant's settlement
+  feeMode      String  @default("payer")
+  // Underpayment tolerance in USD (18 dp). A payment whose received value
+  // reaches (amount - tolerance) is treated as paid in full, so small price
+  // moves or a wallet's rounding do not leave an invoice stuck in
+  // "partially paid". "0" requires the exact amount.
+  toleranceUsd String  @default("0")
+  // USDT-BEP20 address the gateway auto-pays this merchant's net balance to.
+  // Set in the dashboard; auto-withdraw stays off until it is set.
+  payoutAddress String?
+  // When true, the gateway pays out the merchant's available balance (net of
+  // the gateway commission) to `payoutAddress` automatically.
+  autoWithdraw  Boolean @default(false)
+  // Email verification (Brevo). New merchants must verify before they can
+  // create payments over the API; existing/operator accounts are pre-verified
+  // by the migration so they are not locked out.
+  emailVerified        Boolean   @default(false)
+  // SHA-256 hash of the one-time verification token (never the raw token).
+  verifyTokenHash      String?
+  verifyTokenExpiresAt DateTime?
+  // Two-factor authentication (TOTP, RFC 6238). Opt-in. The shared secret is
+  // stored base32 and never returned to the client after enrolment.
+  twoFactorSecret      String?
+  twoFactorEnabled     Boolean  @default(false)
+  // JSON array of SHA-256 hashes of one-time recovery codes (never raw codes).
+  twoFactorRecovery    String?
+  createdAt    DateTime @default(now())
+
+  apiKeys           ApiKey[]
+  payments          Payment[]
+  webhookDeliveries WebhookDelivery[]
+  sweepDestinations SweepDestination[]
+  sweeps            Sweep[]
+  withdrawals       Withdrawal[]
+  refunds           Refund[]
+  paymentLinks      PaymentLink[]
+  sessions          Session[]
+  securityEvents    SecurityEvent[]
+}
+
+model ApiKey {
+  id          String    @id @default(cuid())
+  merchantId  String
+  merchant    Merchant  @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+  label       String    @default("Default")
+  // Single API key. The raw value is never stored: a deterministic SHA-256 of
+  // it (unique, so a key can be looked up in one query) plus its last 4
+  // characters for display. The plaintext key is shown to the merchant once.
+  keyHash     String    @unique
+  keyLast4    String
+  revoked     Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+  lastUsedAt  DateTime?
+
+  @@index([merchantId])
+}
+
+model Payment {
+  id              String   @id @default(cuid())
+  merchantId      String
+  merchant        Merchant @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+
+  orderId         String?
+  currencyId      String // e.g. "USDT.TRC20"
+  symbol          String
+  network         String // e.g. "TRC20"
+  decimals        Int
+  amount          String // requested amount, fixed-decimal string
+  amountReceived  String   @default("0")
+
+  // ---- settlement / fee ledger (all fixed-decimal strings, same coin) ----
+  // baseAmount is the merchant's list price; amount is what the buyer pays
+  // (base + networkFee when feeMode is "payer").
+  baseAmount    String   @default("0")
+  // Snapshot of the swap fee charged for this payment (a percentage of the
+  // gross, held back to cover converting the paid coin to USDT-BEP20). The
+  // settlement coin carries no swap fee. The gateway's own commission is NOT
+  // taken here — it is 5% of each withdrawal (see lib/settlement.ts).
+  feeAmount     String   @default("0")
+  // Network fee for moving the deposit on-chain (snapshot at creation).
+  networkFee    String   @default("0")
+  // Tolerance snapshot in the buyer's coin (the merchant's USD setting converted
+  // at creation). `amountReceived >= amount - toleranceAmount` counts as paid.
+  toleranceAmount String @default("0")
+  // What the merchant is credited after commission + (if they chose it) fee.
+  netAmount     String   @default("0")
+  feeMode       String   @default("payer")
+  // Set once the deposit has been swept to the operator's payout address.
+  payoutAddress String?
+  settledAt     DateTime?
+  sweepTxid     String?
+  // Short-lived lock so the cron and an on-demand check can never broadcast the
+  // same consolidation twice.
+  settleClaimAt DateTime?
+
+  address         String   @unique
+  derivationIndex Int      @unique
+
+  status          String   @default("waiting")
+  confirmations   Int      @default(0)
+  txid            String?
+  detectedHeight  Int?
+  lastCheckedAt   DateTime?
+
+  callbackUrl     String?
+  successUrl      String?
+  // Free-text order description shown to the buyer on the hosted checkout.
+  description     String?
+  // Optional merchant redirects, mirroring NOWPayments/Cryptomus:
+  //   cancelUrl        -> the buyer backed out of an unpaid invoice
+  //   partiallyPaidUrl -> the buyer has underpaid but the invoice is still open
+  cancelUrl        String?
+  partiallyPaidUrl String?
+  // Optional USDT-BEP20 address the buyer wants any refund sent to. Collected by
+  // the merchant (via the API) or the buyer on the checkout, because crypto
+  // payments do not reveal a reusable refund address.
+  refundAddress   String?
+  // USDT paid back to the buyer so far (sum of paid refunds, 18 dp).
+  refundedAmount  String   @default("0")
+  cancelledAt     DateTime?
+
+  expiresAt       DateTime
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  webhookDeliveries WebhookDelivery[]
+  sweeps            Sweep[]
+  refunds           Refund[]
+
+  @@index([merchantId, createdAt])
+  @@index([status])
+  @@unique([merchantId, orderId])
+}
+
+// Atomic sequence used to allocate a unique derivation index per payment.
+model Counter {
+  key   String @id
+  value Int    @default(0)
+}
+
+// One outbound webhook (IPN) attempt chain for a single status change.
+model WebhookDelivery {
+  id         String   @id @default(cuid())
+  merchantId String
+  merchant   Merchant @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+  paymentId  String?
+  payment    Payment? @relation(fields: [paymentId], references: [id], onDelete: SetNull)
+
+  event   String // e.g. "payment.finished"
+  url     String // callback_url we POST to
+  payload String // exact JSON body sent (so retries are byte-identical)
+
+  status         String    @default("pending") // pending | success | failed
+  attempts       Int       @default(0)
+  maxAttempts    Int       @default(8)
+  responseStatus Int?
+  error          String?
+  nextAttemptAt  DateTime  @default(now())
+  deliveredAt    DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status, nextAttemptAt])
+  @@index([merchantId, createdAt])
+}
+
+// A merchant's chosen destination address per settlement chain (see chainKey()
+// in src/lib/chains.ts). Funds swept from deposit addresses land here.
+model SweepDestination {
+  id         String   @id @default(cuid())
+  merchantId String
+  merchant   Merchant @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+  chainKey   String
+  address    String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([merchantId, chainKey])
+}
+
+// One attempt to move funds out of a deposit address into the merchant wallet.
+model Sweep {
+  id         String   @id @default(cuid())
+  merchantId String
+  merchant   Merchant @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+  paymentId  String?
+  payment    Payment? @relation(fields: [paymentId], references: [id], onDelete: SetNull)
+
+  currencyId  String
+  chainKey    String
+  fromAddress String
+  toAddress   String
+  // Amount of `currencyId` we moved, as a fixed-decimal string.
+  amount      String
+  // Network fee paid, in the chain's native coin, when known.
+  feeAmount   String?
+
+  status String  @default("pending") // pending | sent | confirmed | failed | skipped
+  txid   String?
+  error  String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([merchantId, createdAt])
+  @@index([status])
+  @@index([fromAddress])
+}
+
+// Operator-controlled key/value settings (payout address, network fee, ...).
+model Setting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+// A merchant asking to cash out their USDT balance. Payouts are made by the
+// operator (custodial model) and processed manually within 24 hours.
+model Withdrawal {
+  id         String   @id @default(cuid())
+  merchantId String
+  merchant   Merchant @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+
+  amount     String // USDT amount requested
+  address    String // USDT BEP20 payout address
+  status     String @default("pending") // pending | paid | rejected
+  txid       String?
+  note       String?
+
+  createdAt   DateTime  @default(now())
+  processedAt DateTime?
+
+  @@index([merchantId, createdAt])
+  @@index([status])
+}
+
+// A merchant asking to send USDT back to a buyer. Like withdrawals, the actual
+// on-chain payout is made by the operator (custodial model); this row is the
+// auditable request + status. `amount` is USDT (18 dp).
+model Refund {
+  id         String   @id @default(cuid())
+  merchantId String
+  merchant   Merchant @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+  paymentId  String
+  payment    Payment  @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+
+  amount  String // USDT to refund, 18 dp
+  address String // USDT BEP20 destination supplied by the merchant
+  status  String @default("pending") // pending | processing | paid | rejected | failed
+  txid    String?
+  reason  String?
+
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  processedAt DateTime?
+
+  @@index([merchantId, createdAt])
+  @@index([paymentId])
+  @@index([status])
+}
+
+// A reusable, hosted payment link. Visiting /link/{id} creates a fresh invoice
+// for the linked amount and sends the buyer to the normal checkout.
+model PaymentLink {
+  id         String   @id @default(cuid())
+  merchantId String
+  merchant   Merchant @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+
+  amount      String // USD list price, 18 dp
+  title       String?
+  description String?
+  currency    String? // optional fixed pay currency (e.g. "USDT.BEP20")
+  successUrl  String?
+  cancelUrl   String?
+  callbackUrl String?
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([merchantId, createdAt])
+}
+
+// ---------------------------------------------------------------------------
+// Authentication & security (Round 2)
+// ---------------------------------------------------------------------------
+
+// Server-side session record. The signed cookie carries the session `id`; every
+// authenticated request validates the row (not revoked, not expired) so a
+// session can be revoked server-side before its cookie expiry. Deleting the
+// merchant cascades to its sessions.
+model Session {
+  id         String    @id @default(cuid())
+  merchantId String
+  merchant   Merchant  @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+  createdAt  DateTime  @default(now())
+  // Updated lazily (best effort) to power "active sessions" without a write on
+  // every request.
+  lastSeenAt DateTime  @default(now())
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  userAgent  String?
+  // SHA-256 of the client IP — never the raw address.
+  ipHash     String?
+
+  @@index([merchantId, createdAt])
+  @@index([expiresAt])
+}
+
+// Append-only security audit trail (login, logout-all, password change, 2FA).
+// Holds no secret: only hashed IP, coarse user agent and a short description.
+model SecurityEvent {
+  id         String   @id @default(cuid())
+  merchantId String
+  merchant   Merchant @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+  // e.g. login.success, login.failed, session.revoked_all, password.changed,
+  // twofactor.enabled, twofactor.disabled, twofactor.recovery_used
+  type       String
+  ipHash     String?
+  userAgent  String?
+  detail     String?
+  createdAt  DateTime @default(now())
+
+  @@index([merchantId, createdAt])
+  @@index([type])
+}
+
+// Distributed fixed-window counter used by the shared rate limiter. One row per
+// key (which already includes the window bucket); `resetAt` marks window end.
+// On Postgres the atomic bump is done by the `rate_limit_hit` SQL function so
+// concurrent instances cannot over-permit. This table is created by Prisma
+// `db push`; the function itself ships in a manual SQL file and is NOT applied
+// automatically (see docs/database/MIGRATION_STRATEGY.md).
+model RateLimit {
+  key     String   @id
+  count   Int      @default(0)
+  resetAt DateTime
+}

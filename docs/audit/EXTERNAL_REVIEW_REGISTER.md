@@ -1,0 +1,49 @@
+# External Review Register
+
+Status: **open register — nothing in this document is resolved by the
+engineering program.** Every row is a review that must be performed by a
+qualified **independent** party (auditor, lawyer, or security specialist). Code
+changes on this side can *prepare* for a review and *evidence* readiness, but
+cannot *grant* it.
+
+Do not mark any row `RESOLVED` on the basis of internal testing. Allowed status
+values: `EXTERNAL_REVIEW_REQUIRED`, `EXTERNAL_REVIEW_SCHEDULED`,
+`EXTERNAL_REVIEW_COMPLETE`, `PARTIALLY_RESOLVED`, `BLOCKED`.
+
+> **Round 4 status (2026-11-29): unchanged.** The round added real browser E2E,
+> real-PostgreSQL and Lighthouse evidence. That evidence *strengthens the
+> preparation* for these reviews and is linked from the Round-4 final report, but
+> it **cannot grant** any review. Every row below stays open.
+
+Owner column: who must commission/own the review (not who performs it).
+
+| ID | Area | Why it needs an independent review | Engineering state (prep done) | Owner | Status |
+|---|---|---|---|---|---|
+| XR-01 | Accounting integrity / double-entry ledger | FIND-LEDGER-01: the balance model is a derived ledger (balances computed from payment/withdrawal rows), not an append-only double-entry journal. Reconciliation, period close, and tamper-evidence cannot be certified internally. | Documented in `SECURITY_ARCHITECTURE.md`; append-only ledger proposed, not implemented | Finance lead + external accountant | EXTERNAL_REVIEW_REQUIRED |
+| XR-02 | Custody of funds & segregation | IgnisPayments is **custodial**: buyer deposits consolidate to an operator payout address. Segregation of merchant funds vs operator funds, and whether the custody model is disclosed correctly, need legal + financial review. | Public claims now custodial-consistent; `RISK_REGISTER` R-01/R-03 | Legal counsel + financial auditor | EXTERNAL_REVIEW_REQUIRED |
+| XR-03 | Key management (KMS/HSM), hot/cold split | Whether hot-wallet signing keys live in an adequate KMS/HSM, and the hot/cold threshold, must be validated by a security specialist against real infrastructure. | Custodial architecture documented; no live key review performed | Security specialist | EXTERNAL_REVIEW_REQUIRED |
+| XR-04 | Reconciliation & settlement proof | Merchant-credited amounts must reconcile to on-chain deposits; the reconciliation runbook has not been independently executed against real data. | Fee math centralized and unit-tested; runbook in `INCIDENT_RESPONSE.md` | External accountant | EXTERNAL_REVIEW_REQUIRED |
+| XR-05 | Legal classification of the service | Whether the product is a payment processor, money transmitter, or VASP in each operating jurisdiction is a legal determination. | Legal drafts + `LEGAL_REVIEW_CHECKLIST.md` with bracketed placeholders | Legal counsel | EXTERNAL_REVIEW_REQUIRED |
+| XR-06 | Privacy / data-protection (GDPR/DPDP) | Lawful basis, retention, and cross-border transfer for merchant and buyer data need a privacy counsel review. | Privacy policy draft marked pending; data-map needed | Legal counsel / DPO | EXTERNAL_REVIEW_REQUIRED |
+| XR-07 | AML / KYC program | Whether AML/KYC obligations apply and whether the implemented controls are sufficient is a regulatory question. | Not implemented; noted as out of scope for this program | Compliance officer | EXTERNAL_REVIEW_REQUIRED |
+| XR-08 | Penetration test / adversarial security review | Automated tests cover primitives; a black-box pen-test of auth, session, refund, and withdrawal flows is still required. | Hardening shipped (2FA, revocable sessions, CSRF, CSP, rate limiting, logging) | Security firm | EXTERNAL_REVIEW_REQUIRED |
+| XR-09 | Smart-contract / on-chain settlement review | Token movements (sweeps, gas, refunds, swaps) should be reviewed by a chain-security reviewer before scaling volume. | Deterministic tests only; no live review | Blockchain security reviewer | EXTERNAL_REVIEW_REQUIRED |
+| XR-10 | Accessibility conformance (WCAG 2.2 AA) | Semantic fixes were applied, but conformance against a formal audit (screen reader, contrast, keyboard) has not been verified by a specialist. | Tables labelled, form labels associated, focus-visible styles; Round 4 automated axe/Lighthouse/heading-order evidence; see `docs/accessibility/ACCESSIBILITY_REPORT.md` | Accessibility auditor | EXTERNAL_REVIEW_REQUIRED |
+| XR-11 | Custom authentication & session stack | The login, session, TOTP 2FA, recovery-code and CSRF implementation is bespoke; primitives are tested but the design has had no independent security assessment. | `scripts/auth-test.ts` (57 assertions), revocable sessions, hashed recovery codes; `docs/security/SECURITY_ARCHITECTURE.md` | Security firm | EXTERNAL_REVIEW_REQUIRED |
+
+## Notes
+
+- These reviews gate a production release alongside the engineering checklist.
+  See `docs/deployment/RELEASE_CHECKLIST.md`.
+- Owner organizations are placeholders until the operator appoints them.
+- Status changes here must cite an external artefact (report, letter, ticket),
+  never an internal test result.
+
+---
+
+## Deployment Status
+
+- **Deployed this round?** **NO** (Round 4) — no review status changed.
+- **Live version:** `6976cdda-32bf-4670-be49-abfad6673149` (unchanged).
+- **Production DB:** not modified.
+- **Rollback:** `docs/deployment/ROLLBACK_PLAN.md`.

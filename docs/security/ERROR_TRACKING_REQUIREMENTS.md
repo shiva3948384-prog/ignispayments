@@ -1,0 +1,67 @@
+# Error Tracking & Observability — Requirements
+
+**Date:** 2026-11-29
+**Status:** logging **IMPLEMENTED**; external error-tracking integration
+**BLOCKED** pending explicit authorisation (no paid service was activated).
+
+## 1. What already exists
+
+| Capability | Implementation | Evidence |
+|---|---|---|
+| Structured JSON logs (one object per line) | `src/lib/log.ts` `logEvent()` | `scripts/observability-test.ts` |
+| Secret redaction (passwords, tokens, keys, cookies, mnemonics, session ids, recovery codes) | `sanitize()` deep-redacts by key, case-insensitive, arrays included | 15+ assertions, incl. "raw password never appears on any stream" |
+| Request correlation ids | inbound `x-request-id` validated (8–128 chars) or minted | `requestIdFrom()` tests |
+| Path-only logging (query strings dropped) | `safePath()` | test: `/verify?token=…` → `/verify` |
+| IP masking in logs | `maskIpForLog()` → `a.b.x.x` / `2001:db8::...` | tests |
+| Request metrics + health | `worker.ts` logs method/path/status/duration; `/api/health` reports DB latency, inflight/waiting, breaker state | health probe log lines |
+| Auth/security events | `recordSecurityEvent()` → `SecurityEvent` table (hashed IP, truncated UA, no secrets) | `scripts/auth-test.ts` |
+| Rate-limit telemetry | shared-store fallback warns once; decisions are observable via 429 responses | `scripts/observability-test.ts` |
+| Never-throwing logger | circular objects are caught | `logEvent never throws` test |
+
+## 2. Gap
+
+There is **no external aggregation/alerting backend**. Logs go to
+`console.*`, which Cloudflare captures in `wrangler tail` / Logpush, but there is
+no error-grouping UI, no alert routing, and no retention policy owned by the
+operator.
+
+## 3. Integration requirements (not yet activated)
+
+Any integration must satisfy all of the following before it is enabled:
+
+1. **Explicit operator authorisation** — no paid SaaS is activated without it.
+2. **No secret leakage** — the SDK must receive only `sanitize()`-ed fields; a
+   DSN/ingest key is a secret and must live in Worker secrets, never the repo.
+3. **PII minimisation** — no raw IP, email, wallet address, mnemonic, session
+   id, or API key. Use the hashed identifiers already produced.
+4. **Data residency** — the operator must choose a region consistent with the
+   privacy review (XR-06).
+5. **Sampling & cost cap** — e.g. 100% errors, ≤10% of info logs; a hard monthly
+   budget alert.
+6. **Release tagging** — every event tagged with the Worker version id and
+   `request_id` so a report can be tied to a deploy.
+7. **Alert routing** — 5xx rate, auth-failure spike, DB breaker open, rate-limit
+   store fallback, health-check failure.
+8. **Retention** — defined retention window and deletion procedure.
+9. **Opt-out/kill switch** — an env flag that disables the SDK without a deploy.
+
+Candidate integrations (operator's choice): Sentry, OpenTelemetry → Grafana
+Cloud, Cloudflare Logpush → R2 + query, or Axiom.
+
+## 4. What this round verified instead
+
+- Redaction holds under adversarial keys and nested arrays.
+- Error-level lines are emitted on the error stream and are valid JSON.
+- Correlation ids are trusted only when well-formed.
+- The logger never throws, even on circular input.
+
+No external monitoring metrics were generated or fabricated.
+
+---
+
+## Deployment Status
+
+- **Deployed this round?** **NO**.
+- **Live version:** `6976cdda-32bf-4670-be49-abfad6673149` (unchanged).
+- **Pending:** operator authorisation + secrets for any external tracker.
+- **Rollback:** `docs/deployment/ROLLBACK_PLAN.md`.

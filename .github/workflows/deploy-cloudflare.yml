@@ -1,0 +1,65 @@
+name: Deploy (Cloudflare Workers)
+
+# Builds the OpenNext Worker and deploys it to Cloudflare.
+#
+# Required repository secrets (Settings → Secrets and variables → Actions):
+#   CLOUDFLARE_API_TOKEN   – API token with "Workers Scripts: Edit" + "Account Settings: Read"
+#   CLOUDFLARE_ACCOUNT_ID  – your Cloudflare account ID
+#
+# If the token is not set yet, the workflow still builds the Worker (so CI stays
+# green) and simply skips the deploy step with a warning.
+
+on:
+  # MANUAL ONLY. A push must never deploy. Round 3 deployed to production
+  # despite an explicit "no deploy" restriction; an automatic trigger would make
+  # that failure mode repeatable without a human in the loop.
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type DEPLOY to confirm a production Worker upload'
+        required: true
+        default: 'do-not-deploy'
+
+concurrency:
+  group: deploy-cloudflare-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Build & deploy Worker
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Build Worker (OpenNext)
+        run: npm run cf:build
+        env:
+          # Build-time placeholders ONLY. These are never used at runtime: the
+          # Worker reads the real values from its encrypted secrets (see
+          # DEPLOY-CLOUDFLARE.md). They exist so the Next build has a valid env.
+          APP_URL: https://example.workers.dev
+          APP_SECRET: build-only-placeholder-0123456789abcdef0123456789abcdef
+          WALLET_MNEMONIC: abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about
+          NETWORK: mainnet
+
+      - name: Deploy to Cloudflare
+        if: ${{ github.event.inputs.confirm == 'DEPLOY' && env.CLOUDFLARE_API_TOKEN != '' }}
+        run: npx wrangler deploy
+
+      - name: Deploy skipped (not confirmed or no token)
+        if: ${{ github.event.inputs.confirm != 'DEPLOY' || env.CLOUDFLARE_API_TOKEN == '' }}
+        run: echo "::warning::Deploy skipped — requires workflow_dispatch with confirm=DEPLOY and a configured CLOUDFLARE_API_TOKEN."

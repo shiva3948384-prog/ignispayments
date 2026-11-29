@@ -1,0 +1,35 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "cryptopay",
+  "main": "./worker.ts",
+  "compatibility_date": "2025-09-23",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "routes": [
+    { "pattern": "ignispayments.in", "custom_domain": true },
+    { "pattern": "www.ignispayments.in", "custom_domain": true }
+  ],
+  "workers_dev": false,
+  "observability": {
+    "enabled": true
+  },
+  "vars": {
+    "NEXTJS_ENV": "production",
+    "IGNIS_EDGE": "1",
+    // Shared fixed-window rate limiter (atomic Postgres RPC `rate_limit_hit`).
+    // Fails safe to the in-process limiter if the store is unreachable.
+    "RATE_LIMIT_STORE": "db",
+    // Auto-swap non-settlement deposits to USDT-BEP20 (BNB chain first).
+    "SWAP_ENABLED": "true",
+    // Auto-withdraw: pay merchants from the hot wallet and forward the
+    // operator's share to the admin payout address. Off until you fund the hot
+    // wallet with a little BNB; it fails closed when it cannot pay.
+    "AUTO_PAYOUT_ENABLED": "true"
+  },
+  "triggers": {
+    "crons": ["*/5 * * * *"]
+  }
+}

@@ -1,0 +1,113 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+# One run per ref; newer pushes cancel older in-flight runs.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ---- Fast, fully offline checks: types + deterministic unit tests ----------
+  test:
+    name: Typecheck & unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx prisma generate
+      - run: npm run typecheck
+      - run: npm test
+      # The Postgres schema derived from the SQLite one must be valid.
+      - run: node scripts/postgres-schema.mjs
+      - run: npx prisma validate --schema prisma/schema.postgres.prisma
+        env:
+          DATABASE_URL: postgresql://user:pass@localhost:5432/db
+
+  # ---- Production build (standalone output) ---------------------------------
+  build:
+    name: Production build
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+
+  # ---- Cloudflare Worker build (validates the edge bundle + its size) --------
+  edge:
+    name: Cloudflare Worker build
+    runs-on: ubuntu-latest
+    needs: test
+    env:
+      APP_URL: http://localhost:3000
+      APP_SECRET: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+      WALLET_MNEMONIC: abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about
+      NETWORK: mainnet
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run cf:build
+      - run: npx wrangler deploy --dry-run --outdir .open-next/dry
+
+  # ---- Postgres + webhook engine on a real database -------------------------
+  database:
+    name: Postgres & webhook engine
+    runs-on: ubuntu-latest
+    needs: test
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: cryptopay
+          POSTGRES_PASSWORD: cryptopay
+          POSTGRES_DB: cryptopay
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U cryptopay"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      DATABASE_URL: postgresql://cryptopay:cryptopay@localhost:5432/cryptopay
+      APP_URL: http://localhost:3000
+      APP_SECRET: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+      WALLET_MNEMONIC: abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about
+      NETWORK: mainnet
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # Generate the Postgres client, apply the schema, then drive the webhook
+      # engine (enqueue/attempt/retry + HMAC) against the real database.
+      - run: npm run db:generate:postgres
+      - run: npm run db:push:prod
+      - run: npm run webhook-test
+
+  # ---- The container image actually builds ----------------------------------
+  docker:
+    name: Docker image
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t cryptopay:ci .

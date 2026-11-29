@@ -1,0 +1,118 @@
+# IgnisPayments — production stack.
+#
+#   1. Copy .env.example to .env and fill in the required values.
+#   2. docker compose up -d --build
+#   3. Open APP_URL.
+#
+# `db` holds Postgres, `migrate` applies the schema once, `app` serves the
+# dashboard + API, and `worker` runs the on-chain watcher (a single process, so
+# it is never duplicated across web replicas).
+
+# Shared environment for the app and the worker. Optional knobs default to empty
+# (the code falls back to built-in values).
+x-app-env: &app-env
+  NODE_ENV: production
+  DATABASE_URL: postgresql://cryptopay:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/cryptopay
+  APP_URL: ${APP_URL:?set APP_URL in .env}
+  APP_SECRET: ${APP_SECRET:?set APP_SECRET in .env}
+  WALLET_MNEMONIC: ${WALLET_MNEMONIC:?set WALLET_MNEMONIC in .env}
+  NETWORK: ${NETWORK:-mainnet}
+  SWEEP_ENABLED: ${SWEEP_ENABLED:-false}
+  # Optional operator console; empty keeps /admin hidden (404).
+  ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+  # Optional fee / safety knobs.
+  BTC_FEE_SAT_PER_BYTE: ${BTC_FEE_SAT_PER_BYTE:-}
+  LTC_FEE_SAT_PER_BYTE: ${LTC_FEE_SAT_PER_BYTE:-}
+  BCH_FEE_SAT_PER_BYTE: ${BCH_FEE_SAT_PER_BYTE:-}
+  DOGE_FEE_SAT_PER_BYTE: ${DOGE_FEE_SAT_PER_BYTE:-}
+  TRON_FEE_BUFFER_SUN: ${TRON_FEE_BUFFER_SUN:-}
+  TRON_FEE_LIMIT_SUN: ${TRON_FEE_LIMIT_SUN:-}
+  TON_FEE_BUFFER_NANO: ${TON_FEE_BUFFER_NANO:-}
+  # Optional: use your own nodes / providers instead of the keyless defaults.
+  EVM_RPC_ETH: ${EVM_RPC_ETH:-}
+  EVM_RPC_BNB: ${EVM_RPC_BNB:-}
+  EVM_RPC_POL: ${EVM_RPC_POL:-}
+  EVM_RPC_AVAX: ${EVM_RPC_AVAX:-}
+  BTC_API_URL: ${BTC_API_URL:-}
+  LTC_API_URL: ${LTC_API_URL:-}
+  SOLANA_RPC_URL: ${SOLANA_RPC_URL:-}
+  TRON_API_URL: ${TRON_API_URL:-}
+  TRON_API_KEY: ${TRON_API_KEY:-}
+  BCH_CHAINGRAPH_URL: ${BCH_CHAINGRAPH_URL:-}
+  BCH_CHAINGRAPH_NODE_ID: ${BCH_CHAINGRAPH_NODE_ID:-}
+  DOGE_API_URL: ${DOGE_API_URL:-}
+  TONCENTER_API_URL: ${TONCENTER_API_URL:-}
+  TONCENTER_API_KEY: ${TONCENTER_API_KEY:-}
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: cryptopay
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: cryptopay
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cryptopay -d cryptopay"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # Applies the Postgres schema, then exits. `app`/`worker` wait for success.
+  migrate:
+    build:
+      context: .
+      target: builder
+    command: sh -c "node scripts/postgres-schema.mjs && npx prisma db push --schema prisma/schema.postgres.prisma --skip-generate"
+    environment:
+      DATABASE_URL: postgresql://cryptopay:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/cryptopay
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  app:
+    build:
+      context: .
+      target: runner
+    restart: unless-stopped
+    environment:
+      <<: *app-env
+      # The dedicated `worker` service watches the chain, so the web replicas
+      # must not.
+      WATCHER_ENABLED: "false"
+      PORT: "3000"
+    ports:
+      - "${PORT:-3000}:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/api/health >/dev/null 2>&1 || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  worker:
+    build:
+      context: .
+      target: builder
+    command: node --env-file-if-exists=.env --import tsx scripts/watcher.ts
+    restart: unless-stopped
+    environment:
+      <<: *app-env
+      WATCHER_ENABLED: "true"
+      WATCHER_INTERVAL_MS: ${WATCHER_INTERVAL_MS:-30000}
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
+volumes:
+  pgdata:
