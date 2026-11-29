@@ -36,7 +36,7 @@ export async function POST(req: NextRequest) {
   }
 
   // Human verification first.
-  const captcha = consumeCaptcha(req, "admin", parsed.data.captchaToken);
+  const captcha = await consumeCaptcha(req, "admin", parsed.data.captchaToken);
   if (!captcha.ok) {
     return NextResponse.json(
       { error: captcha.error, code: captcha.code },

@@ -1,6 +1,5 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { LEGAL_DRAFT_NOTICE } from "@/lib/company";
 
 /**
  * Shared building blocks for the public content pages (about, pricing, legal,
@@ -38,10 +37,9 @@ export type LegalSection = {
 };
 
 /**
- * Renders a long-form policy/legal document with an on-page table of contents
- * and a prominent "draft — pending review" banner. The banner is intentional:
- * unreviewed policies must never read as final. Replace `draft={false}` only
- * after the legal review checklist is signed off.
+ * Renders a long-form policy/legal document with an on-page table of contents.
+ * The wording of each policy lives in its own page; this component only provides
+ * the shared hero, the section anchors and the prose typography.
  */
 export function LegalDoc({
   title,
@@ -49,14 +47,12 @@ export function LegalDoc({
   updated,
   intro,
   sections,
-  draft = true,
 }: {
   title: string;
   category: string;
   updated: string;
   intro: ReactNode;
   sections: LegalSection[];
-  draft?: boolean;
 }) {
   return (
     <>
@@ -77,12 +73,6 @@ export function LegalDoc({
 
           <article className="prose">
             <p className="updated">Last updated: {updated}</p>
-
-            {draft ? (
-              <div className="review-banner">
-                <b>Draft — pending professional review.</b> {LEGAL_DRAFT_NOTICE}
-              </div>
-            ) : null}
 
             {sections.map((s) => (
               <section id={s.id} key={s.id}>

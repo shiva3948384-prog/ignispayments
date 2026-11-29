@@ -138,11 +138,7 @@ export default function SecurityPage() {
               observed.
             </p>
             <p>
-              Disclosure contact: <b>{COMPANY.supportEmail}</b>{" "}
-              <span className="muted small">
-                (pending verification — see below)
-              </span>
-              .
+              Disclosure contact: <b>{COMPANY.supportEmail}</b>.
             </p>
             <div className="review-banner">
               <b>What we will not claim.</b> No platform is &ldquo;unhackable&rdquo;.

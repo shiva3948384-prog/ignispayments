@@ -10,6 +10,11 @@ import {
   type PublicChallenge,
 } from "../src/lib/captcha";
 import { sha256Hex } from "../src/lib/crypto";
+import {
+  MemoryCounterStore,
+  _setStoreForTests,
+  _resetSharedStoreForTests,
+} from "../src/lib/ratelimit-store";
 
 let passed = 0;
 let failed = 0;
@@ -76,48 +81,76 @@ const resultToken = ok.ok ? ok.token : "";
 const tampered = verifyChallenge(req(BROWSER_HEADERS), { token: ch.token.slice(0, -2) + "ff", counter });
 check("tampered challenge token is rejected", !tampered.ok && tampered.code === "BAD_TOKEN", tampered.ok ? "" : tampered.code);
 
-// ---- consuming the result token --------------------------------------------
-const spend1 = consumeCaptcha(req(BROWSER_HEADERS), "signup", resultToken);
-check("result token is accepted for its purpose", spend1.ok === true);
-const spend2 = consumeCaptcha(req(BROWSER_HEADERS), "signup", resultToken);
-check("result token cannot be reused", !spend2.ok && spend2.code === "CAPTCHA_REPLAY", spend2.ok ? "" : spend2.code);
+// The remainder exercises the (now async) result-token consumer. The offline
+// runner transpiles scripts as CommonJS, so top-level `await` is unavailable;
+// the async part lives in `run()`.
+async function run(): Promise<void> {
+  // ---- consuming the result token ------------------------------------------
+  const spend1 = await consumeCaptcha(req(BROWSER_HEADERS), "signup", resultToken);
+  check("result token is accepted for its purpose", spend1.ok === true);
+  const spend2 = await consumeCaptcha(req(BROWSER_HEADERS), "signup", resultToken);
+  check("result token cannot be reused", !spend2.ok && spend2.code === "CAPTCHA_REPLAY", spend2.ok ? "" : spend2.code);
 
-const ch2 = issue(BROWSER_HEADERS, "signup");
-const c2 = solve(ch2.salt, ch2.difficulty);
-const ok2 = verifyChallenge(req(BROWSER_HEADERS), { token: ch2.token, counter: c2 });
-const wrongPurpose = consumeCaptcha(req(BROWSER_HEADERS), "login", ok2.ok ? ok2.token : "");
-check("token is bound to its purpose", !wrongPurpose.ok && wrongPurpose.code === "CAPTCHA_FAILED", wrongPurpose.ok ? "" : wrongPurpose.code);
+  const ch2 = issue(BROWSER_HEADERS, "signup");
+  const c2 = solve(ch2.salt, ch2.difficulty);
+  const ok2 = verifyChallenge(req(BROWSER_HEADERS), { token: ch2.token, counter: c2 });
+  const wrongPurpose = await consumeCaptcha(req(BROWSER_HEADERS), "login", ok2.ok ? ok2.token : "");
+  check("token is bound to its purpose", !wrongPurpose.ok && wrongPurpose.code === "CAPTCHA_FAILED", wrongPurpose.ok ? "" : wrongPurpose.code);
 
-// ---- interactive tier (attack tooling / non-browser UA) --------------------
-const SCRIPT_HEADERS = { ...BROWSER_HEADERS, "user-agent": "probe/1" };
-const script = issue(SCRIPT_HEADERS, "login");
-check("non-browser user agent gets the interactive tier", script.mode === "interactive", script.mode);
+  // ---- distributed once-only (two isolates, one shared store) --------------
+  // The per-isolate Map cannot see a replay that lands on another isolate, so a
+  // shared counter store backs the result token. Two concurrent consumes (as if
+  // they hit two isolates) must let exactly one through.
+  const chX = issue(BROWSER_HEADERS, "signup");
+  const cX = solve(chX.salt, chX.difficulty);
+  const okX = verifyChallenge(req(BROWSER_HEADERS), { token: chX.token, counter: cX });
+  _setStoreForTests(new MemoryCounterStore());
+  const concurrent = await Promise.all([
+    consumeCaptcha(req(BROWSER_HEADERS), "signup", okX.ok ? okX.token : ""),
+    consumeCaptcha(req(BROWSER_HEADERS), "signup", okX.ok ? okX.token : ""),
+  ]);
+  const allowedCount = concurrent.filter((o) => o.ok).length;
+  check("shared store admits only one of two concurrent uses", allowedCount === 1, concurrent.map((o) => (o.ok ? "ok" : o.code)).join(","));
+  _resetSharedStoreForTests();
 
-const ATTACK_HEADERS = { ...BROWSER_HEADERS, "user-agent": "sqlmap/1.7.2#stable (https://sqlmap.org)" };
-const attack = issue(ATTACK_HEADERS, "login");
-check("attack tooling gets the interactive tier", attack.mode === "interactive", attack.mode);
-check("interactive challenge exposes a 3×3 grid", Array.isArray(attack.tiles) && attack.tiles.length === 9);
-check("interactive target is present in the grid", typeof attack.target === "string" && Boolean(attack.tiles?.includes(attack.target)));
+  // ---- interactive tier (attack tooling / non-browser UA) ------------------
+  const SCRIPT_HEADERS = { ...BROWSER_HEADERS, "user-agent": "probe/1" };
+  const script = issue(SCRIPT_HEADERS, "login");
+  check("non-browser user agent gets the interactive tier", script.mode === "interactive", script.mode);
 
-if (attack.mode === "interactive" && attack.tiles && attack.target) {
-  const answer = attack.tiles.indexOf(attack.target);
-  const wrong = (answer + 1) % attack.tiles.length;
-  const c3 = solve(attack.salt, attack.difficulty);
+  const ATTACK_HEADERS = { ...BROWSER_HEADERS, "user-agent": "sqlmap/1.7.2#stable (https://sqlmap.org)" };
+  const attack = issue(ATTACK_HEADERS, "login");
+  check("attack tooling gets the interactive tier", attack.mode === "interactive", attack.mode);
+  check("interactive challenge exposes a 3×3 grid", Array.isArray(attack.tiles) && attack.tiles.length === 9);
+  check("interactive target is present in the grid", typeof attack.target === "string" && Boolean(attack.tiles?.includes(attack.target)));
 
-  const badPick = verifyChallenge(req(ATTACK_HEADERS), { token: attack.token, counter: c3, picks: [wrong] });
-  check("wrong icon is rejected", !badPick.ok && badPick.code === "WRONG_PICK", badPick.ok ? "" : badPick.code);
+  if (attack.mode === "interactive" && attack.tiles && attack.target) {
+    const answer = attack.tiles.indexOf(attack.target);
+    const wrong = (answer + 1) % attack.tiles.length;
+    const c3 = solve(attack.salt, attack.difficulty);
 
-  const goodPick = verifyChallenge(req(ATTACK_HEADERS), { token: attack.token, counter: c3, picks: [answer] });
-  check("correct icon yields a result token", goodPick.ok === true);
+    const badPick = verifyChallenge(req(ATTACK_HEADERS), { token: attack.token, counter: c3, picks: [wrong] });
+    check("wrong icon is rejected", !badPick.ok && badPick.code === "WRONG_PICK", badPick.ok ? "" : badPick.code);
+
+    const goodPick = verifyChallenge(req(ATTACK_HEADERS), { token: attack.token, counter: c3, picks: [answer] });
+    check("correct icon yields a result token", goodPick.ok === true);
+  }
+
+  // ---- operator kill switch ------------------------------------------------
+  const saved = process.env.CAPTCHA_ENABLED;
+  process.env.CAPTCHA_ENABLED = "false";
+  const disabled = await consumeCaptcha(req(BROWSER_HEADERS), "signup", "garbage");
+  check("CAPTCHA_ENABLED=false disables enforcement", disabled.ok === true);
+  if (saved === undefined) delete process.env.CAPTCHA_ENABLED;
+  else process.env.CAPTCHA_ENABLED = saved;
 }
 
-// ---- operator kill switch --------------------------------------------------
-const saved = process.env.CAPTCHA_ENABLED;
-process.env.CAPTCHA_ENABLED = "false";
-const disabled = consumeCaptcha(req(BROWSER_HEADERS), "signup", "garbage");
-check("CAPTCHA_ENABLED=false disables enforcement", disabled.ok === true);
-if (saved === undefined) delete process.env.CAPTCHA_ENABLED;
-else process.env.CAPTCHA_ENABLED = saved;
-
-console.log(`\n${passed} passed, ${failed} failed.`);
-process.exit(failed === 0 ? 0 : 1);
+run()
+  .then(() => {
+    console.log(`\n${passed} passed, ${failed} failed.`);
+    process.exit(failed === 0 ? 0 : 1);
+  })
+  .catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });

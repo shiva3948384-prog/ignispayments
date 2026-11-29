@@ -135,10 +135,7 @@ export default function AboutPage() {
         <section className="section container">
           <div className="section-head">
             <h2>Company information</h2>
-            <p>
-              These details are being verified and will be published once
-              confirmed.
-            </p>
+            <p>Business and contact details for IgnisPayments.</p>
           </div>
           <div className="table-wrap">
             <table className="table">
@@ -159,13 +156,12 @@ export default function AboutPage() {
                   <th>Support</th>
                   <td>{COMPANY.supportEmail}</td>
                 </tr>
+                <tr>
+                  <th>Phone</th>
+                  <td>{COMPANY.phone}</td>
+                </tr>
               </tbody>
             </table>
-          </div>
-          <div className="review-banner" style={{ marginTop: 20 }}>
-            <b>Pending verification.</b> We do not publish unverified company,
-            registration, or contact details. The bracketed values above are
-            placeholders and will be replaced with confirmed information.
           </div>
         </section>
 

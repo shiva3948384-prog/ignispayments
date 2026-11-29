@@ -1,20 +1,24 @@
 # IgnisPayments — Legal Review Checklist
 
-Status: **draft / pending qualified review**. None of the policy pages under
-`src/app/*-policy`, `src/app/terms-of-service` or `src/app/merchant-agreement`
-may be treated as final, published law until this checklist is completed by a
-qualified legal professional.
+Status: **operator details published; qualified legal review still required.**
+The policy pages under `src/app/*-policy`, `src/app/terms-of-service` and
+`src/app/merchant-agreement` now carry the operator's published business details
+(`src/lib/company.ts`) and no longer show a draft banner. They remain **`noindex`**
+and absent from the sitemap until this checklist is completed by a qualified
+legal professional; only then should they be indexed.
 
-> Do not invent or publish any company name, registration number, address, tax
-> ID, phone number or support inbox. Placeholders live in `src/lib/company.ts`
-> and render as bracketed text on the pages on purpose.
+> Operator-supplied details now published: **IgnisPayments**, **Agra, India**,
+> governing law **India**, support/contact **hello@ignispayments.in**, phone
+> **9557825058**. Do not invent a registration number, tax ID, or any other
+> detail that has not been provided and verified.
 
-## 1. Business information to verify (currently placeholders)
-- [ ] Legal entity name and type
-- [ ] Company registration / incorporation number
-- [ ] Registered address and (if different) operating address
-- [ ] Governing jurisdiction / choice of law
-- [ ] Verified support email and (if offered) phone number
+## 1. Business information to verify (published, pending evidence)
+- [x] Operator / trading name — `IgnisPayments`
+- [x] Registered / operating address — `Agra, India`
+- [x] Governing jurisdiction / choice of law — `India` (courts at Agra, Uttar Pradesh)
+- [x] Support and contact email — `hello@ignispayments.in`
+- [x] Phone — `9557825058`
+- [ ] Legal entity type and company registration / incorporation number
 - [ ] Tax / GST / VAT identifier, if applicable
 - [ ] Authorised signatory for agreements
 
@@ -45,7 +49,7 @@ qualified legal professional.
       `src/app/cookie-policy/page.tsx`).
 
 ## 5. Page-by-page publication gate
-| Page | Draft exists | Reviewed | Publishable |
+| Page | Content finalised | Reviewed | Indexable |
 |---|---|---|---|
 | Privacy Policy | yes | no | no |
 | Terms of Service | yes | no | no |
@@ -59,11 +63,21 @@ qualified legal professional.
 | Security page claims | yes | no | no |
 
 ## 6. Publication rules
-1. Replace every placeholder in `src/lib/company.ts` with verified information.
-2. Flip `COMPANY.isPlaceholder` to `false` and remove the draft banners
-   (`LEGAL_DRAFT_NOTICE`) **only** after review sign-off.
-3. Do not state or imply regulatory approval, licensing or certification that
+1. Keep `src/lib/company.ts` as the single source of truth; if a detail changes,
+   update the legal pages and this checklist together.
+2. Legal pages stay `noindex` and out of the sitemap (`NOINDEX_ROUTES`) until
+   review sign-off. To index them later, move the routes to `PUBLIC_ROUTES` and
+   remove `robots: { index: false }` from each page in the same change.
+3. Do not state or imply regulatory approval, licensing, or certification that
    has not been independently verified.
 4. Do not advertise competitor comparisons, guaranteed rankings, or financial
    guarantees.
 5. Keep the security page limited to practices that are evidenced in code.
+
+## 7. Compliance-program reality check (AML / KYC)
+The AML/KYC policy describes a compliance program: sanctions/PEP screening,
+on-chain monitoring, enhanced due diligence and suspicious-activity reporting.
+Before relying on or indexing that policy, the operator must confirm the
+described operational controls (tooling, screening providers, escalation and
+record-keeping) are actually in place. A policy that describes controls the
+business does not operate would be a misleading claim.

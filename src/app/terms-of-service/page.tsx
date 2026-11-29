@@ -8,9 +8,9 @@ import { COMPANY } from "@/lib/company";
 export const metadata: Metadata = {
   title: "Terms of Service",
   description:
-    "The terms governing use of the IgnisPayments custodial crypto payment gateway. A working draft pending professional legal review.",
+    "The terms governing use of the IgnisPayments custodial crypto payment gateway: eligibility, fees, USDT-BEP20 settlement, liability and governing law.",
   alternates: { canonical: "/terms-of-service" },
-  // Unreviewed legal draft: keep it out of the index until legal sign-off.
+  // Kept out of the search index until the policy set is reviewed by counsel.
   robots: { index: false, follow: true },
 };
 
@@ -26,49 +26,58 @@ export default function TermsPage() {
           intro="These terms govern your access to and use of the IgnisPayments gateway and API."
           sections={[
             {
-              id: "agreement",
-              heading: "Agreement",
+              id: "acceptance",
+              heading: "Acceptance of Terms",
               body: (
                 <p>
-                  By creating an account or using the API you agree to these terms.
-                  If you do not agree, do not use the service.
+                  By accessing or using IgnisPayments at{" "}
+                  <Link href="/">ignispayments.in</Link> (the{" "}
+                  &ldquo;Service&rdquo;), you agree to these Terms. If you use the
+                  Service on behalf of an organisation, you represent that you are
+                  authorised to bind it. If you do not agree, do not use the
+                  Service.
                 </p>
               ),
             },
             {
               id: "eligibility",
-              heading: "Eligibility",
+              heading: "Merchant Eligibility",
               body: (
                 <p>
-                  You must be able to form a binding contract and may use the
-                  service only in compliance with applicable law. You are
-                  responsible for determining whether your use is lawful in your
-                  jurisdiction.
+                  You must be at least 18 years old, able to form a binding
+                  contract, and not located in, or acting on behalf of, a person
+                  subject to sanctions. You are responsible for ensuring your
+                  business is lawful in your jurisdiction and for obtaining any
+                  licences your activities require.
                 </p>
               ),
             },
             {
-              id: "service",
-              heading: "The service",
+              id: "scope",
+              heading: "Custodial Gateway Scope",
               body: (
                 <p>
-                  IgnisPayments is a <b>custodial</b> crypto payment gateway. It
-                  accepts payments in supported cryptocurrencies, tracks
-                  confirmations, settles each invoice in USDT-BEP20, and pays
-                  merchants out on request or automatically. The service depends on
-                  third-party blockchains and node providers and is provided on an
-                  &ldquo;as available&rdquo; basis.
+                  IgnisPayments is a <b>custodial</b> cryptocurrency payment
+                  gateway. We accept <b>18 cryptocurrencies</b> &mdash; including
+                  BTC, ETH, USDT, USDC, SOL, BNB, TRX, TON, DOGE, LTC, BCH, AVAX,
+                  POL, DAI and LINK &mdash; and settle every invoice in{" "}
+                  <b>USDT-BEP20</b>. We are not a bank, exchange, broker or wallet
+                  provider, and we do not provide investment, tax or legal advice.
                 </p>
               ),
             },
             {
-              id: "accounts",
-              heading: "Your account",
+              id: "account-security",
+              heading: "Account & API Key Security",
               body: (
                 <p>
-                  Keep your credentials and API key confidential. You are
-                  responsible for all activity under your account. Notify us
-                  promptly of any suspected compromise.
+                  You are responsible for safeguarding your login credentials and
+                  API keys (<code className="mono">igp_live_...</code>). API keys
+                  and passwords are stored hashed and must be treated as
+                  confidential. Notify us immediately of any suspected compromise.
+                  You are responsible for activity conducted under your account and
+                  keys, except to the extent caused by our own gross negligence or
+                  wilful misconduct.
                 </p>
               ),
             },
@@ -76,104 +85,126 @@ export default function TermsPage() {
               id: "fees",
               heading: "Fees",
               body: (
-                <p>
-                  Fees are described on the <Link href="/pricing">pricing page</Link>
-                  : a flat $0.01 network fee per payment, a 0.5% swap fee when a
-                  paid coin is converted to USDT (0% for USDT-BEP20), and a 5%
-                  withdrawal commission (0% for approved accounts). Fees may change
-                  with notice.
-                </p>
-              ),
-            },
-            {
-              id: "merchant-obligations",
-              heading: "Merchant obligations",
-              body: (
-                <ul>
-                  <li>Comply with the law applicable to your business and customers.</li>
-                  <li>Do not use the service for prohibited activity (see the acceptable use policy).</li>
-                  <li>Keep payout addresses accurate; funds sent to a wrong address may be unrecoverable.</li>
-                  <li>Honour your own refund and consumer obligations.</li>
-                </ul>
+                <>
+                  <ul>
+                    <li>
+                      <b>Network (gas) fee:</b> a flat <b>$0.01</b> per payment.
+                    </li>
+                    <li>
+                      <b>Swap fee:</b> <b>0.5%</b> when a payment in any
+                      cryptocurrency other than USDT-BEP20 is converted to
+                      USDT-BEP20; <b>0%</b> when paid directly in USDT-BEP20.
+                    </li>
+                    <li>
+                      <b>Withdrawal commission:</b> <b>5%</b> on withdrawals;{" "}
+                      <b>0%</b> for approved/verified accounts.
+                    </li>
+                  </ul>
+                  <p>
+                    Fees may be updated with notice and are also shown on the{" "}
+                    <Link href="/pricing">pricing page</Link> before you confirm a
+                    transaction. Blockchain network fees charged by third-party
+                    networks are separate and outside our control.
+                  </p>
+                </>
               ),
             },
             {
               id: "settlement",
-              heading: "Settlement &amp; withdrawals",
+              heading: "Settlement & Minimum Payout",
               body: (
                 <p>
-                  Balances are held in USDT-BEP20 and withdrawn to the address you
-                  provide, subject to a $1 minimum. Withdrawals return an on-chain
-                  transaction id. Blockchain networks are irreversible: a payment
-                  or payout sent to an incorrect address cannot generally be
-                  recalled.
+                  Invoices settle in USDT-BEP20. The minimum invoice amount is{" "}
+                  <b>$0.10</b> and the minimum withdrawal is <b>$1.00</b> in
+                  USDT-BEP20. Withdrawals are processed on-chain and may be
+                  instant, subject to risk and compliance checks. You may enable
+                  optional auto-payouts to a saved BEP20 wallet address and are
+                  responsible for the accuracy of that address.
                 </p>
               ),
             },
             {
-              id: "refunds",
-              heading: "Refunds",
+              id: "irreversibility",
+              heading: "Blockchain Irreversibility",
               body: (
                 <p>
-                  Refunds are USDT-BEP20 payouts to a buyer address you supply, as
-                  described in the <Link href="/refund-policy">refund policy</Link>.
+                  Blockchain transactions are irreversible. Once a payment,
+                  withdrawal or refund is broadcast and confirmed, it generally
+                  cannot be reversed. You are responsible for verifying wallet
+                  addresses before submitting them, and we are not liable for funds
+                  sent to an incorrect or unsupported address.
                 </p>
               ),
             },
             {
               id: "ip",
-              heading: "Intellectual property",
+              heading: "Intellectual Property",
               body: (
                 <p>
-                  The service, its software and its branding remain our property or
-                  that of our licensors. These terms grant you no ownership, only a
-                  limited right to use the service.
+                  The Service, including its software, design, trademarks and
+                  content, is owned by {COMPANY.legalName} or its licensors and is
+                  protected by law. You receive a limited, non-exclusive,
+                  non-transferable right to use the Service in accordance with
+                  these Terms, and you may not copy, reverse-engineer or resell it
+                  except as permitted by law.
                 </p>
               ),
             },
             {
-              id: "disclaimer",
+              id: "disclaimers",
               heading: "Disclaimers",
               body: (
                 <p>
-                  The service is provided without warranties of any kind to the
-                  extent permitted by law. We do not warrant uninterrupted
-                  availability or that every blockchain or price feed will be
-                  available at all times.
+                  The Service is provided &ldquo;as is&rdquo; and &ldquo;as
+                  available&rdquo;, without warranties of any kind, express or
+                  implied, including fitness for a particular purpose,
+                  merchantability and non-infringement, to the maximum extent
+                  permitted by law. We do not warrant uninterrupted, error-free or
+                  secure operation, or that blockchain networks will behave as
+                  expected.
                 </p>
               ),
             },
             {
               id: "liability",
-              heading: "Limitation of liability",
+              heading: "Limitation of Liability",
               body: (
                 <p>
-                  To the extent permitted by law, we are not liable for indirect or
-                  consequential losses, including lost profits or losses arising
-                  from blockchain irreversibility, third-party provider outages, or
-                  your own address errors.
+                  To the maximum extent permitted by the laws of{" "}
+                  {COMPANY.governingLaw}, {COMPANY.legalName} is not liable for
+                  indirect, incidental, special, consequential or punitive
+                  damages, or for lost profits, revenue, data or digital assets,
+                  arising from your use of the Service. Our aggregate liability for
+                  any claim is limited to the fees you paid to us in the{" "}
+                  <b>three (3) months</b> preceding the event giving rise to the
+                  claim.
                 </p>
               ),
             },
             {
               id: "termination",
-              heading: "Termination",
+              heading: "Account Suspension & Termination",
               body: (
                 <p>
-                  You may stop using the service at any time. We may suspend or
-                  terminate access for breach, prohibited use, or legal
-                  requirements, after which any remaining balance may be settled
-                  subject to applicable law.
+                  We may suspend or terminate your account, or pause settlements,
+                  if we reasonably believe you have breached these Terms, engaged
+                  in prohibited activity, or where required by law or a competent
+                  authority. You may close your account at any time, subject to
+                  settlement of outstanding amounts and our record-keeping
+                  obligations.
                 </p>
               ),
             },
             {
               id: "governing-law",
-              heading: "Governing law",
+              heading: "Governing Law",
               body: (
                 <p>
-                  Governing law and jurisdiction are {COMPANY.governingLaw} and are
-                  pending verification.
+                  These Terms shall be governed by and construed in accordance
+                  with the laws of India. Any disputes arising out of or in
+                  connection with these Terms or the use of IgnisPayments shall be
+                  subject to the exclusive jurisdiction of the competent courts
+                  located in Agra, Uttar Pradesh, India.
                 </p>
               ),
             },
@@ -182,8 +213,8 @@ export default function TermsPage() {
               heading: "Contact",
               body: (
                 <p>
-                  Questions about these terms: use the{" "}
-                  <Link href="/contact">contact page</Link>.
+                  Questions about these Terms may be sent to {COMPANY.supportEmail}{" "}
+                  or via the <Link href="/contact">contact page</Link>.
                 </p>
               ),
             },

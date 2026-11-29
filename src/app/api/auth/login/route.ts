@@ -36,7 +36,7 @@ export async function POST(req: NextRequest) {
   }
 
   // Human verification first: a bot must not even reach the password check.
-  const captcha = consumeCaptcha(req, "login", parsed.data.captchaToken);
+  const captcha = await consumeCaptcha(req, "login", parsed.data.captchaToken);
   if (!captcha.ok) {
     return NextResponse.json(
       { error: captcha.error, code: captcha.code },

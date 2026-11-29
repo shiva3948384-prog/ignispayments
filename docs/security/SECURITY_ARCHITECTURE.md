@@ -77,7 +77,11 @@ browser ──TLS──▶ Cloudflare edge ──▶ Worker (worker.ts request g
 
 ## 9. Rate limiting & abuse
 - Per-API-key 1200/min; per-IP limits on auth routes; strike/escalation store.
-- **In-process (per-isolate)** — looser under multi-isolate bursts. `FIND-RATE-01`.
+- The request guard in `worker.ts` is in-process (per-isolate), so it is looser
+  under multi-isolate bursts (`FIND-RATE-01`). API/auth limits and **CAPTCHA
+  result-token once-only** use the optional shared counter store
+  (`rate_limit_hit`) when `RATE_LIMIT_STORE=db`; without it they fail safe to the
+  in-process limiter.
 
 ## 10. Secrets management
 - Secrets come from env / Worker secrets; `.env`, `.dev.vars`, `*.bak` are

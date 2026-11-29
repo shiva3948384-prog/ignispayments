@@ -37,7 +37,7 @@ export async function POST(req: NextRequest) {
   }
 
   // Human verification must pass before anything touches the database.
-  const captcha = consumeCaptcha(req, "signup", parsed.data.captchaToken);
+  const captcha = await consumeCaptcha(req, "signup", parsed.data.captchaToken);
   if (!captcha.ok) {
     return NextResponse.json(
       { error: captcha.error, code: captcha.code },

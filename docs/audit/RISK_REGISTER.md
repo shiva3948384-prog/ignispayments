@@ -5,11 +5,11 @@ Likelihood × Impact: L=Low, M=Medium, H=High. `EXTERNAL` = requires a qualified
 | ID | Risk | Cat | L | I | Score | Mitigation / owner | Status |
 |---|---|---|---|---|---|---|---|
 | R-01 | Misstated custody model vs docs (self-custodial claim) → legal/compliance exposure | Legal/Trust | M | H | HIGH | README rewritten to **custodial**; all public claims custodial-consistent; EXTERNAL legal sign-off still advised | MITIGATED (doc) |
-| R-02 | No published legal terms / privacy / AML / refund / merchant agreement | Legal | H | H | HIGH | Drafts now exist for every required policy, clearly marked **pending review**; placeholders in `lib/company.ts`; `LEGAL_REVIEW_CHECKLIST.md` | EXTERNAL |
+| R-02 | No published legal terms / privacy / AML / refund / merchant agreement | Legal | H | H | HIGH | Every required policy now has finalized copy with the operator's published details (`lib/company.ts`); legal review still open (XR-02) and pages remain `noindex`; `LEGAL_REVIEW_CHECKLIST.md` | EXTERNAL |
 | R-03 | Custodial hot-wallet key handling & fund segregation not independently reviewed | Financial | M | H | HIGH | Documented in `SECURITY_ARCHITECTURE.md`; specialist review before any change | EXTERNAL |
 | R-04 | Derived (non-double-entry) ledger limits reconciliation & tamper-evidence | Data integrity | M | H | HIGH | Documented; propose append-only ledger; specialist review | EXTERNAL |
 | R-05 | Transitive dependency advisories | Security | M | M | MEDIUM | `@opennextjs/cloudflare` patched + `postcss` pinned (8→6, 0 moderate); full review in `FINAL_DEPENDENCY_REVIEW.md`; Round 5 executed isolated zod-4 (TON address/BOC byte-identical) and Prisma-7 (schema valid) compatibility experiments; upgrades still upstream-blocked | PARTIALLY_RESOLVED |
-| R-06 | In-process rate limiting / best-effort CAPTCHA single-use across isolates | Security/Abuse | M | M | MEDIUM | Pluggable shared limiter (`DbCounterStore`/`rate_limit_hit`) that fails safe to the local limiter; proven on real Postgres in Round 4; Round 5 adds an HTTP-level two-instance E2E (25/25: cross-instance sharing, exact concurrency, fail-safe, recovery). CAPTCHA single-use still best-effort | MITIGATED |
+| R-06 | In-process request guard / CAPTCHA once-only across isolates | Security/Abuse | M | M | MEDIUM | Pluggable shared limiter (`DbCounterStore`/`rate_limit_hit`) that fails safe to the local limiter; proven on real Postgres in Round 4; Round 5 adds an HTTP-level two-instance E2E (25/25: cross-instance sharing, exact concurrency, fail-safe, recovery). **Follow-up (2026-11-29): CAPTCHA result tokens are now once-only across isolates too** — the consumer records each token's `jti` through the same shared counter store (`checkRateLimit` limit 1, IP-bound + short-lived), with a per-isolate `Map` fast path and an offline two-isolate test (`captcha-test.ts`) | MITIGATED |
 | R-07 | Session theft: no server-side revocation, 2FA, or login history | Security | M | M | MEDIUM | DB-backed revocable sessions, TOTP 2FA + hashed recovery codes, login/security event log; verified by `auth-test.ts` | RESOLVED_AND_VERIFIED |
 | R-08 | No versioned DB migrations / possible SQLite↔Postgres drift | Reliability | M | M | MEDIUM | Strategy + baselines + isolated SQLite **and real-Postgres** validation; Round 5 exercises `_prisma_migrations` stamping and schema-fingerprint drift detection on a real cluster; production baseline stamp still needs approval | PARTIALLY_RESOLVED |
 | R-09 | No structured logging / metrics / error tracking | Ops | H | M | MEDIUM | JSON logs + request IDs + request metrics + redaction shipped; Round 5 expands redaction to credential/PII classes and adds a no-op error-tracker adapter seam; external tracker still absent (`ERROR_TRACKING_REQUIREMENTS.md`) | PARTIALLY_RESOLVED |
@@ -21,7 +21,7 @@ Likelihood × Impact: L=Low, M=Medium, H=High. `EXTERNAL` = requires a qualified
 | R-15 | Single operator dependency for manual conversion/payouts | Operational | M | M | MEDIUM | Runbooks documented (`INCIDENT_RESPONSE.md`); `AUTO_PAYOUT_ENABLED` guardrail | OPEN |
 | R-16 | Stray empty directory / stale scratch scripts in repo | Hygiene | L | L | LOW | Stray nested `cryptopay/cryptopay/public/brand` removed; `cryptocurrency-icons` unused dep removed in Round 4 | CLOSED |
 | R-17 | Fake status/uptime risk if /status is hardcoded | Trust | M | M | MEDIUM | `/status` derived from real probes; shows "Unknown"/"insufficient data", never invented uptime | MITIGATED |
-| R-18 | Unreviewed legal drafts (placeholder entity details) becoming indexable | Legal/Trust | M | H | HIGH | All 7 policy drafts + agreement carry `noindex` and are excluded from the sitemap; publication gated on XR-02 | MITIGATED |
+| R-18 | Unreviewed legal copy becoming indexable before counsel sign-off | Legal/Trust | M | H | HIGH | All 7 policy pages + agreement carry `noindex` and are excluded from the sitemap even though the operator details are now published; indexing gated on XR-02 | MITIGATED |
 | R-19 | Duplicate/shared metadata & fake sitemap freshness misleading crawlers | SEO/Trust | M | M | MEDIUM | Central `pageMetadata()` gives each page a unique title/desc/canonical + per-page OG; sitemap uses a stable `CONTENT_DATE` | RESOLVED |
 | R-20 | Future edits silently breaking canonicals / noindex / sitemap / robots | SEO/Quality | M | M | MEDIUM | `scripts/seo-test.ts` (164 assertions) guards the whole search surface and runs in `npm test` | MITIGATED |
 | R-21 | **Release governance:** production was deployed in Round 3 despite an explicit "no deploy" restriction | Governance | H | H | HIGH | Recorded honestly in `ROUND_4_FINAL_REPORT.md`; Round 4/5 perform **zero** deploy. Round 5 converts the auto-deploy workflow to `workflow_dispatch`-only with a typed `DEPLOY` confirmation and adds an isolation guard test. **Round 6 adds a local confirmation gate** (`scripts/require-deploy-confirmation.mjs`): `npm run cf:deploy` refuses to build/upload unless `IGNIS_CONFIRM_DEPLOY=DEPLOY` is set (pinned by the isolation guard). An enforced *remote* approval gate + branch protection is still required | PARTIALLY_RESOLVED |
@@ -40,7 +40,9 @@ Likelihood × Impact: L=Low, M=Medium, H=High. `EXTERNAL` = requires a qualified
 
 ## Deployment Status
 
-- **Deployed this round?** **NO** (Round 6) — risk changes are local only.
-- **Live version:** `6976cdda-32bf-4670-be49-abfad6673149` (unchanged).
-- **Production DB:** not modified.
+- **Deployed?** **YES** — the legal-content release was deployed to production via the gated `cf:deploy` path with explicit operator approval.
+- **Live version:** `f82af645-41f5-476e-bcee-948138424199`.
+- **Previous / rollback version:** `6976cdda-32bf-4670-be49-abfad6673149`.
+- **Production DB:** not modified (no migration run).
+- **Local code fix (2026-11-29, R-06):** implemented and verified locally; **not deployed** — the live version above is unchanged.
 - **Rollback:** `docs/deployment/ROLLBACK_PLAN.md`.

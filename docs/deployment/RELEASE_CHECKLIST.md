@@ -42,12 +42,12 @@ stands: no automatic production deploy.
 - [ ] `npm audit` reviewed (known: 6 high, 0 moderate — see `docs/security/FINAL_DEPENDENCY_REVIEW.md`; no new critical, no new moderate).
 
 ## 2. Content & accuracy
-- [ ] No invented company/contact/registration details (placeholders intact).
+- [ ] Company and contact details match `src/lib/company.ts` (IgnisPayments, Agra, India, `hello@ignispayments.in`, `9557825058`); no invented registration number or other unverified detail.
 - [ ] No fake stats, reviews, certifications, uptime, or guarantees.
 - [ ] Fee copy matches code ($0.01 gas, 0.5% swap, 0% for USDT-BEP20, 5%
       withdrawal, **$0.10 minimum invoice** vs **$1 minimum withdrawal/sweep**).
 - [ ] Custody described as **custodial** everywhere.
-- [ ] Legal pages still marked as drafts pending review **and still `noindex`**.
+- [ ] Legal pages carry finalized copy but remain **`noindex`** pending counsel review.
 
 ## 2b. SEO (Round 3)
 - [ ] `SEO_NOINDEX` is **unset** in the production Worker env (not `1`).

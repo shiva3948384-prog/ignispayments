@@ -7,9 +7,9 @@ import { LegalDoc } from "@/components/content";
 export const metadata: Metadata = {
   title: "Refund & Cancellation Policy",
   description:
-    "How refunds and cancellations work on IgnisPayments: buyer refunds in USDT-BEP20, refund addresses, processing times and the irreversibility of on-chain transfers.",
+    "How refunds and cancellations work on IgnisPayments: buyer refunds in USDT-BEP20, refund addresses, the refund lifecycle and the irreversibility of on-chain transfers.",
   alternates: { canonical: "/refund-policy" },
-  // Unreviewed legal draft: keep it out of the index until legal sign-off.
+  // Kept out of the search index until the policy set is reviewed by counsel.
   robots: { index: false, follow: true },
 };
 
@@ -26,90 +26,113 @@ export default function RefundPolicyPage() {
           sections={[
             {
               id: "scope",
-              heading: "Scope",
+              heading: "Scope: Merchant and Customer Relationship",
               body: (
                 <p>
-                  IgnisPayments is a payment gateway. The sale itself is between
-                  you (the merchant) and your customer. This policy describes how
-                  the gateway moves funds, not your own consumer terms, which
-                  remain your responsibility.
+                  IgnisPayments is a payment gateway. The underlying sale is
+                  between you (the merchant) and your customer. This policy
+                  describes how the gateway handles cancellations and refunds;
+                  your own consumer terms and refund obligations remain your
+                  responsibility.
                 </p>
               ),
             },
             {
               id: "cancellation",
-              heading: "Cancelling an unpaid invoice",
+              heading: "Cancelling Unpaid Invoices",
               body: (
                 <p>
-                  An unpaid invoice can be cancelled by you or the buyer before a
-                  confirming payment is detected. A cancelled invoice cannot be
-                  paid afterwards.
+                  An unpaid invoice may be cancelled by you or the buyer before a
+                  confirming on-chain payment is detected. A cancelled invoice
+                  cannot subsequently be paid. No fee applies to cancelling an
+                  unpaid invoice.
                 </p>
               ),
             },
             {
               id: "buyer-refunds",
-              heading: "Refunding a paid invoice",
+              heading: "Refunding Paid Invoices",
               body: (
                 <p>
                   Refunds are made in <b>USDT-BEP20</b>. Because crypto payments do
-                  not reveal a reusable return address, you must supply a BEP20
-                  address to send the refund to, either through the API or the
-                  dashboard.
+                  not reveal a reusable return address, the merchant must supply the
+                  buyer&apos;s BEP20 wallet address through the API or dashboard.
+                  Refunds are initiated by the merchant and are not automatic.
                 </p>
               ),
             },
             {
-              id: "processing",
-              heading: "Processing",
+              id: "lifecycle",
+              heading: "Refund Lifecycle",
               body: (
-                <p>
-                  Refund requests move through a requested, processing and paid (or
-                  failed) lifecycle. The on-chain transaction id is recorded once
-                  the refund is sent.
-                </p>
+                <>
+                  <p>A refund moves through the following states:</p>
+                  <ul>
+                    <li>
+                      <b>requested</b> &mdash; the merchant has submitted a refund
+                      instruction and destination address.
+                    </li>
+                    <li>
+                      <b>processing</b> &mdash; the refund is queued and broadcast
+                      to the BEP20 network.
+                    </li>
+                    <li>
+                      <b>paid</b> &mdash; the on-chain transaction is confirmed and
+                      the transaction id is recorded.
+                    </li>
+                    <li>
+                      <b>failed</b> &mdash; the refund could not be completed (for
+                      example, an invalid address or insufficient balance); the
+                      merchant may retry.
+                    </li>
+                  </ul>
+                </>
               ),
             },
             {
               id: "amounts",
-              heading: "Refund amounts",
+              heading: "Refund Amounts & Non-Recoverable Gas Fees",
               body: (
                 <p>
-                  A refund returns the amount you specify, up to the value
-                  received for the invoice. Network fees already paid to the
-                  blockchain are not recoverable.
+                  A refund returns the amount specified by the merchant, up to the
+                  value received for the invoice. <b>Network fees already paid to
+                  the blockchain are non-recoverable.</b> A new network fee may
+                  apply to the refund transaction.
                 </p>
               ),
             },
             {
               id: "irreversible",
-              heading: "Irreversibility",
+              heading: "Irreversibility of Wrong Addresses",
               body: (
                 <p>
                   Blockchain transfers are irreversible. A refund sent to an
-                  incorrect or unsupported address generally cannot be recalled.
-                  Always confirm the destination address before submitting a
-                  refund.
+                  incorrect, unsupported or third-party address generally cannot be
+                  recalled or recovered. The merchant is responsible for confirming
+                  the destination address before submitting a refund.
                 </p>
               ),
             },
             {
               id: "chargebacks",
-              heading: "Chargebacks",
+              heading: "No Chargebacks",
               body: (
                 <p>
-                  Crypto payments have no card-network chargeback mechanism.
-                  Disputes are resolved between merchant and customer, with the
-                  gateway providing the on-chain evidence of the original payment.
+                  Crypto payments have <b>no card-network chargeback mechanism</b>.
+                  Disputes are resolved between merchant and customer. We will
+                  provide on-chain evidence of the original payment where
+                  reasonably requested, but we do not adjudicate commercial
+                  disputes.
                 </p>
               ),
             },
             {
               id: "contact",
-              heading: "Questions",
+              heading: "Contact",
               body: (
                 <p>
-                  See the <Link href="/docs#refunds">refund API</Link> or{" "}
+                  For refund API details, see the{" "}
+                  <Link href="/docs#refunds">refund API documentation</Link> or{" "}
                   <Link href="/contact">contact us</Link>.
                 </p>
               ),

@@ -31,6 +31,7 @@ import {
   strikeBlockRemaining,
   suspectScore,
 } from "./ratelimit";
+import { checkRateLimit } from "./ratelimit-store";
 
 export type CaptchaPurpose = "signup" | "login" | "admin";
 export type CaptchaMode = "invisible" | "interactive";
@@ -398,12 +399,27 @@ export function captchaEnabled(): boolean {
   return v !== "false" && v !== "0" && v !== "off";
 }
 
-/** Spend a result token for `purpose`. Single-use, IP-bound, short-lived. */
-export function consumeCaptcha(
+/**
+ * Spend a result token for `purpose`. Single-use, IP-bound, short-lived.
+ *
+ * Once-only is enforced in two layers so a token cannot be replayed even when
+ * the two requests land on *different* Cloudflare isolates (which do not share
+ * memory):
+ *
+ *   1. a per-isolate `Map` fast path (no I/O) — rejects an obvious immediate
+ *      replay, and keeps single-instance deployments working with no backend;
+ *   2. an atomic, distributed check through the shared counter store
+ *      (`checkRateLimit` with a limit of 1) — the first isolate to record the
+ *      token's `jti` wins, any later use sees a count > 1 and is rejected.
+ *
+ * The distributed check fails safe to the local limiter when no shared store is
+ * configured or the store is unreachable, so behaviour is never weakened.
+ */
+export async function consumeCaptcha(
   req: Request,
   purpose: CaptchaPurpose,
   token: unknown,
-): ConsumeOutcome {
+): Promise<ConsumeOutcome> {
   if (!captchaEnabled()) return { ok: true };
 
   const state = open<ResultState>(typeof token === "string" ? token : "");
@@ -423,6 +439,16 @@ export function consumeCaptcha(
   if (usedResults.has(state.jti)) {
     return { ok: false, code: "CAPTCHA_REPLAY", error: "Verification already used. Please try again." };
   }
+
+  // Distributed once-only: the first isolate to record this `jti` in the shared
+  // store wins; any later use (here or on another isolate) sees a count > 1.
+  // The window is the token's remaining lifetime, so the row expires with it.
+  const ttlMs = Math.max(1_000, state.exp - now);
+  const once = await checkRateLimit(`captcha-used:${state.jti}`, 1, ttlMs, now);
+  if (!once.allowed) {
+    return { ok: false, code: "CAPTCHA_REPLAY", error: "Verification already used. Please try again." };
+  }
+
   usedResults.set(state.jti, state.exp);
   pruneUsed(now);
   return { ok: true };

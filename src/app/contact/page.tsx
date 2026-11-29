@@ -8,7 +8,7 @@ import { pageMetadata } from "@/lib/metadata";
 export const metadata = pageMetadata({
   title: "Contact & sales",
   description:
-    "Contact IgnisPayments for sales, integration help or security reports. Support channels and response expectations, with verified details once confirmed.",
+    "Contact IgnisPayments for sales, integration help or security reports. Support email, phone and the fastest ways to reach the team.",
   path: "/contact",
 });
 
@@ -21,7 +21,7 @@ export default function ContactPage() {
         <PageHero
           eyebrow="Contact"
           title="Get in touch"
-          lead="Questions about integrating, pricing or a specific payment? Reach out through the channel that fits. Verified contact details are published below as they are confirmed."
+          lead="Questions about integrating, pricing or a specific payment? Reach out through the channel that fits."
         />
 
         <section className="section container">
@@ -51,13 +51,11 @@ export default function ContactPage() {
             </div>
           </div>
 
-          <div className="review-banner" style={{ marginTop: 20 }}>
-            <b>Pending verification.</b> The channels above are placeholders. We do
-            not publish unverified email addresses or phone numbers. Confirmed
-            details replace them once checked, and the{" "}
-            <Link href="/support">support center</Link> has answers you can use
-            right away.
-          </div>
+          <p className="muted small" style={{ marginTop: 20 }}>
+            Phone: {COMPANY.phone}. The{" "}
+            <Link href="/support">support center</Link> also has answers you can
+            use right away.
+          </p>
         </section>
 
         <section className="section container">

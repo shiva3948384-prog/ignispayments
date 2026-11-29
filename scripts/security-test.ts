@@ -4,7 +4,7 @@
 //
 // Covers the SSRF egress guard (in production semantics), the request guard
 // heuristics, the in-process rate limiter, IP extraction precedence, API-key
-// masking, and the "no invented company data" placeholder invariant.
+// masking, and the published company-detail invariants.
 
 import {
   isAttackUserAgent,
@@ -16,7 +16,7 @@ import {
   strikeBlockRemaining,
 } from "../src/lib/ratelimit";
 import { maskApiKey, API_KEY_PREFIX } from "../src/lib/apikeys";
-import { COMPANY, LEGAL_DRAFT_NOTICE } from "../src/lib/company";
+import { COMPANY } from "../src/lib/company";
 
 let passed = 0;
 let failed = 0;
@@ -123,9 +123,9 @@ async function main(): Promise<void> {
   eq("mask keeps prefix and last 4", maskApiKey("9c2c"), `${API_KEY_PREFIX}••••9c2c`);
   eq("mask never echoes a full key", maskApiKey("9c2c").includes("deadbeef"), false);
 
-  // ---- company placeholder invariant -------------------------------------
-  console.log("company placeholders");
-  eq("isPlaceholder is true until verified", COMPANY.isPlaceholder, true);
+  // ---- published company details -----------------------------------------
+  console.log("company details");
+  eq("isPlaceholder is false once details are published", COMPANY.isPlaceholder, false);
   for (const field of [
     "legalName",
     "registeredAddress",
@@ -135,12 +135,17 @@ async function main(): Promise<void> {
     "phone",
   ] as const) {
     check(
-      `${field} is an explicit placeholder (not invented)`,
-      /pending verification/.test(COMPANY[field]),
+      `${field} is published (no placeholder markers)`,
+      COMPANY[field].trim().length > 1 && !/pending verification|[\[\]]/.test(COMPANY[field]),
       COMPANY[field],
     );
   }
-  check("legal draft notice mentions review", /review/i.test(LEGAL_DRAFT_NOTICE));
+  check(
+    "support and contact emails use the official domain",
+    /^[^@\s]+@ignispayments\.in$/.test(COMPANY.supportEmail) &&
+      /^[^@\s]+@ignispayments\.in$/.test(COMPANY.contactEmail),
+    `${COMPANY.supportEmail} / ${COMPANY.contactEmail}`,
+  );
 
   console.log(`\n${passed} passed, ${failed} failed.`);
   process.exit(failed === 0 ? 0 : 1);

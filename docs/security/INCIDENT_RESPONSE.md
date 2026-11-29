@@ -83,7 +83,7 @@ record.
 - Add a regression test where feasible; never disable a test to "pass".
 - Update this runbook and the risk register.
 
-## 10. Contacts (placeholders — verify before relying on them)
-- Security reports / general: see `src/lib/company.ts` (currently placeholders).
+## 10. Contacts (published; verify before relying on them)
+- Security reports / general: `hello@ignispayments.in` (see `src/lib/company.ts`).
 - Hosting/database: Supabase + Cloudflare dashboards.
 - **Do not** publish unverified emergency contacts as if they were live.

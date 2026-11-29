@@ -382,7 +382,7 @@ proposes **downgrading prisma 6.19.3 → 6.12.0**. Detail:
 `FINAL_DEPENDENCY_REVIEW.md` §11. Only safe maintenance patch applied:
 `wrangler 4.169.0 → 4.169.1` (no advisory; unrelated to the six).
 
-**Canonical measurement table (new).** Offline **831**, browser **218**,
+**Canonical measurement table (new).** Offline **832** (831 at Round 6; +1 in the 2026-11-29 follow-up for a CAPTCHA two-isolate once-only assertion), browser **218**,
 real-Postgres **52**, rate-limit HTTP **25**, rate-limit real-Postgres **24**,
 isolation **60**, Lighthouse **16/16** median-of-3 (mobile+desktop) and **8/8**
 single-run mobile. Detail: `ROUND_6_FINAL_REPORT.md` §3.
@@ -394,7 +394,7 @@ single-run mobile. Detail: `ROUND_6_FINAL_REPORT.md` §3.
 | Ref | Severity | Issue | Status / why |
 |---|---|---|---|
 | FIND-SESSION-01 | MEDIUM | No server-side revocation / 2FA | **RESOLVED_AND_VERIFIED** — DB sessions + TOTP 2FA. |
-| FIND-RATE-01 | MEDIUM | Per-isolate rate limiting | **IMPLEMENTED** — pluggable shared store, fail-safe; RPC manual SQL; failure/recovery proven on real Postgres (R4), at the **HTTP level across two instances** (R5, 25/25) and, in R6, **end-to-end HTTP → real PostgreSQL** (24/24). |
+| FIND-RATE-01 | MEDIUM | Per-isolate rate limiting | **IMPLEMENTED** — pluggable shared store, fail-safe; RPC manual SQL; failure/recovery proven on real Postgres (R4), at the **HTTP level across two instances** (R5, 25/25) and, in R6, **end-to-end HTTP → real PostgreSQL** (24/24). Follow-up (2026-11-29): **CAPTCHA result tokens are once-only across isolates** via the same store (limit 1), covering the last per-isolate gap in this finding. |
 | FIND-DEP-01 | MEDIUM | Dependency advisories | **PARTIALLY_RESOLVED** — 8→6, 0 moderate; re-reviewed with exposure proof; R5 ran isolated zod-4 (byte-identical TON output) and Prisma-7 (schema valid) experiments; R6 re-assessed all six with a per-advisory status and rejected `npm audit fix` (it proposes a Prisma *downgrade*); upgrades still upstream/plan-gated. |
 | FIND-DB-01 | MEDIUM | No versioned migration history | **IMPLEMENTED** — strategy + baselines + isolated SQLite **and real-Postgres** tests; R5 exercises `_prisma_migrations` stamping + drift detection (mechanics); not applied/stamped to prod. |
 | FIND-LEDGER-01 | MEDIUM | Derived (non-double-entry) ledger | **EXTERNAL_REVIEW_REQUIRED** (XR-01/XR-04) — money-movement change. |
@@ -402,7 +402,7 @@ single-run mobile. Detail: `ROUND_6_FINAL_REPORT.md` §3.
 | FIND-DOCS-API | LOW | No machine-readable OpenAPI spec | **RESOLVED** — `public/openapi.json` + drift test. |
 | CSP unsafe-inline | LOW | CSP `'unsafe-inline'` | **PARTIALLY_RESOLVED** — `script-src-attr 'none'`; R5 splits `style-src` (`'self'`, inline `<style>` blocked) from `style-src-attr`; R6 adds a browser guard proving every inline script is Next's RSC bootstrap or static JSON-LD (0 others); script `'unsafe-inline'` remains (Next bootstrap); browser proves 0 violations. |
 | CSRF token | LOW | No CSRF token on dashboard POSTs | **IMPLEMENTED** — cross-origin guard + body cap (on SameSite=Lax). |
-| FIND-TEST-01 | MEDIUM | No live DB/E2E/a11y tests | **RESOLVED_AND_VERIFIED** (harnesses) — offline 831, browser 218, Postgres 52, rate-limit HTTP 25, rate-limit real-Postgres 24, isolation 60, Lighthouse 16/16; CI wiring still `BLOCKED` (no remote repo/CI). |
+| FIND-TEST-01 | MEDIUM | No live DB/E2E/a11y tests | **RESOLVED_AND_VERIFIED** (harnesses) — offline 832, browser 218, Postgres 52, rate-limit HTTP 25, rate-limit real-Postgres 24, isolation 60, Lighthouse 16/16; CI wiring still `BLOCKED` (no remote repo/CI). |
 | FIND-A11Y-01 | LOW | Heading-order skips lowered Lighthouse a11y to 98 | **RESOLVED_AND_VERIFIED** — `h5→h2`, `h4→h3`, `sr-only` headings; regression guard added. |
 | FIND-A11Y-02 | LOW | Dynamic form errors not announced to screen readers | **RESOLVED_AND_VERIFIED** (R5) — `role="alert"`/`role="status"` + regression assertion; no in-page dialog exists. |
 | FIND-GOV-01 | HIGH | Round-3 production deploy despite restriction | **PARTIALLY_RESOLVED** — recorded; R4/R5 perform zero deploy; R5 makes the deploy workflow manual-only with a typed confirmation + adds an isolation guard. An enforced approval gate is still required. |
