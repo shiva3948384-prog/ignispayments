@@ -59,7 +59,7 @@ Source: `docs/database/MIGRATION_STRATEGY.md`, `docs/deployment/RELEASE_CHECKLIS
 
 | ID | Action | Blocked on | Status |
 |---|---|---|---|
-| D1 | Activate a real error-tracking sink (adapter seam `src/lib/error-tracker.ts` is ready) and wire dashboards/alerts | operator authorisation + account | **BLOCKED** |
+| D1 | Activate a real error-tracking sink (Sentry-compatible) and wire dashboards/alerts | operator DSN (Sentry/GlitchTip) + dashboard/alert config | **IMPLEMENTED (code ready) / ACTIVATION PENDING** (2026-11-29) — sink + Worker/`onRequestError` wiring shipped, inert until `ERROR_TRACKING_DSN` is set. See `docs/security/ERROR_TRACKING_REQUIREMENTS.md` §3.2 |
 | D2 | Alert on structured-log error/latency thresholds | depends on D1 / log shipping | **BLOCKED** |
 
 Source: `docs/security/ERROR_TRACKING_REQUIREMENTS.md`.

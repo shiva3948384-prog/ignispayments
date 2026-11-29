@@ -1,9 +1,10 @@
 # Error Tracking & Observability — Requirements
 
-**Date:** 2026-11-29 (Round 4); updated Round 5
+**Date:** 2026-11-29 (Round 4); updated Round 5; updated 2026-11-29 (D1)
 **Status:** logging **IMPLEMENTED**; **error-tracker adapter seam IMPLEMENTED**;
-external error-tracking integration **BLOCKED** pending explicit authorisation
-(no paid service was activated).
+**Sentry-compatible sink IMPLEMENTED and wired** (D1, 2026-11-29) — **inert
+(no-op) until the operator sets `ERROR_TRACKING_DSN`**; dashboards / alert
+routing (D2) remain operator-side.
 
 ## 1. What already exists
 
@@ -75,6 +76,38 @@ in `wrangler tail` immediately. Requirement 1 (explicit authorisation) is
 unchanged: installing a real sink is the operator's decision and must satisfy
 requirements 2–9 above.
 
+### 3.2 Activation wiring (D1 — implemented 2026-11-29)
+
+The sink is now **implemented and wired**, and stays a **no-op until a DSN is
+configured**:
+
+- **`SentryHttpSink`** posts sanitized events to a Sentry-compatible Store
+  endpoint (`https://<host>/api/<projectId>/store/`, `X-Sentry-Auth`). GlitchTip
+  works with the same DSN. Only the scrubbed message/name, the request id, the
+  sanitized context, and the environment/release are sent — **no** headers,
+  cookies, bodies, or IP addresses.
+- **Wired into the Worker entry** (`worker.ts`): unhandled errors, HTTP 5xx
+  responses, and guard-bypass events are captured (fire-and-forget via
+  `ctx.waitUntil`). **Wired into Next's `onRequestError`** for the Node runtime
+  (the edge path is skipped there to avoid double-counting).
+- **Config (Worker secrets):** `ERROR_TRACKING_DSN` (required to activate);
+  `ERROR_TRACKING_ENABLED` (`false`/`0`/`off` = kill switch, no deploy needed);
+  `ERROR_TRACKING_ENVIRONMENT`; `ERROR_TRACKING_RELEASE` (e.g. Worker version id
+  or git sha).
+- **Safety:** never throws; a malformed DSN logs `error_tracking.invalid_dsn` and
+  stays no-op; the DSN itself is never logged; message strings are scrubbed
+  (emails → `[redacted-email]`, long hex → `[redacted-hex]`, long tokens →
+  `[redacted-token]`).
+- **Tests:** +22 assertions in `scripts/observability-test.ts` (DSN parse, kill
+  switch, endpoint + auth header, sanitized payload, never-throws). `npm test`
+  = **17/17 files**.
+
+**Still required to consider D1 *closed* (operator-side):** create the tracker
+project and set `ERROR_TRACKING_DSN`; choose a data region (XR-06); configure the
+alert routing in requirement 7 (5xx rate, auth-failure spike, DB breaker open,
+rate-limit store fallback, health-check failure); define retention + a budget
+cap. Code does not and cannot do these.
+
 ## 4. What this round verified instead
 
 - Redaction holds under adversarial keys and nested arrays.
@@ -88,7 +121,9 @@ No external monitoring metrics were generated or fabricated.
 
 ## Deployment Status
 
-- **Deployed this round?** **NO**.
-- **Live version:** `6976cdda-32bf-4670-be49-abfad6673149` (unchanged).
-- **Pending:** operator authorisation + secrets for any external tracker.
+- **Deployed this round?** **NO** (code merged to `master`; not yet deployed).
+- **Live version:** `d1ca9c51-dc8a-40d1-97db-e047b3666c65` (rollback
+  `f82af645-41f5-476e-bcee-948138424199`).
+- **Pending:** operator DSN (`ERROR_TRACKING_DSN`) + alert/retention config to
+  actually activate a backend; until then the sink is a no-op.
 - **Rollback:** `docs/deployment/ROLLBACK_PLAN.md`.

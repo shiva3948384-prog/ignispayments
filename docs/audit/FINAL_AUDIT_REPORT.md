@@ -402,7 +402,7 @@ single-run mobile. Detail: `ROUND_6_FINAL_REPORT.md` §3.
 | FIND-DEP-01 | MEDIUM | Dependency advisories | **PARTIALLY_RESOLVED** — 8→6, 0 moderate; re-reviewed with exposure proof; R5 ran isolated zod-4 (byte-identical TON output) and Prisma-7 (schema valid) experiments; R6 re-assessed all six with a per-advisory status and rejected `npm audit fix` (it proposes a Prisma *downgrade*); upgrades still upstream/plan-gated. |
 | FIND-DB-01 | MEDIUM | No versioned migration history | **IMPLEMENTED** — strategy + baselines + isolated SQLite **and real-Postgres** tests; R5 exercises `_prisma_migrations` stamping + drift detection (mechanics); not applied/stamped to prod. |
 | FIND-LEDGER-01 | MEDIUM | Derived (non-double-entry) ledger | **EXTERNAL_REVIEW_REQUIRED** (XR-01/XR-04) — money-movement change. |
-| FIND-OBS-01 | MEDIUM | Logging/metrics/error tracking | **IMPLEMENTED** — structured logs + request IDs + deep redaction (R5 expands to credential/PII classes) + a no-op error-tracker adapter seam; real sink activation blocked on authorisation. |
+| FIND-OBS-01 | MEDIUM | Logging/metrics/error tracking | **IMPLEMENTED** — structured logs + request IDs + deep redaction (R5 expands to credential/PII classes) + a Sentry-compatible sink wired into the Worker (unhandled + 5xx + guard bypass) and Next `onRequestError` (2026-11-29, D1); inert until the operator sets `ERROR_TRACKING_DSN`. |
 | FIND-DOCS-API | LOW | No machine-readable OpenAPI spec | **RESOLVED** — `public/openapi.json` + drift test. |
 | CSP unsafe-inline | LOW | CSP `'unsafe-inline'` | **PARTIALLY_RESOLVED** — `script-src-attr 'none'`; R5 splits `style-src` (`'self'`, inline `<style>` blocked) from `style-src-attr`; R6 adds a browser guard proving every inline script is Next's RSC bootstrap or static JSON-LD (0 others); script `'unsafe-inline'` remains (Next bootstrap); browser proves 0 violations. |
 | CSRF token | LOW | No CSRF token on dashboard POSTs | **IMPLEMENTED** — cross-origin guard + body cap (on SameSite=Lax). |
@@ -517,8 +517,8 @@ Still open (require approval or an external party):
    they remain upstream/plan-gated; the repo deps are unchanged.)
 2. **Apply** the Postgres baseline + `rate_limit_hit` to staging, then approve a
    production migration window (currently `db:push:prod`).
-3. Add an **error-tracking sink** and wire dashboards/alerts to the structured
-   logs (adapter seam is ready; activation needs authorisation).
+3. **Activate** the error-tracking sink (implemented 2026-11-29, D1) by setting
+   `ERROR_TRACKING_DSN`, then wire dashboards/alerts to the events (D2).
 4. Introduce a **nonce/hash-based CSP** once the Next inline-bootstrap constraint
    is resolved.
 5. Commission the **custody / legal / privacy / accounting / pen-test / a11y**

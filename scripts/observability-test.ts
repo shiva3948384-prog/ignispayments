@@ -350,6 +350,91 @@ async function main(): Promise<void> {
   setErrorSink(null);
   eq("clearing the sink restores the no-op default", hasErrorSink(), false);
 
+  // ---- error-tracker Sentry sink (D1) -------------------------------------
+  console.log("error tracker Sentry sink");
+  const et = await import("../src/lib/error-tracker");
+
+  eq("dsn parse rejects empty", et.parseSentryDsn(""), null);
+  eq("dsn parse rejects a non-url", et.parseSentryDsn("not a dsn"), null);
+  const dsn = et.parseSentryDsn("https://pubkey123@o1.ingest.sentry.io/4567");
+  check("dsn parse extracts the project id", dsn?.projectId === "4567");
+  check("dsn parse extracts the public key", dsn?.publicKey === "pubkey123");
+  check("dsn parse keeps the host", dsn?.host === "o1.ingest.sentry.io");
+
+  et._resetErrorTrackingForTests();
+  eq("no dsn installs nothing", et.installErrorTracking({}).enabled, false);
+  eq("no dsn leaves hasErrorSink false", et.hasErrorSink(), false);
+
+  et._resetErrorTrackingForTests();
+  const killed = et.installErrorTracking({
+    ERROR_TRACKING_DSN: "https://k@h.io/1",
+    ERROR_TRACKING_ENABLED: "false",
+  });
+  eq("kill switch disables tracking", killed.enabled, false);
+  eq("kill switch keeps hasErrorSink false", et.hasErrorSink(), false);
+
+  et._resetErrorTrackingForTests();
+  const sent: Array<{ url: string; init: { headers: Record<string, string>; body: string } }> = [];
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = (async (url: unknown, init: unknown) => {
+    sent.push({ url: String(url), init: init as { headers: Record<string, string>; body: string } });
+    return new Response("{}", { status: 200 });
+  }) as typeof fetch;
+
+  const installed = et.installErrorTracking({
+    ERROR_TRACKING_DSN: "https://pubkey123@o1.ingest.sentry.io/4567",
+    ERROR_TRACKING_ENVIRONMENT: "test",
+    ERROR_TRACKING_RELEASE: "v9",
+  });
+  eq("a valid dsn installs a real sink", installed.enabled, true);
+  eq("installed sink flips hasErrorSink", et.hasErrorSink(), true);
+
+  let waited: Promise<unknown> | null = null;
+  et.captureError(
+    new Error("boom user a@b.co token " + "a".repeat(40)),
+    { request_id: "req_sentry", password: "hunter2" },
+    {
+      waitUntil: (p) => {
+        waited = p;
+      },
+    },
+  );
+  await (waited ?? Promise.resolve());
+  await new Promise((resolve) => setTimeout(resolve, 0));
+
+  eq("sink posts exactly one event", sent.length, 1);
+  check("sink posts to the Store endpoint", sent[0].url === "https://o1.ingest.sentry.io/api/4567/store/");
+  check(
+    "sink sends the Sentry auth header",
+    sent[0].init.headers["x-sentry-auth"].includes("sentry_key=pubkey123"),
+  );
+  const payload = JSON.parse(sent[0].init.body);
+  eq("event carries the request id tag", payload.tags.request_id, "req_sentry");
+  eq("event redacts the password in extra", payload.extra.password, "[redacted]");
+  check(
+    "event masks the email in the message",
+    payload.message.formatted.includes("[redacted-email]") && !payload.message.formatted.includes("a@b.co"),
+  );
+  check("event never leaks the raw password", !JSON.stringify(payload).includes("hunter2"));
+  eq("event is tagged with the release", payload.release, "v9");
+  eq("event is tagged with the environment", payload.environment, "test");
+
+  globalThis.fetch = (async () => {
+    throw new Error("network down");
+  }) as typeof fetch;
+  let sinkThrew = false;
+  try {
+    et.captureError(new Error("y"));
+  } catch {
+    sinkThrew = true;
+  }
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  check("sink swallows network failures", !sinkThrew);
+
+  globalThis.fetch = originalFetch;
+  et._resetErrorTrackingForTests();
+  eq("reset restores the no-op sink", et.hasErrorSink(), false);
+
   _resetSharedStoreForTests();
 
   console.log(`\n${passed} passed, ${failed} failed.`);
