@@ -88,8 +88,11 @@ configured**:
   cookies, bodies, or IP addresses.
 - **Wired into the Worker entry** (`worker.ts`): unhandled errors, HTTP 5xx
   responses, and guard-bypass events are captured (fire-and-forget via
-  `ctx.waitUntil`). **Wired into Next's `onRequestError`** for the Node runtime
-  (the edge path is skipped there to avoid double-counting).
+  `ctx.waitUntil`). The sink is installed from the Worker `env` bindings
+  directly, because OpenNext populates `process.env` only *inside* the Next
+  handler (so reading `process.env` at the top of a cold request would miss the
+  DSN). **Wired into Next's `onRequestError`** for the Node runtime (the edge
+  path is skipped there to avoid double-counting).
 - **Config (Worker secrets):** `ERROR_TRACKING_DSN` (required to activate);
   `ERROR_TRACKING_ENABLED` (`false`/`0`/`off` = kill switch, no deploy needed);
   `ERROR_TRACKING_ENVIRONMENT`; `ERROR_TRACKING_RELEASE` (e.g. Worker version id
