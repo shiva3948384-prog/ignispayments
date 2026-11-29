@@ -38,6 +38,12 @@ in professional English.
 
 > Update this snapshot at the end of each round.
 
+- **Deployed this round (D1 — error tracking activation, 2026-11-29):** **YES —**
+  `046d6e57-e9e2-4ecd-b978-74cb78f91a96`. Operator-approved sequence:
+  `bbbb49bc-…` (Sentry EU DSN set as a Worker secret), `1721f1c1-…` (cold-start
+  fix: install the sink from the Worker `env`), `046d6e57-…` (sanitized stack
+  traces). Sentry EU backend **live**, ingest verified; D2 alerts/retention
+  pending. No production DB change, no live financial operation.
 - **Deployed this round (Round 6 — final technical closure & verification):**
   **NO.** Round 6 is an isolated verification round: no Worker upload, no
   production DB change, no live financial operation. The live version below is
@@ -56,17 +62,18 @@ in professional English.
 - **Target:** Cloudflare Workers via OpenNext — `npm run cf:deploy`
   - Worker: `cryptopay`
   - Account: `913aee…` (Cloudflare login: *redacted*)
-- **Live version:** `d1ca9c51-dc8a-40d1-97db-e047b3666c65`. (Post-Round-6,
-  operator-approved deploys on 2026-11-29: legal content → `f82af645-...`, then
-  the R-06 CAPTCHA once-only fix → `d1ca9c51-...`.) Previous / **rollback
-  target:** `f82af645-41f5-476e-bcee-948138424199` (one step earlier:
-  `6976cdda-32bf-4670-be49-abfad6673149`).
-- **Local vs live:** **level** with the deployed tip (`d1ca9c51`): the legal
-  content and the R-06 CAPTCHA fix are live. (The isolated Round-4/5/6 *reports*
-  were never deployed as such; the deployed code is the current `master`.)
+- **Live version:** `046d6e57-e9e2-4ecd-b978-74cb78f91a96`. (Operator-approved
+  deploys on 2026-11-29: legal content → `f82af645-...`, R-06 CAPTCHA fix →
+  `d1ca9c51-...`, D1 activation → `bbbb49bc-...`, cold-start fix →
+  `1721f1c1-...`, stack traces → `046d6e57-...`.) Previous / **rollback
+  target:** `1721f1c1-4a84-4a93-9674-fdee28cf04fb` (pre-D1:
+  `d1ca9c51-dc8a-40d1-97db-e047b3666c65`; older: `f82af645-...`).
+- **Local vs live:** **level** with the deployed tip (`046d6e57`): `master`
+  = `56209d9`, deployed. (The isolated Round-4/5/6 *reports* were never deployed
+  as such; the deployed code is the current `master`.)
 - **Automatic deployment:** **not active**. `.github/workflows/deploy-cloudflare.yml`
   is **`workflow_dispatch`-only** with a typed `DEPLOY` confirmation, and
-  `npm run cf:deploy` requires `IGNIS_CONFIRM_DEPLOY=DEPLOY`. A **private remote
+  `npm run cf:deploy` requires `IGNIS_CONFIRM_DEPLOY=DEPLOY`. A **public remote
   now exists** (2026-11-29) and CI runs on every push, but **a push never
   deploys**. See `docs/deployment/VERSION_CONTROL_AND_CI_GUIDE.md` and
   `docs/audit/REMOTE_CI_SETUP_2026-11-29.md`.
@@ -76,8 +83,14 @@ in professional English.
 - **Still pending (not done):**
   - Versioned migrations not registered as applied in a migration table
     (tables exist; `_prisma_migrations` baseline not stamped).
+  - D2: Sentry alert routing (5xx rate, auth-failure spike, DB breaker,
+    rate-limit fallback, health) + retention/budget cap.
+  - Sentry **source maps** not uploaded (needs `SENTRY_AUTH_TOKEN` + a shared
+    `ERROR_TRACKING_RELEASE`), so stack frames point at bundled files.
 - **Worker env (live):** `NETWORK=mainnet`, `SWAP_ENABLED=true`,
   `AUTO_PAYOUT_ENABLED=true`, `SWEEP_ENABLED=false`, `WATCHER_ENABLED=true`,
-  `RATE_LIMIT_STORE=db`, cron `*/5 * * * *`, `IGNIS_EDGE=1`. `SEO_NOINDEX` unset.
+  `RATE_LIMIT_STORE=db`, cron `*/5 * * * *`, `IGNIS_EDGE=1`,
+  `ERROR_TRACKING_ENVIRONMENT=production`. `ERROR_TRACKING_DSN` is a Worker
+  **secret** (set; value not recorded). `SEO_NOINDEX` unset.
 - **Rollback:** `docs/deployment/ROLLBACK_PLAN.md`.
 - **Release gate:** `docs/deployment/RELEASE_CHECKLIST.md` (no deploy without approval).
