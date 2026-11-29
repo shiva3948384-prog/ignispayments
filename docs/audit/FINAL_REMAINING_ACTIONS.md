@@ -59,7 +59,7 @@ Source: `docs/database/MIGRATION_STRATEGY.md`, `docs/deployment/RELEASE_CHECKLIS
 
 | ID | Action | Blocked on | Status |
 |---|---|---|---|
-| D1 | Activate a real error-tracking sink (Sentry-compatible) and wire dashboards/alerts | operator DSN (Sentry/GlitchTip) + dashboard/alert config | **IMPLEMENTED (code ready) / ACTIVATION PENDING** (2026-11-29) — sink + Worker/`onRequestError` wiring shipped, inert until `ERROR_TRACKING_DSN` is set. See `docs/security/ERROR_TRACKING_REQUIREMENTS.md` §3.2 |
+| D1 | Activate a real error-tracking sink (Sentry-compatible) and wire dashboards/alerts | sink: done; alerts/retention: operator config | **ACTIVATED (2026-11-29)** — Sentry **EU** (`ingest.de.sentry.io`), org `ignispayments`, project `javascript-nextjs`; `ERROR_TRACKING_DSN` set as a Worker secret; ingest verified (HTTP 200). Dashboards/alert routing (D2) still open. See `docs/security/ERROR_TRACKING_REQUIREMENTS.md` §3.2 |
 | D2 | Alert on structured-log error/latency thresholds | depends on D1 / log shipping | **BLOCKED** |
 
 Source: `docs/security/ERROR_TRACKING_REQUIREMENTS.md`.

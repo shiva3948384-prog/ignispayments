@@ -2,9 +2,10 @@
 
 **Date:** 2026-11-29 (Round 4); updated Round 5; updated 2026-11-29 (D1)
 **Status:** logging **IMPLEMENTED**; **error-tracker adapter seam IMPLEMENTED**;
-**Sentry-compatible sink IMPLEMENTED and wired** (D1, 2026-11-29) — **inert
-(no-op) until the operator sets `ERROR_TRACKING_DSN`**; dashboards / alert
-routing (D2) remain operator-side.
+**Sentry-compatible sink IMPLEMENTED, wired, and ACTIVATED** (D1, 2026-11-29) —
+Sentry **EU** (`ingest.de.sentry.io`), `ERROR_TRACKING_DSN` set as a Worker
+secret, ingest verified (HTTP 200). Dashboards / alert routing (D2) remain
+operator-side.
 
 ## 1. What already exists
 
@@ -105,11 +106,15 @@ configured**:
   switch, endpoint + auth header, sanitized payload, never-throws). `npm test`
   = **17/17 files**.
 
-**Still required to consider D1 *closed* (operator-side):** create the tracker
-project and set `ERROR_TRACKING_DSN`; choose a data region (XR-06); configure the
-alert routing in requirement 7 (5xx rate, auth-failure spike, DB breaker open,
-rate-limit store fallback, health-check failure); define retention + a budget
-cap. Code does not and cannot do these.
+**Activated 2026-11-29:** the Sentry project exists (org `ignispayments`, project
+`javascript-nextjs`, **EU** region `ingest.de.sentry.io`) and `ERROR_TRACKING_DSN`
+is set as a Worker secret; the sink installs on the live Worker
+(`error_tracking.enabled`) and ingest is verified (HTTP 200).
+
+**Still required to consider D1 *fully closed* (operator-side, D2):** configure
+the alert routing in requirement 7 (5xx rate, auth-failure spike, DB breaker
+open, rate-limit store fallback, health-check failure); define retention + a
+budget cap. Code does not and cannot do these.
 
 ## 4. What this round verified instead
 
