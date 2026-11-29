@@ -62,11 +62,18 @@ touched.
   CAPTCHA two-isolate assertion)
 - `npm run captcha-test` — 18/18
 - `npm run build` — pass
-- Not deployed; this is local, uncommitted work.
+- `npm run e2e:browser` — **218/218**
+- Deployed to production on operator order; live version below.
 
 ## Deployment Status
 
-- **Deployed this round?** **NO** — code fix is local and uncommitted.
-- **Live version:** `f82af645-41f5-476e-bcee-948138424199` (unchanged).
-- **Production DB / funds:** not contacted or modified.
+- **Deployed this round?** **YES** — via the gated `cf:deploy` path
+  (`IGNIS_CONFIRM_DEPLOY=DEPLOY`) on explicit operator order.
+- **Live version:** `d1ca9c51-dc8a-40d1-97db-e047b3666c65`.
+- **Previous / rollback version:** `f82af645-41f5-476e-bcee-948138424199`.
+- **Live verification:** all public pages + `/login` + `/signup` return 200; the
+  CAPTCHA challenge endpoint issues a valid challenge; legal pages keep their
+  finalized copy and `noindex`.
+- **Production DB / funds:** no migration run; no fund, withdrawal, refund or
+  settlement action performed.
 - **Rollback:** `docs/deployment/ROLLBACK_PLAN.md`.

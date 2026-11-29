@@ -40,9 +40,8 @@ Likelihood × Impact: L=Low, M=Medium, H=High. `EXTERNAL` = requires a qualified
 
 ## Deployment Status
 
-- **Deployed?** **YES** — the legal-content release was deployed to production via the gated `cf:deploy` path with explicit operator approval.
-- **Live version:** `f82af645-41f5-476e-bcee-948138424199`.
-- **Previous / rollback version:** `6976cdda-32bf-4670-be49-abfad6673149`.
+- **Deployed?** **YES** — the legal-content release and the R-06 CAPTCHA once-only fix are live.
+- **Live version:** `d1ca9c51-dc8a-40d1-97db-e047b3666c65`.
+- **Previous / rollback version:** `f82af645-41f5-476e-bcee-948138424199`.
 - **Production DB:** not modified (no migration run).
-- **Local code fix (2026-11-29, R-06):** implemented and verified locally; **not deployed** — the live version above is unchanged.
 - **Rollback:** `docs/deployment/ROLLBACK_PLAN.md`.
