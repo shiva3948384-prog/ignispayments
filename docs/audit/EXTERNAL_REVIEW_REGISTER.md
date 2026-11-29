@@ -31,6 +31,13 @@ values: `EXTERNAL_REVIEW_REQUIRED`, `EXTERNAL_REVIEW_SCHEDULED`,
 > mass payouts) has been staged **in isolation** — design, a tested fee engine
 > and a proposed schema — and is **not wired, not migrated, not deployed**. It
 > adds XR-12 and does not change any existing row.
+>
+> **Part 1B proposal (2026-11-29): XR-12 scope widened.** The Mass Payouts API,
+> the queue/worker (BullMQ + Redis), the hot-wallet payout execution (EVM nonce
+> manager, Tron energy, ChangeNOW Payout API) and the HMAC-SHA512 signed webhook
+> engine are staged **in isolation** the same way — tested offline, **not wired,
+> not migrated, not deployed**. No row is resolved; XR-12 now also covers payout
+> signing/nonce safety and webhook signing.
 
 Owner column: who must commission/own the review (not who performs it).
 
@@ -47,7 +54,7 @@ Owner column: who must commission/own the review (not who performs it).
 | XR-09 | Smart-contract / on-chain settlement review | Token movements (sweeps, gas, refunds, swaps) should be reviewed by a chain-security reviewer before scaling volume. | Deterministic tests only; no live review | Blockchain security reviewer | EXTERNAL_REVIEW_REQUIRED |
 | XR-10 | Accessibility conformance (WCAG 2.2 AA) | Semantic fixes were applied, but conformance against a formal audit (screen reader, contrast, keyboard) has not been verified by a specialist. | Tables labelled, form labels associated, focus-visible styles; Round 4 automated axe/Lighthouse/heading-order evidence; see `docs/accessibility/ACCESSIBILITY_REPORT.md` | Accessibility auditor | EXTERNAL_REVIEW_REQUIRED |
 | XR-11 | Custom authentication & session stack | The login, session, TOTP 2FA, recovery-code and CSRF implementation is bespoke; primitives are tested but the design has had no independent security assessment. | `scripts/auth-test.ts` (57 assertions), revocable sessions, hashed recovery codes; `docs/security/SECURITY_ARCHITECTURE.md` | Security firm | EXTERNAL_REVIEW_REQUIRED |
-| XR-12 | Transparent payments model (non-custodial/hybrid, tiered fees, cross-chain swaps, mass payouts) | The proposed Part 1 model changes custody semantics, introduces fee tiers (0% to ₹5L/mo then 0.30%; Pro ₹699/mo at 0.30%), and adds cross-chain auto-swaps + mass payouts. Whether the disclosure is honest, the custody/refund flows are safe, and the fee/custody model is compliant is a specialist + legal determination — it cannot be self-certified. | Design + hermetic fee-engine tests + proposed schema staged **in isolation**: `docs/architecture/PART1_TRANSPARENT_PAYMENTS.md`, `src/lib/fee/`, `prisma/proposed/transparent-payments.prisma`, `scripts/fee-engine-test.ts`. **Not wired, not migrated, not deployed.** | Finance lead + legal counsel + blockchain security reviewer | EXTERNAL_REVIEW_REQUIRED |
+| XR-12 | Transparent payments model (non-custodial/hybrid, tiered fees, cross-chain swaps, **mass payouts, HMAC-signed webhooks, hot-wallet payout signing**) | The proposed Part 1/1B model changes custody semantics, introduces fee tiers (0% to ₹5L/mo then 0.30%; Pro ₹699/mo at 0.30%), and adds cross-chain auto-swaps, mass payouts that **sign and broadcast from a hot wallet** (EVM nonce management, Tron energy, ChangeNOW Payout API), and NOWPayments-compatible HMAC-SHA512 webhooks. Whether the disclosure is honest, the custody/refund flows are safe, the payout signing/nonce model cannot double-spend, and the fee/custody model is compliant is a specialist + legal determination — it cannot be self-certified. | Design + hermetic tests + proposed schema staged **in isolation**: `docs/architecture/PART1_TRANSPARENT_PAYMENTS.md`, `docs/architecture/PART1B_MASS_PAYOUTS_AND_WEBHOOKS.md`, `src/lib/fee/`, `src/lib/payouts/`, `src/lib/webhooks/`, `prisma/proposed/transparent-payments.prisma`, `scripts/fee-engine-test.ts` (80), `scripts/payouts-test.ts` (171). **Not wired, not migrated, not deployed.** | Finance lead + legal counsel + blockchain security reviewer | EXTERNAL_REVIEW_REQUIRED |
 
 ## Notes
 
