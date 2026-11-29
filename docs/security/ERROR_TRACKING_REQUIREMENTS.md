@@ -102,9 +102,19 @@ configured**:
   stays no-op; the DSN itself is never logged; message strings are scrubbed
   (emails → `[redacted-email]`, long hex → `[redacted-hex]`, long tokens →
   `[redacted-token]`).
-- **Tests:** +22 assertions in `scripts/observability-test.ts` (DSN parse, kill
-  switch, endpoint + auth header, sanitized payload, never-throws). `npm test`
-  = **17/17 files**.
+- **Stack traces:** captured as sanitized frames (`function`, `file:line:col`).
+  Absolute build paths are reduced to project-relative form (no machine
+  home-directory leak) and frame text is scrubbed (emails/hex/tokens). Frames are
+  sent as Sentry `exception.stacktrace.frames` (oldest → newest, `in_app` for
+  non-`node_modules`). Structured logs carry only `error_at` (top frame) and
+  `stack_depth`, never the whole trace.
+- **Source maps:** **not yet uploaded**, so frames currently point at bundled
+  files. Enabling readable frames needs a Sentry auth token (`SENTRY_AUTH_TOKEN`,
+  `project:releases` scope), `SENTRY_ORG`/`SENTRY_PROJECT`, and a `release` value
+  shared with events (`ERROR_TRACKING_RELEASE`). Tracked as a follow-up.
+- **Tests:** +33 assertions in `scripts/observability-test.ts` (DSN parse, kill
+  switch, endpoint + auth header, sanitized payload, stack parsing/sanitisation,
+  never-throws). `npm test` = **17/17 files**.
 
 **Activated 2026-11-29:** the Sentry project exists (org `ignispayments`, project
 `javascript-nextjs`, **EU** region `ingest.de.sentry.io`) and `ERROR_TRACKING_DSN`

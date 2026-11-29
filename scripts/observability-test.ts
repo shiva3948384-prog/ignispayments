@@ -419,6 +419,62 @@ async function main(): Promise<void> {
   eq("event is tagged with the release", payload.release, "v9");
   eq("event is tagged with the environment", payload.environment, "test");
 
+  // ---- sanitized stack traces ----
+  const frames = et.parseStackFrames(
+    [
+      "Error: boom a@b.co",
+      "    at inner (/abs/path/app/.open-next/server-functions/default/.next/server/chunks/1.js:10:5)",
+      "    at outer (/abs/path/app/node_modules/thing/index.js:22:7)",
+    ].join("\n"),
+  );
+  eq("stack parser drops the message header", frames.length, 2);
+  eq(
+    "stack parser strips the absolute build path",
+    frames[0].filename,
+    ".open-next/server-functions/default/.next/server/chunks/1.js",
+  );
+  eq("stack parser keeps the function name", frames[0].function, "inner");
+  eq("stack parser keeps line and column", `${frames[0].lineno}:${frames[0].colno}`, "10:5");
+  eq("stack parser keeps node_modules paths relative", frames[1].filename, "node_modules/thing/index.js");
+
+  const scrubbedFrame = et.parseStackFrames("    at leak (/x/a@b.co/y.js:1:2)");
+  check(
+    "stack frames redact emails",
+    scrubbedFrame[0].filename.includes("[redacted-email]") &&
+      !JSON.stringify(scrubbedFrame).includes("a@b.co"),
+  );
+
+  const winFrame = et.parseStackFrames(
+    "    at win (C:\\app\\cryptopay\\.open-next\\server-functions\\default\\handler.js:5:9)",
+  );
+  eq(
+    "stack parser handles windows paths",
+    winFrame[0].filename,
+    ".open-next/server-functions/default/handler.js",
+  );
+
+  const crafted = new Error("boom");
+  crafted.stack = [
+    "Error: boom",
+    "    at inner (/abs/app/.open-next/server-functions/default/.next/server/chunks/1.js:10:5)",
+    "    at outer (/abs/app/node_modules/thing/index.js:22:7)",
+  ].join("\n");
+  sent.length = 0;
+  let waited2: Promise<unknown> | null = null;
+  et.captureError(crafted, { request_id: "req_stack" }, {
+    waitUntil: (p) => {
+      waited2 = p;
+    },
+  });
+  await (waited2 ?? Promise.resolve());
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  const payload2 = JSON.parse(sent[0].init.body);
+  const sentFrames = payload2.exception.values[0].stacktrace.frames;
+  eq("payload carries both stack frames", sentFrames.length, 2);
+  eq("payload frames are oldest-first (inner last)", sentFrames[sentFrames.length - 1].function, "inner");
+  eq("payload frames keep the line number", sentFrames[sentFrames.length - 1].lineno, 10);
+  eq("payload marks node_modules frames as not in_app", sentFrames[0].in_app, false);
+
   globalThis.fetch = (async () => {
     throw new Error("network down");
   }) as typeof fetch;

@@ -23,6 +23,14 @@ import { logEvent, sanitize } from "./log";
 
 export type ErrorContext = Record<string, unknown>;
 
+/** One sanitized stack frame: a function name and a file:line:col location. */
+export interface ErrorFrame {
+  function?: string;
+  filename: string;
+  lineno?: number;
+  colno?: number;
+}
+
 /** A sink receives a sanitized event. Implementations must not throw. */
 export interface ErrorSink {
   capture(event: {
@@ -30,6 +38,8 @@ export interface ErrorSink {
     name: string;
     requestId?: string;
     context: Record<string, unknown>;
+    /** Sanitized stack frames, innermost first. */
+    stack?: ErrorFrame[];
   }): void | Promise<void>;
 }
 
@@ -72,20 +82,107 @@ function scrubMessage(input: string): string {
   return text;
 }
 
+const MAX_STACK_FRAMES = 25;
+
+/**
+ * Reduce a stack-frame fragment to a safe string: mask anything that looks like
+ * an email or a long token. A frame is normally just `function (file:line:col)`,
+ * but we never assume that, so the same class-based scrubbing applies.
+ */
+function scrubFrameText(input: string): string {
+  let text = input.slice(0, 300);
+  text = text.replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, "[redacted-email]");
+  text = text.replace(/\b[A-Fa-f0-9]{40,}\b/g, "[redacted-hex]");
+  text = text.replace(/\b[A-Za-z0-9_-]{48,}\b/g, "[redacted-token]");
+  return text;
+}
+
+/**
+ * Turn a frame path into a project-relative one, so the absolute build path
+ * (which can contain the machine's home directory / account name) never leaves
+ * the process. Unknown absolute paths are returned unchanged.
+ */
+function normalizeFramePath(raw: string): string {
+  // Normalise Windows separators and file URLs so marker matching is uniform.
+  let filePath = raw.replace(/^file:\/\//, "").replace(/\\/g, "/");
+  const drive = /^\/?([A-Za-z]:)\//.exec(filePath);
+  if (drive) filePath = `${drive[1]}/${filePath.slice(drive[0].length)}`;
+  for (const marker of [
+    ".open-next/",
+    "node_modules/",
+    ".next/",
+    "scripts/",
+    "src/",
+    "app/",
+    "components/",
+  ]) {
+    const at = filePath.indexOf(marker);
+    if (at > 0) return filePath.slice(at);
+  }
+  return filePath;
+}
+
+/**
+ * Parse a V8 stack into sanitized frames (innermost first). Only the `at ...`
+ * lines become frames; the leading `Error: <message>` line is dropped (the
+ * message is already scrubbed and sent separately). Never throws.
+ */
+export function parseStackFrames(stack: string | undefined | null): ErrorFrame[] {
+  if (!stack) return [];
+  const frames: ErrorFrame[] = [];
+  try {
+    for (const line of stack.split(/\r?\n/)) {
+      const m = /^\s*at\s+(.+?)\s*$/.exec(line);
+      if (!m) continue;
+      const rest = m[1];
+      // Accept `fn (loc)`, `async fn (loc)` and a bare `loc`.
+      let fn: string | undefined;
+      let loc = rest;
+      const paren = /^(.*?)\s*\((.*)\)$/.exec(rest);
+      if (paren) {
+        fn = paren[1].trim();
+        loc = paren[2].trim();
+      }
+      let filename = loc;
+      let lineno: number | undefined;
+      let colno: number | undefined;
+      const pos = /^(.*):(\d+):(\d+)$/.exec(loc);
+      if (pos) {
+        filename = pos[1];
+        lineno = Number(pos[2]);
+        colno = Number(pos[3]);
+      }
+      filename = normalizeFramePath(filename);
+      if (!filename) continue;
+      frames.push({
+        function: fn ? scrubFrameText(fn) : undefined,
+        filename: scrubFrameText(filename),
+        lineno,
+        colno,
+      });
+      if (frames.length >= MAX_STACK_FRAMES) break;
+    }
+  } catch {
+    /* parsing a stack must never break capture */
+  }
+  return frames;
+}
+
 /**
  * Reduce a thrown value to a safe, non-secret message. Only the error `name` and
  * a *classified* message are kept: a raw message can carry a token, an email or
  * a wallet address, so it is scrubbed and truncated, never assumed safe.
  */
-function safeError(err: unknown): { name: string; message: string } {
+function safeError(err: unknown): { name: string; message: string; stack: ErrorFrame[] } {
   if (err instanceof Error) {
     return {
       name: err.name || "Error",
       message: scrubMessage(String(err.message ?? "")),
+      stack: parseStackFrames(typeof err.stack === "string" ? err.stack : undefined),
     };
   }
   const raw = typeof err === "string" ? err : "unknown";
-  return { name: "NonError", message: scrubMessage(raw) };
+  return { name: "NonError", message: scrubMessage(raw), stack: [] };
 }
 
 /** Optional delivery hint: lets the Worker keep a fire-and-forget send alive. */
@@ -103,10 +200,19 @@ export function captureError(
   context: ErrorContext = {},
   options: CaptureOptions = {},
 ): void {
-  const { name, message } = safeError(err);
+  const { name, message, stack } = safeError(err);
   const safeContext = sanitize(context);
+  const firstFrame = stack[0];
   try {
-    logEvent("error", "app.error", { error_name: name, error_message: message, ...safeContext });
+    logEvent("error", "app.error", {
+      error_name: name,
+      error_message: message,
+      error_at: firstFrame
+        ? `${firstFrame.filename}${firstFrame.lineno != null ? `:${firstFrame.lineno}` : ""}`
+        : undefined,
+      stack_depth: stack.length || undefined,
+      ...safeContext,
+    });
   } catch {
     /* logging must never break a request */
   }
@@ -116,6 +222,7 @@ export function captureError(
       name,
       requestId: typeof context.request_id === "string" ? context.request_id : undefined,
       context: safeContext,
+      stack,
     });
     // A sink may return a promise (e.g. an HTTP POST). Attach a catch so a
     // rejection can never surface as an unhandled rejection, and hand it to
@@ -217,7 +324,21 @@ export class SentryHttpSink implements ErrorSink {
     name: string;
     requestId?: string;
     context: Record<string, unknown>;
+    stack?: ErrorFrame[];
   }): Promise<void> {
+    // Sentry wants frames oldest -> newest (most recent call last); a JS stack is
+    // innermost-first, so reverse it. Only the sanitized function/file/line
+    // triple is ever included — no locals, no arguments, no message text.
+    const frames =
+      event.stack && event.stack.length
+        ? [...event.stack].reverse().map((frame) => ({
+            filename: frame.filename,
+            function: frame.function,
+            lineno: frame.lineno,
+            colno: frame.colno,
+            in_app: !/node_modules\//.test(frame.filename),
+          }))
+        : undefined;
     const payload = {
       event_id: newEventId(),
       timestamp: Date.now() / 1000,
@@ -227,7 +348,11 @@ export class SentryHttpSink implements ErrorSink {
       environment: this.environment,
       release: this.release,
       message: { formatted: event.message },
-      exception: { values: [{ type: event.name, value: event.message }] },
+      exception: {
+        values: [
+          { type: event.name, value: event.message, stacktrace: frames ? { frames } : undefined },
+        ],
+      },
       tags: event.requestId ? { request_id: event.requestId } : {},
       extra: event.context,
     };
