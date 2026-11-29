@@ -1,4 +1,4 @@
-# Part 1 / 1B Review Packet
+# Part 1 / 1B / 3 Review Packet
 
 > **Purpose.** A single entry point for an **independent reviewer** (finance lead,
 > legal counsel, blockchain security reviewer) to inspect the proposed
@@ -6,9 +6,10 @@
 > access to secrets, the production database, or the running worker.
 >
 > **Status: PROPOSED / NOT WIRED.** Nothing here is imported by the live app, no
-> migration is applied, no queue/Redis/partner keys exist, and no funds can move.
-> Activation is gated on the review of **XR-12**
-> (`docs/audit/EXTERNAL_REVIEW_REGISTER.md`).
+> migration is applied, no queue/Redis/partner keys exist, no contract is
+> deployed, and no funds can move. Activation is gated on the review of
+> **XR-12** (fees/custody/payouts) and **XR-13** (smart contracts / on-chain
+> settlement) in `docs/audit/EXTERNAL_REVIEW_REGISTER.md`.
 
 ---
 
@@ -21,6 +22,7 @@ Public repository: `github.com/shiva3948384-prog/ignispayments` (default branch
 |---|---|---|
 | Part 1 — fee & transparency engine | PR #9 (merged to `master`) | `src/lib/fee/` |
 | Part 1B — mass payouts + webhooks | PR #10, branch `feat/part1b-mass-payouts-webhooks` | `src/lib/payouts/`, `src/lib/webhooks/` |
+| Part 3 — contracts + cross-chain swaps | PR #11, branch `feat/part3-contracts-crosschain-swap` | `contracts/proposed/`, `src/lib/swap/` |
 
 Everything is plain TypeScript under `src/lib/`, with hermetic tests under
 `scripts/`. There is **no runtime integration** to inspect because there is none
@@ -38,9 +40,18 @@ git checkout feat/part1b-mass-payouts-webhooks   # or master after merge
 npm install
 
 npm run typecheck        # strict TypeScript, no emit
-npm test                 # 19 hermetic test files (fee 80 + payouts 171 assertions)
+npm test                 # 20 hermetic test files (fee 80 + payouts 171 + swap 78 assertions)
 npm run fee-test         # just the fee engine
 npm run payouts-test     # just the payouts + webhooks engine
+npm run swap-router-test # just the cross-chain swap routing
+```
+
+Part 3's Solidity contracts live in an isolated package:
+
+```bash
+cd contracts/proposed
+npm install
+npm test                 # hardhat compile + 18 contract tests
 ```
 
 No environment variables are required for the two packages under review; every
@@ -73,6 +84,19 @@ deterministic and offline.
 | `scripts/payouts-test.ts` | 896 | 171 assertions |
 | `prisma/proposed/transparent-payments.prisma` | 244 | 7 proposed models (not applied) |
 | **Total** | **~4,708** | |
+
+**Part 3 additions (isolated):**
+
+| File | What it is |
+|---|---|
+| `contracts/proposed/contracts/PaymentFeeSplitter.sol` | Non-custodial pay-in router; atomic split, EIP-712 Free Tier. |
+| `contracts/proposed/contracts/BatchPayoutRouter.sol` | Multi-recipient ERC-20/native payouts; flat per-recipient fee; relayer mode. |
+| `contracts/proposed/contracts/mocks/MockERC20.sol` | Test-only ERC-20. |
+| `contracts/proposed/test/*.test.js` | Hardhat/ethers tests — **18 passing**. |
+| `contracts/proposed/{hardhat.config.cjs,package.json,scripts/deploy.cjs}` | Isolated toolchain + dry-plan deploy scaffold. |
+| `src/lib/swap/swapRouter.service.ts` | ChangeNOW v2 + 1inch routing; separated fee lines. |
+| `scripts/swap-router-test.ts` | **78** hermetic assertions. |
+| `docs/architecture/PART3_CONTRACTS_AND_CROSSCHAIN_SWAP.md` | Part 3 design, invariants, limits, gate. |
 
 ---
 
@@ -126,6 +150,24 @@ deterministic and offline.
 - *Question: is the custody/refund disclosure honest, and is the fee/custody
   model compliant for India?*
 
+### 4.7 Smart contracts & cross-chain swaps (Part 3)
+- `PaymentFeeSplitter`: `gatewayFee = ceil(amount·bps/10_000)`, merchant =
+  `amount − fee`, hard cap 100 bps. *Question: is fee-up/no-dust correct, is the
+  single `backendSigner` model for Free Tier acceptable, and is the EIP-712
+  replay/expiry guard complete?*
+- `BatchPayoutRouter`: flat fee per recipient, `ReentrancyGuard`, 500 cap,
+  length checks, and relayer batches bound to an EIP-712 `BatchAuth` over the
+  exact `recipients[]/amounts[]`. *Question: can a relayer move funds the
+  merchant did not sign for, and is the array-hash binding collision-safe?*
+- Swap service: `networkGasFee` / `liquidityProviderFee` / `gatewayFee` are
+  separate and sum to the total; `lineItems` reconcile. *Question: is the
+  ChangeNOW partner `linkId` commission double-charging alongside the explicit
+  0.30% (policy must pick one), and is the liquidity-fee derivation
+  (`fromUsd − toUsd − gas`) honest for volatile pairs?*
+- **Both contracts are UNAUDITED.** Contract-addressed risks (reentrancy,
+  signature replay, native-transfer griefing, admin-key compromise) are exactly
+  what XR-13 must assess.
+
 ---
 
 ## 5. What is deliberately NOT implemented (activation gaps)
@@ -149,10 +191,24 @@ scope the activation:
 8. **Persistence of `WebhookLog`** — the log store is a port; the DB writer is
    not written.
 
+**Part 3-specific gaps:**
+
+9. **Contract audit** — `PaymentFeeSplitter` / `BatchPayoutRouter` are
+   unaudited; a chain-security reviewer must assess them (XR-13).
+10. **Testnet rehearsal** — no deployment to BSC/Polygon testnet or Tron Nile,
+    and no ChangeNOW sandbox order; on-chain split amounts/events unverified.
+11. **Provider keys & accounts** — no ChangeNOW key/`linkId`, no 1inch key; no
+    per-chain deployment address book.
+12. **Fee policy choice** — the explicit 0.30% gateway fee and the ChangeNOW
+    partner commission must not both apply; the live policy is undecided.
+13. **Swap wiring** — no route handler or checkout imports `src/lib/swap/`; no
+    backend signs Free-Tier or relayer authorizations yet.
+
 ---
 
 ## 6. Gate
 
-No row in `EXTERNAL_REVIEW_REGISTER.md` is resolved by this packet. XR-12 stays
-`EXTERNAL_REVIEW_REQUIRED`; the packages stay unwired, unmigrated and undeployed
-until an independent review signs off, followed by a testnet rehearsal.
+No row in `EXTERNAL_REVIEW_REGISTER.md` is resolved by this packet. XR-12 and
+XR-13 stay `EXTERNAL_REVIEW_REQUIRED`; the packages stay unwired, unmigrated,
+undeployed and — for the contracts — unaudited until an independent review signs
+off, followed by a testnet rehearsal.

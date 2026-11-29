@@ -40,6 +40,7 @@
     "captcha-test": "node --import tsx scripts/captcha-test.ts",
     "fee-test": "node --import tsx scripts/fee-engine-test.ts",
     "payouts-test": "node --import tsx scripts/payouts-test.ts",
+    "swap-router-test": "node --import tsx scripts/swap-router-test.ts",
     "postgres-test": "node scripts/postgres-integration.mjs",
     "e2e:browser": "node scripts/e2e-run.mjs",
     "e2e:full": "node scripts/e2e-run.mjs --lighthouse",

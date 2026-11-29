@@ -1,0 +1,7 @@
+# PROPOSED contracts package — local build artifacts (never committed).
+node_modules/
+artifacts/
+.cache/
+typechain-types/
+coverage/
+coverage.json
