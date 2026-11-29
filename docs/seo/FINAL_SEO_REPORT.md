@@ -212,7 +212,8 @@ denominator mislabelled as `/100`); it is corrected here and not carried forward
 
 ## Deployment Status
 
-- **Deployed this round?** **NO** (Round 6) — SEO/code changes are local only.
-- **Live version:** `6976cdda-32bf-4670-be49-abfad6673149` (unchanged).
+- **Deployed this round?** **NO** (Round 6) — but post-Round-6, operator-approved
+  deploys on 2026-11-29 shipped the legal content and the R-06 CAPTCHA fix.
+- **Live version:** `d1ca9c51-dc8a-40d1-97db-e047b3666c65` (rollback `f82af645-41f5-476e-bcee-948138424199`).
 - **Production DB:** not modified.
 - **Rollback:** `docs/deployment/ROLLBACK_PLAN.md`.

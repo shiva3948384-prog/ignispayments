@@ -14,11 +14,11 @@ non-destructive** actions.
 
 | Label | Meaning | This project (2026-11-29) |
 |---|---|---|
-| **Current production** | The version currently serving `ignispayments.in` | `6976cdda-32bf-4670-be49-abfad6673149` |
-| **Previous production (rollback target)** | Last known-good version before current | `e5bb3b26-d731-4683-a9a3-49fb431c7dd7` |
-| **Historical deployed (Round 3)** | A version deployed during a "no-deploy" round (process finding) | recorded; superseded |
-| **Local Round 4** | Isolated, never deployed; score 87/100 | local only |
-| **Local Round 5** | Isolated, never deployed; this round | local only |
+| **Current production** | The version currently serving `ignispayments.in` | `d1ca9c51-dc8a-40d1-97db-e047b3666c65` (R-06 CAPTCHA fix + legal content, 2026-11-29) |
+| **Previous production (rollback target)** | Last known-good version before current | `f82af645-41f5-476e-bcee-948138424199` (legal-content release) |
+| **Earlier production** | Version before the previous one | `6976cdda-32bf-4670-be49-abfad6673149` (Round 3) |
+| **Historical deployed (Round 3)** | A version deployed during a "no-deploy" round (process finding) | recorded; superseded twice |
+| **Local Round 4 — 6** | Isolated, never deployed | local only |
 | **Candidate (next release)** | A future version that passes `npm run verify` and the release checklist | not yet built |
 
 A rollback always targets **Previous production** or **Current production** —
@@ -29,9 +29,9 @@ targets).
 
 | Release | Worker code | DB schema expectation | Secret requirements |
 |---|---|---|---|
-| Current production | `6976…` | baseline + additive `Session`/`SecurityEvent`/`RateLimit` (Round 3) | existing Worker secrets |
-| Previous production | `e5bb…` | same baseline (additive tables are inert to older code) | existing Worker secrets |
-| Candidate | local Round 5 | **no new schema**; additive-only if ever added | same secret names; values unchanged |
+| Current production | `d1ca…` | baseline + additive `Session`/`SecurityEvent`/`RateLimit` (Round 3) | existing Worker secrets |
+| Previous production | `f82a…` (and older `6976…`) | same baseline (additive tables are inert to older code) | existing Worker secrets |
+| Candidate | local | **no new schema**; additive-only if ever added | same secret names; values unchanged |
 
 Because every change since baseline is **additive**, older code runs against a
 newer schema (extra empty tables are ignored), so an application rollback does
@@ -87,9 +87,13 @@ explicit and auditable.
 
 ## Deployment Status
 
-- **Deployed this round?** **NO** (Round 5) — this is a reference plan; nothing was deployed.
-- **Live version:** `6976cdda-32bf-4670-be49-abfad6673149` (unchanged).
-- **Rollback target (if ever needed):** `e5bb3b26-d731-4683-a9a3-49fb431c7dd7`.
+- **Deployed this round?** **NO** — this is a reference plan. The last deploy was
+  2026-11-29 (operator-approved: legal content + R-06 CAPTCHA fix).
+- **Live version:** `d1ca9c51-dc8a-40d1-97db-e047b3666c65`.
+- **Rollback target (if ever needed):** `f82af645-41f5-476e-bcee-948138424199`
+  (one step earlier: `6976cdda-32bf-4670-be49-abfad6673149`).
 - **Production DB:** not modified.
-- **Automatic deploy:** disabled — `.github/workflows/deploy-cloudflare.yml` is
-  `workflow_dispatch`-only with a typed `DEPLOY` confirmation.
+- **Automatic deploy:** disabled for pushes — `.github/workflows/deploy-cloudflare.yml`
+  is `workflow_dispatch`-only with a typed `DEPLOY` confirmation, and
+  `npm run cf:deploy` requires `IGNIS_CONFIRM_DEPLOY=DEPLOY`. A push to the
+  private remote therefore never deploys.

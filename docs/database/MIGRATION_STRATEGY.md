@@ -156,6 +156,6 @@ Postgres cluster; no production database or real data is touched.
 ## Deployment Status
 
 - **Deployed this round?** **NO** (Round 5) — migration work is local and isolated only.
-- **Live version:** `6976cdda-32bf-4670-be49-abfad6673149` (unchanged).
+- **Live version:** `d1ca9c51-dc8a-40d1-97db-e047b3666c65` (rollback `f82af645-41f5-476e-bcee-948138424199`).
 - **Production DB:** not modified; `_prisma_migrations` baseline still unstamped.
 - **Rollback:** `docs/deployment/ROLLBACK_PLAN.md`.

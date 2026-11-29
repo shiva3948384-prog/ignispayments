@@ -56,15 +56,20 @@ in professional English.
 - **Target:** Cloudflare Workers via OpenNext — `npm run cf:deploy`
   - Worker: `cryptopay`
   - Account: `913aeea009c2973606d487abc57d6f68` (OAuth: `smartkeysdaily@gmail.com`)
-- **Live version:** `6976cdda-32bf-4670-be49-abfad6673149`. Previous /
-  **rollback target:** `e5bb3b26-d731-4683-a9a3-49fb431c7dd7`.
-- **Local vs live:** **ahead** — Rounds 1/2/3 + the 2026-11-29 corrections are
-  deployed; **Round-4, Round-5 and Round-6 local changes are NOT deployed**
-  (isolated rounds).
-- **Automatic deployment:** **not active**. Round 5 converted
-  `.github/workflows/deploy-cloudflare.yml` to **`workflow_dispatch`-only** with a
-  typed `DEPLOY` confirmation, and the local repo has **no remote** (nothing can
-  push). See `docs/deployment/VERSION_CONTROL_AND_CI_GUIDE.md`.
+- **Live version:** `d1ca9c51-dc8a-40d1-97db-e047b3666c65`. (Post-Round-6,
+  operator-approved deploys on 2026-11-29: legal content → `f82af645-...`, then
+  the R-06 CAPTCHA once-only fix → `d1ca9c51-...`.) Previous / **rollback
+  target:** `f82af645-41f5-476e-bcee-948138424199` (one step earlier:
+  `6976cdda-32bf-4670-be49-abfad6673149`).
+- **Local vs live:** **level** with the deployed tip (`d1ca9c51`): the legal
+  content and the R-06 CAPTCHA fix are live. (The isolated Round-4/5/6 *reports*
+  were never deployed as such; the deployed code is the current `master`.)
+- **Automatic deployment:** **not active**. `.github/workflows/deploy-cloudflare.yml`
+  is **`workflow_dispatch`-only** with a typed `DEPLOY` confirmation, and
+  `npm run cf:deploy` requires `IGNIS_CONFIRM_DEPLOY=DEPLOY`. A **private remote
+  now exists** (2026-11-29) and CI runs on every push, but **a push never
+  deploys**. See `docs/deployment/VERSION_CONTROL_AND_CI_GUIDE.md` and
+  `docs/audit/REMOTE_CI_SETUP_2026-11-29.md`.
 - **Production DB:** `Session`, `SecurityEvent`, `RateLimit` were **missing**;
   created additively (`manual-2026-11-29-session-security.sql` +
   `manual-2026-11-28e-rate-limit.sql`). `RATE_LIMIT_STORE=db` enabled.

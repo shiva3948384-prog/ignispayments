@@ -131,6 +131,6 @@ stands: no automatic production deploy.
 ## Deployment Status
 
 - **Deployed this round?** **NO** (Round 5) — this checklist authorises nothing by itself.
-- **Live version:** `6976cdda-32bf-4670-be49-abfad6673149` (unchanged).
+- **Live version:** `d1ca9c51-dc8a-40d1-97db-e047b3666c65` (rollback `f82af645-41f5-476e-bcee-948138424199`).
 - **Production DB:** not modified.
 - **Rollback:** `docs/deployment/ROLLBACK_PLAN.md`.
