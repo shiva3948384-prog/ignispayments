@@ -31,6 +31,7 @@ import {
   strikeBlockRemaining,
 } from "./src/lib/ratelimit";
 import { logEvent, requestIdFrom, safePath, maskIpForLog } from "./src/lib/log";
+import { captureError, installErrorTracking } from "./src/lib/error-tracker";
 
 // Deliveries per cron run. Small on purpose: the Free plan caps CPU at 10 ms
 // per invocation, and this is mostly network wait.
@@ -193,6 +194,11 @@ async function guardedFetch(request, env, ctx) {
   } catch (err) {
     // Guard must never take the site down.
     console.error("[guard] bypass:", err?.message ?? String(err));
+    captureError(
+      err,
+      { scope: "guard_bypass", method: request.method, path: safePath(request.url) },
+      { waitUntil: (p) => ctx?.waitUntil?.(p) },
+    );
     return handler.fetch(request, env, ctx);
   }
 }
@@ -212,9 +218,29 @@ async function loggedFetch(request, env, ctx) {
   const requestId = requestIdFrom(request);
   let status = 0;
 
+  // Install the error-tracking sink from the (already-populated) Worker env.
+  // A no-op unless `ERROR_TRACKING_DSN` is configured.
+  installErrorTracking();
+
   try {
     const response = await guardedFetch(request, env, ctx);
     status = response.status;
+    // A 5xx can come back as a Response without ever throwing (Next.js renders
+    // an error page), so capture it explicitly — otherwise it would only be
+    // visible as a log line.
+    if (status >= 500) {
+      captureError(
+        new Error(`http_${status}`),
+        {
+          scope: "http_5xx",
+          request_id: requestId,
+          method: request.method,
+          path: safePath(request.url),
+          status,
+        },
+        { waitUntil: (p) => ctx?.waitUntil?.(p) },
+      );
+    }
     const headers = new Headers(response.headers);
     headers.set("x-request-id", requestId);
     return new Response(response.body, {
@@ -230,6 +256,16 @@ async function loggedFetch(request, env, ctx) {
       path: safePath(request.url),
       error: err?.message ?? String(err),
     });
+    captureError(
+      err,
+      {
+        scope: "http_unhandled",
+        request_id: requestId,
+        method: request.method,
+        path: safePath(request.url),
+      },
+      { waitUntil: (p) => ctx?.waitUntil?.(p) },
+    );
     throw err;
   } finally {
     logEvent(status >= 500 ? "error" : "info", "http.request", {

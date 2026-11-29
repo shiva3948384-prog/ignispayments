@@ -25,6 +25,11 @@ const KEEP = [
   "BREVO_API_KEY",
   "BREVO_SENDER_EMAIL",
   "BREVO_SENDER_NAME",
+  // External error tracking (Sentry-compatible). Optional; inert without a DSN.
+  "ERROR_TRACKING_DSN",
+  "ERROR_TRACKING_ENABLED",
+  "ERROR_TRACKING_ENVIRONMENT",
+  "ERROR_TRACKING_RELEASE",
 ];
 
 // `.env` values may be wrapped in matching quotes (`APP_URL="https://..."`).

@@ -27,6 +27,36 @@ export async function register(): Promise<void> {
   const { validateEnvOrThrow } = await import("./lib/env");
   validateEnvOrThrow();
 
+  // Install the error-tracking sink (no-op unless ERROR_TRACKING_DSN is set).
+  const { installErrorTracking } = await import("./lib/error-tracker");
+  installErrorTracking();
+
   const { startWatcher } = await import("./lib/watcher/scheduler");
   startWatcher();
+}
+
+/**
+ * Next.js request-error hook (stable in Next 15). Every server-render / route
+ * error passes through here, so the sanitized error is captured even when the
+ * framework turns it into a 500 response. The Cloudflare Worker entry also
+ * captures unhandled errors and 5xx responses, so both runtimes are covered.
+ */
+export async function onRequestError(
+  err: unknown,
+  request: { path?: string; method?: string },
+  context: { routerKind?: string; routePath?: string; routeType?: string },
+): Promise<void> {
+  // On the Cloudflare Worker the entry (`worker.ts`) already captures unhandled
+  // errors and 5xx responses; skip here so one error is not counted twice.
+  if (process.env.IGNIS_EDGE === "1") return;
+  const { captureError, installErrorTracking } = await import("./lib/error-tracker");
+  installErrorTracking();
+  captureError(err, {
+    scope: "next_on_request_error",
+    method: request?.method ?? "",
+    path: request?.path ?? "",
+    router: context?.routerKind ?? "",
+    route: context?.routePath ?? "",
+    route_type: context?.routeType ?? "",
+  });
 }
