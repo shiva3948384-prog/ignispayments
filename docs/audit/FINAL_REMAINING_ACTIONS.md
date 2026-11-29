@@ -42,7 +42,7 @@ Source: `docs/security/CSP_EVALUATION.md` §10.
 | ID | Action | Blocked on | Status |
 |---|---|---|---|
 | C1 | Stamp the production `_prisma_migrations` baseline (`prisma migrate resolve --applied 0001_baseline`) | approved maintenance window | **BLOCKED** |
-| C3 | Create a remote repo + CI + branch protection | branch protection is unavailable on the GitHub plan (private repo needs GitHub Pro) | **PARTIALLY_RESOLVED** (2026-11-29) — private remote `github.com/shiva3948384-prog/ignispayments` + `.github/workflows/ci.yml` now live; required-check enforcement blocked. See `REMOTE_CI_SETUP_2026-11-29.md` |
+| C3 | Create a remote repo + CI + branch protection | — | **RESOLVED_AND_VERIFIED** (2026-11-29) — public remote `github.com/shiva3948384-prog/ignispayments` + `.github/workflows/ci.yml` (5 jobs); `master` branch-protected (required PR + checks + up-to-date + conversation resolution + linear history; no force-push/delete; admin-enforced). See `REMOTE_CI_SETUP_2026-11-29.md` |
 | C4 | First approved production deploy of the current candidate | — | **DONE** (2026-11-29) — deployed on explicit operator approval (legal release + R-06 fix); live `d1ca9c51-dc8a-40d1-97db-e047b3666c65` |
 
 > **Already applied (not open):** the production `RateLimit` table and

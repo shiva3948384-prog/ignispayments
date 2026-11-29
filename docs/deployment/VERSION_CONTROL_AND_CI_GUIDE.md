@@ -12,13 +12,17 @@ pushing anything, or triggering a deploy.
 
 | Item | Before | After |
 |---|---|---|
-| Repository | none (no `.git`) | `git init` in `cryptopay/`, branch `master`, **no remote** |
+| Repository | none (no `.git`) | `git init` in `cryptopay/`, branch `master`; **public remote added 2026-11-29** (`github.com/shiva3948384-prog/ignispayments`) with CI, `master` branch-protected |
 | First commit | — | `49e63d4` — "Round 5 local checkpoint (hardening; no deploy)" |
 | Ignore rules | partial | hardened (`.e2e/`, `.open-next/`, `.wrangler/`, keys, dumps, `*.bak`) |
 | Deploy workflow trigger | `push: main` + `workflow_dispatch` | **`workflow_dispatch` only**, with typed `DEPLOY` confirmation |
 | Local quality gate | `npm test` only | `npm run verify:fast` and `npm run verify` |
 
-No remote repository was added, nothing was pushed, and no CI run was triggered.
+No remote repository was added in Round 5, nothing was pushed, and no CI run was triggered.
+**Follow-up (2026-11-29):** a **public** remote + CI were added (operator-authorised)
+and `master` is **branch-protected** — direct pushes are rejected, changes go
+through a PR with the required checks. See
+`docs/audit/REMOTE_CI_SETUP_2026-11-29.md`.
 
 ## 2. Proof that no secret was staged
 
@@ -100,7 +104,9 @@ failure mode — permanently.
 ## 5. Recommended operator workflow
 
 1. Work locally; run `npm run verify:fast` before each commit.
-2. Commit to the local `master` branch (no remote configured).
+2. Push a **branch** and open a **PR** — `master` is protected (required PR + the
+   5 CI checks + branch must be up to date). Direct pushes to `master` are
+   rejected.
 3. When a release is intended, run `npm run verify` locally.
 4. Deploy **only** through the manual `Deploy (Cloudflare Workers)` workflow,
    typing `DEPLOY`, after the release checklist is satisfied
@@ -110,7 +116,7 @@ failure mode — permanently.
 
 | Item | Status |
 |---|---|
-| Local git repository | **IMPLEMENTED** (no remote, no push) |
+| Git repository + remote | **IMPLEMENTED** — public remote `github.com/shiva3948384-prog/ignispayments` + CI; `master` branch-protected (2026-11-29) |
 | Nothing secret staged/committed | **RESOLVED_AND_VERIFIED** (389 files scanned) |
 | Ignore rules | **IMPLEMENTED** (guard-tested) |
 | Auto-deploy removed | **RESOLVED_AND_VERIFIED** (manual-only workflow) |

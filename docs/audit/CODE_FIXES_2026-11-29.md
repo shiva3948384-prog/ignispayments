@@ -50,7 +50,7 @@ touched.
 | R-08 / R-22 migration stamp | Requires an approved production maintenance window. |
 | R-10 CSP `script-src 'unsafe-inline'` | A nonce/hash policy forces dynamic rendering (loses static/edge caching); documented trade-off, already guarded by a provenance test. |
 | R-15 single operator | Operational staffing, not code. |
-| R-21 / R-23 remote CI, branch protection, approval gate | Remote + CI now exist (private repo, `master`); branch protection is blocked on the GitHub plan (private repo needs GitHub Pro). See `REMOTE_CI_SETUP_2026-11-29.md`. |
+| R-21 / R-23 remote CI, branch protection, approval gate | **Resolved 2026-11-29:** public remote `github.com/shiva3948384-prog/ignispayments` + live CI (5 jobs); `master` branch-protected (require PR + the 5 checks + up-to-date + conversation resolution + linear history; admin-enforced so direct pushes are rejected; no force-push/delete). Secret scanning + push protection + Dependabot on. Human approval not required (single operator). See `REMOTE_CI_SETUP_2026-11-29.md`. |
 | R-25 / D1 / D2 error tracking | Blocked on operator authorisation + account. |
 | R-01/R-11/R-12/R-14/R-17/R-18/R-19/R-20/R-24 | Already mitigated / resolved / controlled. |
 | XR-01…XR-11 | External reviews, all still open. |

@@ -331,6 +331,10 @@ in-page `<dialog>`** (so no focus-trap is needed). Detail:
 **`workflow_dispatch`-only** with a typed `DEPLOY` confirmation (removes
 auto-deploy-on-push). A **local-only** git repo was initialised (no remote, no
 push) with a secret-free first commit. `npm run verify` runs the gates end to end.
+**Follow-up (2026-11-29):** a **public** GitHub remote + CI now exist
+(`github.com/shiva3948384-prog/ignispayments`) and `master` is
+**branch-protected** (required PR + the 5 CI checks + up-to-date; no
+force-push/delete; admin-enforced). See `docs/audit/REMOTE_CI_SETUP_2026-11-29.md`.
 Detail: `docs/deployment/VERSION_CONTROL_AND_CI_GUIDE.md`.
 
 **Lighthouse (upgraded).** `npm run lighthouse:multi` audits **mobile + desktop**,
@@ -402,7 +406,7 @@ single-run mobile. Detail: `ROUND_6_FINAL_REPORT.md` §3.
 | FIND-DOCS-API | LOW | No machine-readable OpenAPI spec | **RESOLVED** — `public/openapi.json` + drift test. |
 | CSP unsafe-inline | LOW | CSP `'unsafe-inline'` | **PARTIALLY_RESOLVED** — `script-src-attr 'none'`; R5 splits `style-src` (`'self'`, inline `<style>` blocked) from `style-src-attr`; R6 adds a browser guard proving every inline script is Next's RSC bootstrap or static JSON-LD (0 others); script `'unsafe-inline'` remains (Next bootstrap); browser proves 0 violations. |
 | CSRF token | LOW | No CSRF token on dashboard POSTs | **IMPLEMENTED** — cross-origin guard + body cap (on SameSite=Lax). |
-| FIND-TEST-01 | MEDIUM | No live DB/E2E/a11y tests | **RESOLVED_AND_VERIFIED** (harnesses) — offline 832, browser 218, Postgres 52, rate-limit HTTP 25, rate-limit real-Postgres 24, isolation 60, Lighthouse 16/16; CI wiring still `BLOCKED` (no remote repo/CI). |
+| FIND-TEST-01 | MEDIUM | No live DB/E2E/a11y tests | **RESOLVED_AND_VERIFIED** (harnesses) — offline 832, browser 218, Postgres 52, rate-limit HTTP 25, rate-limit real-Postgres 24, isolation 60, Lighthouse 16/16; **CI wiring now live** — public remote + `.github/workflows/ci.yml` (5 jobs), `master` required-checked (R-23). |
 | FIND-A11Y-01 | LOW | Heading-order skips lowered Lighthouse a11y to 98 | **RESOLVED_AND_VERIFIED** — `h5→h2`, `h4→h3`, `sr-only` headings; regression guard added. |
 | FIND-A11Y-02 | LOW | Dynamic form errors not announced to screen readers | **RESOLVED_AND_VERIFIED** (R5) — `role="alert"`/`role="status"` + regression assertion; no in-page dialog exists. |
 | FIND-GOV-01 | HIGH | Round-3 production deploy despite restriction | **PARTIALLY_RESOLVED** — recorded; R4/R5 perform zero deploy; R5 makes the deploy workflow manual-only with a typed confirmation + adds an isolation guard. An enforced approval gate is still required. |
