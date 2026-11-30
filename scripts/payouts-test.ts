@@ -261,8 +261,10 @@ async function main(): Promise<void> {
     estDeps(),
   );
   check(
-    "estimate: missing swap quote is a warning, not an error",
-    noQuote.warnings.some((w) => w.startsWith("SWAP_QUOTE_UNAVAILABLE")) && noQuote.valid,
+    "estimate: missing swap quote invalidates the estimate (under-quote guard)",
+    noQuote.warnings.some((w) => w.startsWith("SWAP_QUOTE_UNAVAILABLE")) &&
+      noQuote.errors.some((e) => e.startsWith("SWAP_QUOTE_UNAVAILABLE")) &&
+      !noQuote.valid,
   );
 
   const gasFail = await estimatePayoutBatch(
@@ -270,7 +272,12 @@ async function main(): Promise<void> {
     estDeps({ gasUsdCents: async () => { throw new Error("rpc down"); } }),
   );
   eq("estimate: gas failure falls back to 0", gasFail.networkGasUsdCents, 0n);
-  check("estimate: gas failure warns", gasFail.warnings.some((w) => w.startsWith("GAS_ESTIMATE_UNAVAILABLE")));
+  check(
+    "estimate: gas failure invalidates the estimate (under-quote guard)",
+    gasFail.warnings.some((w) => w.startsWith("GAS_ESTIMATE_UNAVAILABLE")) &&
+      gasFail.errors.some((e) => e.startsWith("GAS_ESTIMATE_UNAVAILABLE")) &&
+      !gasFail.valid,
+  );
 
   const badAddress = await estimatePayoutBatch(
     { fundingCurrency: "USDT.BEP20", recipients: [recipient({ address: "" })] },

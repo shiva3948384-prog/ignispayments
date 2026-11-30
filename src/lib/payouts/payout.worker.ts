@@ -65,11 +65,30 @@ export async function processPayoutJob(
   if (item.status === "completed") return; // idempotent no-op
 
   const now = () => deps.clock.now().toISOString();
-  await deps.store.updateItem(raw.batchId, raw.itemId, {
-    status: "processing",
-    attempts: item.attempts + 1,
-    updatedAt: now(),
-  });
+
+  // AUDIT FIX (isolated): two workers can receive the same job after a retry
+  // or a duplicate enqueue. A read-then-write status update lets both proceed
+  // and both broadcast. When the store supports it, claim the item in one
+  // atomic compare-and-set; the loser exits without touching money.
+  if (deps.store.claimItem) {
+    // Only a `queued` item may be claimed. Allowing `processing`/`confirming`
+    // here would let a duplicate delivery steal an in-flight job (or re-execute
+    // one whose tx is already broadcast) and defeat the compare-and-set.
+    const won = await deps.store.claimItem(
+      raw.batchId,
+      raw.itemId,
+      ["queued"],
+      "processing",
+      { attempts: item.attempts + 1, updatedAt: now() },
+    );
+    if (!won) return;
+  } else {
+    await deps.store.updateItem(raw.batchId, raw.itemId, {
+      status: "processing",
+      attempts: item.attempts + 1,
+      updatedAt: now(),
+    });
+  }
   await deps.store.updateBatch(raw.batchId, { status: "processing", updatedAt: now() });
 
   let result: Awaited<ReturnType<PayoutExecutor["execute"]>>;

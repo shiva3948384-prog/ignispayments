@@ -4,6 +4,9 @@
 // key, checks the settled balance, saves the itemised receipt + item rows, and
 // enqueues one job per recipient. getBatch() returns live progress.
 
+import { sha256 } from "@noble/hashes/sha2.js";
+import { bytesToHex } from "@noble/hashes/utils.js";
+
 import { estimatePayoutBatch, normalizeBatchInput, type PayoutEstimateDeps } from "./fees";
 import { ApiError } from "./types";
 import type {
@@ -30,15 +33,17 @@ export interface PayoutsServiceDeps {
   ids: IdFactory;
 }
 
-/** Stable, cheap fingerprint of the request body (detects key reuse). */
-function hashInput(input: PayoutBatchInput): string {
-  const s = JSON.stringify(input);
-  let h = 0x811c9dc5;
-  for (let i = 0; i < s.length; i++) {
-    h ^= s.charCodeAt(i);
-    h = Math.imul(h, 0x01000193);
-  }
-  return (h >>> 0).toString(16).padStart(8, "0");
+/**
+ * Fingerprint of the request body (detects Idempotency-Key reuse).
+ *
+ * AUDIT FIX (isolated): this used to be a 32-bit FNV-1a hash. A 32-bit space is
+ * small enough that two *different* payer batches can collide (birthday bound
+ * ~77k keys at 50%), and a collision would silently replay the first batch
+ * instead of reporting an idempotency conflict. SHA-256 makes a collision
+ * computationally infeasible and is deterministic across Workers/Node.
+ */
+export function hashInput(input: PayoutBatchInput): string {
+  return bytesToHex(sha256(new TextEncoder().encode(JSON.stringify(input))));
 }
 
 export class PayoutsService {
@@ -86,6 +91,11 @@ export class PayoutsService {
       );
     }
 
+    const now = this.deps.clock.now().toISOString();
+    const batchId = this.deps.ids.batch();
+    let reserved = false;
+    let reservedAmount = 0n;
+
     try {
       const estimate = await estimatePayoutBatch(input, this.deps.estimate);
       if (!estimate.valid) {
@@ -95,21 +105,44 @@ export class PayoutsService {
         });
       }
 
-      const available = await this.deps.balance.availableUsdCents(merchantId);
-      if (available < estimate.totalRequiredUsdCents) {
-        throw new ApiError(
-          402,
-          "INSUFFICIENT_BALANCE",
-          "The settled balance does not cover principal + itemised fees.",
-          {
-            requiredUsdCents: estimate.totalRequiredUsdCents.toString(),
-            availableUsdCents: available.toString(),
-          },
+      // AUDIT FIX (isolated): the old code read `availableUsdCents` and then
+      // wrote the batch. Two concurrent requests could both pass the check and
+      // over-commit the merchant. When the balance port implements an atomic
+      // reservation we use it; otherwise we keep the read-only fallback (tests).
+      if (this.deps.balance.reserveUsdCents) {
+        const r = await this.deps.balance.reserveUsdCents(
+          merchantId,
+          estimate.totalRequiredUsdCents,
+          `${merchantId}:${idempotencyKey}`,
         );
+        if (!r.ok) {
+          throw new ApiError(
+            402,
+            "INSUFFICIENT_BALANCE",
+            "The settled balance does not cover principal + itemised fees.",
+            {
+              requiredUsdCents: estimate.totalRequiredUsdCents.toString(),
+              availableUsdCents: r.availableUsdCents.toString(),
+            },
+          );
+        }
+        reserved = true;
+        reservedAmount = estimate.totalRequiredUsdCents;
+      } else {
+        const available = await this.deps.balance.availableUsdCents(merchantId);
+        if (available < estimate.totalRequiredUsdCents) {
+          throw new ApiError(
+            402,
+            "INSUFFICIENT_BALANCE",
+            "The settled balance does not cover principal + itemised fees.",
+            {
+              requiredUsdCents: estimate.totalRequiredUsdCents.toString(),
+              availableUsdCents: available.toString(),
+            },
+          );
+        }
       }
 
-      const now = this.deps.clock.now().toISOString();
-      const batchId = this.deps.ids.batch();
       const items: PayoutItemRecord[] = input.recipients.map((r, index) => ({
         id: this.deps.ids.item(),
         batchId,
@@ -139,26 +172,54 @@ export class PayoutsService {
 
       await this.deps.store.create(batch);
 
-      for (const item of items) {
-        const data: PayoutJobData = {
-          batchId,
-          itemId: item.id,
-          fundingCurrency: input.fundingCurrency,
-          recipient: input.recipients[item.index],
-          amountUsdCents: item.amountUsdCents.toString(),
-        };
-        await this.deps.queue.add("payout.item", data, {
-          jobId: `${batchId}:${item.id}`,
-          attempts: 5,
-          backoff: { type: "exponential", delay: 2000 },
-          removeOnComplete: 1000,
-          removeOnFail: 5000,
-        });
+      // Partial-enqueue safety: if the queue rejects item N, compensate the
+      // items already enqueued instead of leaving a half-live batch behind.
+      const enqueuedIds: string[] = [];
+      try {
+        for (const item of items) {
+          const jobId = `${batchId}:${item.id}`;
+          const data: PayoutJobData = {
+            batchId,
+            itemId: item.id,
+            fundingCurrency: input.fundingCurrency,
+            recipient: input.recipients[item.index],
+            amountUsdCents: item.amountUsdCents.toString(),
+          };
+          await this.deps.queue.add("payout.item", data, {
+            jobId,
+            attempts: 5,
+            backoff: { type: "exponential", delay: 2000 },
+            removeOnComplete: 1000,
+            removeOnFail: 5000,
+          });
+          enqueuedIds.push(jobId);
+        }
+      } catch (err) {
+        if (this.deps.queue.remove) {
+          await Promise.allSettled(
+            enqueuedIds.map((jobId) => this.deps.queue.remove!("payout.item", jobId)),
+          );
+        }
+        await this.deps.store
+          .updateBatch(batchId, { status: "rejected", updatedAt: now })
+          .catch(() => undefined);
+        throw new ApiError(
+          503,
+          "ENQUEUE_PARTIAL",
+          "The batch could not be fully queued; nothing will be paid.",
+          { batchId, enqueued: enqueuedIds.length, total: items.length, cause: (err as Error).message },
+        );
       }
 
       await this.deps.idempotency.complete(idempotencyKey, merchantId, batchId);
+      reserved = false; // the reservation is now owned by the live batch
       return { batch, replayed: false };
     } catch (err) {
+      if (reserved && this.deps.balance.releaseUsdCents) {
+        await this.deps.balance
+          .releaseUsdCents(merchantId, reservedAmount, `${merchantId}:${idempotencyKey}`)
+          .catch(() => undefined);
+      }
       await this.deps.idempotency.abort(idempotencyKey, merchantId).catch(() => undefined);
       throw err;
     }
