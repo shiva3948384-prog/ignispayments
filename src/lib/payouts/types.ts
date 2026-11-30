@@ -133,6 +133,23 @@ export interface BatchStore {
   get(batchId: string): Promise<PayoutBatchRecord | null>;
   updateItem(batchId: string, itemId: string, patch: Partial<PayoutItemRecord>): Promise<void>;
   updateBatch(batchId: string, patch: Partial<PayoutBatchRecord>): Promise<void>;
+  /**
+   * OPTIONAL atomic compare-and-set for an item status. Implementations backed
+   * by a database must do this in one conditional UPDATE
+   * (`UPDATE ... WHERE status IN (...)`) so two workers can never both claim the
+   * same item. Returns true only for the caller that won the race.
+   *
+   * The worker falls back to the non-atomic read/update when this is absent, so
+   * existing in-memory fakes keep working; production integration MUST provide
+   * it (see docs/audit/MASS_PAYOUTS_API_AUDIT.md).
+   */
+  claimItem?(
+    batchId: string,
+    itemId: string,
+    from: PayoutStatus[],
+    to: PayoutStatus,
+    patch?: Partial<PayoutItemRecord>,
+  ): Promise<boolean>;
 }
 
 export interface IdempotencyStore {
@@ -153,6 +170,26 @@ export interface IdempotencyStore {
 export interface BalanceReader {
   /** Settled, spendable balance in USD cents. */
   availableUsdCents(merchantId: string): Promise<bigint>;
+  /**
+   * OPTIONAL atomic debit reservation. Implementations must do a single
+   * conditional update (e.g. `UPDATE ... SET reserved = reserved + $2 WHERE
+   * available - reserved >= $2`) so concurrent batch creates cannot both pass
+   * the balance check. Returns the post-reservation spendable balance.
+   *
+   * The service falls back to a read-only check when this is absent (isolated
+   * fakes/tests); production integration MUST provide it.
+   */
+  reserveUsdCents?(
+    merchantId: string,
+    amountUsdCents: bigint,
+    reference: string,
+  ): Promise<{ ok: boolean; availableUsdCents: bigint }>;
+  /** OPTIONAL release of a reservation that was not converted into a batch. */
+  releaseUsdCents?(
+    merchantId: string,
+    amountUsdCents: bigint,
+    reference: string,
+  ): Promise<void>;
 }
 
 export interface QueuePort {
@@ -167,6 +204,8 @@ export interface QueuePort {
       removeOnFail?: number | boolean;
     },
   ): Promise<void>;
+  /** OPTIONAL compensation for a partial enqueue (BullMQ `Job.remove()`). */
+  remove?(name: string, jobId: string): Promise<void>;
 }
 
 export interface Clock {

@@ -41,6 +41,23 @@ export interface PayoutEstimateDeps {
     network: string;
     amountUsdCents: bigint;
   }): Promise<PayoutSwapQuote>;
+  /**
+   * OPTIONAL canonical currency/network/address validator. Returns an error
+   * code (`NETWORK_MISMATCH`, `ADDRESS_INVALID`, `UNSUPPORTED_ROUTE`, ...) or
+   * null. Critical: a symbol alone is never a network — `USDT` exists on BEP20,
+   * ERC20, TRC20 and others, so the caller must validate the (currency, network)
+   * pair before any money moves.
+   */
+  validateRecipient?(r: PayoutRecipientInput): string | null;
+  /**
+   * OPTIONAL canonical asset key, e.g. `("USDT", "ERC20") -> "USDT.ERC20"` and
+   * `("USDT.BEP20", "") -> "USDT.BEP20"`. Used ONLY to decide DIRECT vs
+   * CROSS_CHAIN: two rows with the same *symbol* but different networks must not
+   * be treated as a direct transfer. Without it the estimate falls back to
+   * string equality (safe for canonical ids like "USDT.BEP20", unsafe for bare
+   * symbols) — production integration MUST inject it.
+   */
+  canonicalAsset?(currency: string, network: string): string;
   now?: () => Date;
   ttlSeconds?: number;
 }
@@ -83,6 +100,24 @@ function fiatLines(
   ];
 }
 
+function routeFor(
+  fundingCurrency: string,
+  r: PayoutRecipientInput,
+  deps: PayoutEstimateDeps,
+): "DIRECT" | "CROSS_CHAIN" {
+  if (deps.canonicalAsset) {
+    try {
+      const from = deps.canonicalAsset(fundingCurrency, "");
+      const to = deps.canonicalAsset(r.currency, r.network);
+      if (from && to) return from === to ? "DIRECT" : "CROSS_CHAIN";
+    } catch {
+      // Fall through to the conservative string comparison below.
+    }
+  }
+  // Legacy fallback: only an exact id match is treated as direct.
+  return r.currency === fundingCurrency ? "DIRECT" : "CROSS_CHAIN";
+}
+
 export async function estimatePayoutBatch(
   input: PayoutBatchInput,
   deps: PayoutEstimateDeps,
@@ -113,7 +148,7 @@ export async function estimatePayoutBatch(
       amount: r.amount,
       currency: r.currency,
       network: r.network,
-      route: r.currency === input.fundingCurrency ? "DIRECT" : "CROSS_CHAIN",
+      route: routeFor(input.fundingCurrency, r, deps),
       principalUsdCents: 0n,
       networkGasUsdCents: 0n,
       swapPartnerFeeUsdCents: 0n,
@@ -124,6 +159,13 @@ export async function estimatePayoutBatch(
     if (!r.address) row.error = `RECIPIENT_ADDRESS_MISSING:${index}`;
     if (!r.currency) row.error = row.error ?? `RECIPIENT_CURRENCY_MISSING:${index}`;
     if (!r.network) row.error = row.error ?? `RECIPIENT_NETWORK_MISSING:${index}`;
+
+    // Symbol alone !== network. The injected validator is the single place that
+    // knows the canonical (currency, network, address-format) capability set.
+    if (!row.error && deps.validateRecipient) {
+      const code = deps.validateRecipient(r);
+      if (code) row.error = code.includes(":") ? code : `${code}:${index}`;
+    }
 
     let decimals: number | null = null;
     try {
@@ -162,7 +204,11 @@ export async function estimatePayoutBatch(
       row.networkGasUsdCents = await deps.gasUsdCents({ currency: r.currency, network: r.network });
       if (row.networkGasUsdCents < 0n) row.networkGasUsdCents = 0n;
     } catch {
+      // AUDIT FIX (isolated): a zero gas fallback *understates* the merchant's
+      // total debit, so the balance check can pass and the payout can overdraw.
+      // An estimate we cannot price exactly must be invalid, not merely a warning.
       warnings.push(`GAS_ESTIMATE_UNAVAILABLE:${index}`);
+      errors.push(`GAS_ESTIMATE_UNAVAILABLE:${index}`);
       row.networkGasUsdCents = 0n;
     }
 
@@ -178,10 +224,14 @@ export async function estimatePayoutBatch(
           });
           row.liquidityUsdCents = q.liquidityUsdCents > 0n ? q.liquidityUsdCents : 0n;
         } catch {
+          // AUDIT FIX (isolated): unknown third-party liquidity also understates
+          // the total, so a failed quote invalidates the estimate.
           warnings.push(`SWAP_QUOTE_FAILED:${index}`);
+          errors.push(`SWAP_QUOTE_FAILED:${index}`);
         }
       } else {
         warnings.push(`SWAP_QUOTE_UNAVAILABLE:${index}`);
+        errors.push(`SWAP_QUOTE_UNAVAILABLE:${index}`);
       }
     }
 

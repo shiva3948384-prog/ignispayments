@@ -78,7 +78,10 @@ export interface FeeBreakdownDTO {
   volume: {
     capInr: MoneyJson;
     usedInr: MoneyJson;
+    /** Allowance at quote time, i.e. BEFORE this invoice is counted. */
     remainingFreeInr: MoneyJson;
+    /** Allowance after this invoice is counted (what the merchant has left). */
+    remainingFreeAfterInr: MoneyJson;
     chargeableInr: MoneyJson;
   };
   lineItems: FeeLineItem[];
@@ -286,12 +289,18 @@ export async function computeFeeBreakdown(
 
   const now = req.now ?? new Date();
   const ttlSeconds = req.ttlSeconds ?? 60;
-  const expiresAt = iso(new Date(now.getTime() + ttlSeconds * 1000));
+  // The DTO may not outlive the provider quote that backs it.
+  let expiresAtMs = now.getTime() + ttlSeconds * 1000;
 
   const gross = req.grossUsdCents;
   const isSwap = req.intent === "SWAP";
   const isPayout = req.intent === "PAYOUT";
+  // AUDIT FIX (isolated): a swap has exactly ONE 0.30% mechanism — the
+  // swap-partner fee line. Previously a PRO swap (or a FREE swap above the
+  // monthly cap) also added the 0.30% gateway fee on top, i.e. 0.60% total.
+  // Gateway fees apply to pay-ins only; swaps never double-charge.
   const gatewayApplies = !isPayout;
+  const chargeGateway = gatewayApplies && !isSwap;
 
   if (gross <= 0n) errors.push("GROSS_MUST_BE_POSITIVE");
   if (req.usdToInrMicro <= 0n) errors.push("INVALID_FX_RATE");
@@ -327,6 +336,14 @@ export async function computeFeeBreakdown(
           gasUsd = swapQuote.networkGasUsdCents > 0n ? swapQuote.networkGasUsdCents : 0n;
         }
         swapPartnerUsd = applyBps(gross, SWAP_PARTNER_BPS);
+        // AUDIT FIX (isolated): a provider quote can expire sooner than our
+        // default TTL. Never present a quote as valid past the provider's
+        // validUntil, and reject one that is already stale.
+        const providerExpiry = Date.parse(swapQuote.expiresAt);
+        if (Number.isFinite(providerExpiry)) {
+          if (providerExpiry <= now.getTime()) errors.push("SWAP_QUOTE_EXPIRED");
+          else if (providerExpiry < expiresAtMs) expiresAtMs = providerExpiry;
+        }
       } catch {
         errors.push("SWAP_QUOTE_FAILED");
       }
@@ -336,12 +353,13 @@ export async function computeFeeBreakdown(
   // ---- gateway fee: tier + monthly ₹5L cap ----
   let usedInr = 0n;
   let remainingFreeInr = 0n;
+  let remainingFreeAfterInr = 0n;
   let chargeableInr = 0n;
   let gatewayUsd = 0n;
   if (gatewayApplies) {
     if (req.plan === "PRO") {
       chargeableInr = usdCentsToInrPaise(gross, req.usdToInrMicro);
-      gatewayUsd = applyBps(gross, GATEWAY_BPS);
+      gatewayUsd = chargeGateway ? applyBps(gross, GATEWAY_BPS) : 0n;
     } else {
       try {
         usedInr = await deps.volume.monthlyPayinVolumeInrPaise(req.merchantId);
@@ -356,10 +374,14 @@ export async function computeFeeBreakdown(
       const invoiceInr = usdCentsToInrPaise(gross, req.usdToInrMicro);
       const freePart = minBig(invoiceInr, remainingFreeInr);
       chargeableInr = invoiceInr > freePart ? invoiceInr - freePart : 0n;
-      const gatewayInr = applyBps(chargeableInr, GATEWAY_BPS);
+      remainingFreeAfterInr = remainingFreeInr - freePart;
+      const gatewayInr = chargeGateway ? applyBps(chargeableInr, GATEWAY_BPS) : 0n;
       // An invalid FX rate is reported via `errors`; never throw from the fee
       // math itself (a quote should come back invalid, not crash the caller).
-      gatewayUsd = req.usdToInrMicro > 0n ? inrPaiseToUsdCents(gatewayInr, req.usdToInrMicro) : 0n;
+      gatewayUsd =
+        chargeGateway && req.usdToInrMicro > 0n
+          ? inrPaiseToUsdCents(gatewayInr, req.usdToInrMicro)
+          : 0n;
     }
   }
 
@@ -384,7 +406,7 @@ export async function computeFeeBreakdown(
   // ---- dynamic minimum (gas can never eat the payment) ----
   const effectiveVariableBps =
     (isSwap ? SWAP_PARTNER_BPS : 0n) +
-    (gatewayApplies && (req.plan === "PRO" || chargeableInr > 0n) ? GATEWAY_BPS : 0n);
+    (chargeGateway && (req.plan === "PRO" || chargeableInr > 0n) ? GATEWAY_BPS : 0n);
   const minNet = isPayout ? 0n : req.minimumNetUsdCents ?? MIN_NET_MERCHANT_USD_CENTS;
   const fixedCosts = gasUsd + liquidityUsd + payoutFlatUsd;
   let requiredMinimum = 1n;
@@ -435,7 +457,9 @@ export async function computeFeeBreakdown(
           : "Gateway fee (Free tier — 0% within ₹5L, 0.30% on excess)",
       category: "GATEWAY",
       amount: usd(gatewayUsd),
-      amountInr: gatewayApplies ? inr(chargeableInr === 0n ? 0n : applyBps(chargeableInr, GATEWAY_BPS)) : inr(0n),
+      amountInr: inr(
+        chargeGateway && chargeableInr > 0n ? applyBps(chargeableInr, GATEWAY_BPS) : 0n,
+      ),
       payer: "MERCHANT",
       note: gatewayApplies ? undefined : "payouts use the flat fee instead",
     },
@@ -451,6 +475,7 @@ export async function computeFeeBreakdown(
   ];
 
   // ---- human-readable receipt ----
+  const expiresAt = iso(new Date(expiresAtMs));
   const humanReadable = [
     `Gross amount: ${fmtUsd(gross)}`,
     `Blockchain network gas: ${fmtUsd(gasUsd)}`,
@@ -463,7 +488,8 @@ export async function computeFeeBreakdown(
       ? `Recipients receive: ${fmtUsd(gross)} · Merchant total debit: ${fmtUsd(gross + totalFees)}`
       : `Merchant receives: ${fmtUsd(netMerchant)}`,
     `Dynamic minimum for this route: ${fmtUsd(requiredMinimum)}`,
-    `Free-tier allowance left this month: ${fmtInr(remainingFreeInr)}`,
+    `Free-tier allowance before this invoice: ${fmtInr(remainingFreeInr)}`,
+    `Free-tier allowance after this invoice: ${fmtInr(remainingFreeAfterInr)}`,
     `Quote valid until: ${expiresAt}`,
   ];
 
@@ -492,6 +518,7 @@ export async function computeFeeBreakdown(
       capInr: inr(FREE_MONTHLY_CAP_INR_PAISE),
       usedInr: inr(usedInr),
       remainingFreeInr: inr(remainingFreeInr),
+      remainingFreeAfterInr: inr(remainingFreeAfterInr),
       chargeableInr: inr(chargeableInr),
     },
     lineItems,

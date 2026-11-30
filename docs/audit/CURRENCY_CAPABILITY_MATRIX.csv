@@ -1,0 +1,361 @@
+id,symbol,name,network,network_code,family,kind,decimals,provenance,source,live_verified,checkout,deposit,exchange,swap,settlement,withdrawal,payout
+BTC,BTC,Bitcoin,Bitcoin,MAINNET,bitcoin,coin,8,LIVE_DECLARED,src/lib/currencies.ts,true,true,true,false,false,false,false,false
+ETH,ETH,Ethereum,Ethereum,ERC20,evm,coin,18,LIVE_DECLARED,src/lib/currencies.ts,true,true,true,false,false,false,false,false
+USDT.TRC20,USDT,Tether USD,Tron,TRC20,tron,token,6,LIVE_DECLARED,src/lib/currencies.ts,true,true,true,false,false,false,false,false
+USDT.ERC20,USDT,Tether USD,Ethereum,ERC20,evm,token,6,LIVE_DECLARED,src/lib/currencies.ts,true,true,true,false,false,false,false,false
+USDT.BEP20,USDT,Tether USD,BNB Smart Chain,BEP20,evm,token,18,LIVE_DECLARED,src/lib/currencies.ts,true,true,true,true,true,true,true,true
+USDC.ERC20,USDC,USD Coin,Ethereum,ERC20,evm,token,6,LIVE_DECLARED,src/lib/currencies.ts,true,true,true,false,false,false,false,false
+USDC.SOL,USDC,USD Coin,Solana,SPL,solana,token,6,LIVE_DECLARED,src/lib/currencies.ts,true,true,true,false,false,false,false,false
+BNB,BNB,BNB,BNB Smart Chain,BEP20,evm,coin,18,LIVE_DECLARED,src/lib/currencies.ts,true,true,true,false,false,false,false,false
+POL,POL,Polygon,Polygon,POLYGON,evm,coin,18,LIVE_DECLARED,src/lib/currencies.ts,true,true,true,false,false,false,false,false
+AVAX,AVAX,Avalanche,Avalanche C-Chain,AVAXC,evm,coin,18,LIVE_DECLARED,src/lib/currencies.ts,true,true,true,false,false,false,false,false
+TRX,TRX,Tron,Tron,TRC20,tron,coin,6,LIVE_DECLARED,src/lib/currencies.ts,true,true,true,false,false,false,false,false
+LTC,LTC,Litecoin,Litecoin,MAINNET,litecoin,coin,8,LIVE_DECLARED,src/lib/currencies.ts,true,true,true,false,false,false,false,false
+DOGE,DOGE,Dogecoin,Dogecoin,MAINNET,dogecoin,coin,8,LIVE_DECLARED,src/lib/currencies.ts,true,true,true,false,false,false,false,false
+BCH,BCH,Bitcoin Cash,Bitcoin Cash,MAINNET,bitcoin,coin,8,LIVE_DECLARED,src/lib/currencies.ts,true,true,true,false,false,false,false,false
+SOL,SOL,Solana,Solana,MAINNET,solana,coin,9,LIVE_DECLARED,src/lib/currencies.ts,true,true,true,false,false,false,false,false
+TON,TON,Toncoin,TON,MAINNET,ton,coin,9,LIVE_DECLARED,src/lib/currencies.ts,true,true,true,false,false,false,false,false
+DAI.ERC20,DAI,Dai,Ethereum,ERC20,evm,token,18,LIVE_DECLARED,src/lib/currencies.ts,true,true,true,false,false,false,false,false
+LINK.ERC20,LINK,Chainlink,Ethereum,ERC20,evm,token,18,LIVE_DECLARED,src/lib/currencies.ts,true,true,true,false,false,false,false,false
+XRP,XRP,XRP,XRP,MAINNET,xrp,coin,6,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+ADA,ADA,Cardano,Cardano,MAINNET,cardano,coin,6,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+DOT,DOT,Polkadot,Polkadot,MAINNET,polkadot,coin,10,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+ATOM,ATOM,Cosmos,Cosmos,MAINNET,cosmos,coin,6,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+XLM,XLM,Stellar,Stellar,MAINNET,stellar,coin,7,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+NEAR,NEAR,NEAR Protocol,NEAR Protocol,MAINNET,near,coin,24,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+APT,APT,Aptos,Aptos,MAINNET,aptos,coin,8,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+SUI,SUI,Sui,Sui,MAINNET,sui,coin,9,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+SEI,SEI,Sei,Sei,MAINNET,sei,coin,6,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+INJ,INJ,Injective,Injective,MAINNET,injective,coin,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+TIA,TIA,Celestia,Celestia,MAINNET,celestia,coin,6,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+FIL,FIL,Filecoin,Filecoin,MAINNET,filecoin,coin,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+HBAR,HBAR,Hedera,Hedera,MAINNET,hedera,coin,8,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+VET,VET,VeChain,VeChain,MAINNET,vechain,coin,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+ALGO,ALGO,Algorand,Algorand,MAINNET,algorand,coin,6,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+EOS,EOS,EOS,EOS,MAINNET,eos,coin,4,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+XTZ,XTZ,Tezos,Tezos,MAINNET,tezos,coin,6,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+EGLD,EGLD,MultiversX,MultiversX,MAINNET,multiversx,coin,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+KAS,KAS,Kaspa,Kaspa,MAINNET,kaspa,coin,8,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+ZEC,ZEC,Zcash,Zcash,MAINNET,zcash,coin,8,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+DASH,DASH,Dash,Dash,MAINNET,dash,coin,8,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+XMR,XMR,Monero,Monero,MAINNET,monero,coin,12,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+USDT.POLYGON,USDT,Tether USD,Polygon,POLYGON,evm,token,6,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+USDT.AVAXC,USDT,Tether USD,Avalanche C-Chain,AVAXC,evm,token,6,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+USDT.ARBITRUM,USDT,Tether USD,Arbitrum One,ARBITRUM,evm,token,6,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+USDT.OPTIMISM,USDT,Tether USD,Optimism,OPTIMISM,evm,token,6,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+USDT.BASE,USDT,Tether USD,Base,BASE,evm,token,6,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+USDT.LINEA,USDT,Tether USD,Linea,LINEA,evm,token,6,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+USDT.SCROLL,USDT,Tether USD,Scroll,SCROLL,evm,token,6,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+USDT.ZKSYNC,USDT,Tether USD,zkSync Era,ZKSYNC,evm,token,6,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+USDT.GNOSIS,USDT,Tether USD,Gnosis,GNOSIS,evm,token,6,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+USDT.FANTOM,USDT,Tether USD,Fantom,FANTOM,evm,token,6,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+USDT.CRONOS,USDT,Tether USD,Cronos,CRONOS,evm,token,6,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+USDC.BEP20,USDC,USD Coin,BNB Smart Chain,BEP20,evm,token,6,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+USDC.POLYGON,USDC,USD Coin,Polygon,POLYGON,evm,token,6,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+USDC.AVAXC,USDC,USD Coin,Avalanche C-Chain,AVAXC,evm,token,6,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+USDC.ARBITRUM,USDC,USD Coin,Arbitrum One,ARBITRUM,evm,token,6,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+USDC.OPTIMISM,USDC,USD Coin,Optimism,OPTIMISM,evm,token,6,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+USDC.BASE,USDC,USD Coin,Base,BASE,evm,token,6,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+USDC.LINEA,USDC,USD Coin,Linea,LINEA,evm,token,6,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+USDC.SCROLL,USDC,USD Coin,Scroll,SCROLL,evm,token,6,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+USDC.ZKSYNC,USDC,USD Coin,zkSync Era,ZKSYNC,evm,token,6,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+USDC.GNOSIS,USDC,USD Coin,Gnosis,GNOSIS,evm,token,6,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+USDC.FANTOM,USDC,USD Coin,Fantom,FANTOM,evm,token,6,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+USDC.CRONOS,USDC,USD Coin,Cronos,CRONOS,evm,token,6,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+DAI.BEP20,DAI,Dai,BNB Smart Chain,BEP20,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+DAI.POLYGON,DAI,Dai,Polygon,POLYGON,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+DAI.AVAXC,DAI,Dai,Avalanche C-Chain,AVAXC,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+DAI.ARBITRUM,DAI,Dai,Arbitrum One,ARBITRUM,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+DAI.OPTIMISM,DAI,Dai,Optimism,OPTIMISM,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+DAI.BASE,DAI,Dai,Base,BASE,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+DAI.LINEA,DAI,Dai,Linea,LINEA,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+DAI.SCROLL,DAI,Dai,Scroll,SCROLL,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+DAI.ZKSYNC,DAI,Dai,zkSync Era,ZKSYNC,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+DAI.GNOSIS,DAI,Dai,Gnosis,GNOSIS,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+DAI.FANTOM,DAI,Dai,Fantom,FANTOM,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+DAI.CRONOS,DAI,Dai,Cronos,CRONOS,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+LINK.BEP20,LINK,Chainlink,BNB Smart Chain,BEP20,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+LINK.POLYGON,LINK,Chainlink,Polygon,POLYGON,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+LINK.AVAXC,LINK,Chainlink,Avalanche C-Chain,AVAXC,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+LINK.ARBITRUM,LINK,Chainlink,Arbitrum One,ARBITRUM,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+LINK.OPTIMISM,LINK,Chainlink,Optimism,OPTIMISM,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+LINK.BASE,LINK,Chainlink,Base,BASE,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+LINK.LINEA,LINK,Chainlink,Linea,LINEA,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+LINK.SCROLL,LINK,Chainlink,Scroll,SCROLL,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+LINK.ZKSYNC,LINK,Chainlink,zkSync Era,ZKSYNC,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+LINK.GNOSIS,LINK,Chainlink,Gnosis,GNOSIS,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+LINK.FANTOM,LINK,Chainlink,Fantom,FANTOM,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+LINK.CRONOS,LINK,Chainlink,Cronos,CRONOS,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+UNI.ERC20,UNI,Uniswap,Ethereum,ERC20,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+UNI.BEP20,UNI,Uniswap,BNB Smart Chain,BEP20,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+UNI.POLYGON,UNI,Uniswap,Polygon,POLYGON,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+UNI.AVAXC,UNI,Uniswap,Avalanche C-Chain,AVAXC,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+UNI.ARBITRUM,UNI,Uniswap,Arbitrum One,ARBITRUM,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+UNI.OPTIMISM,UNI,Uniswap,Optimism,OPTIMISM,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+UNI.BASE,UNI,Uniswap,Base,BASE,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+UNI.LINEA,UNI,Uniswap,Linea,LINEA,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+UNI.SCROLL,UNI,Uniswap,Scroll,SCROLL,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+UNI.ZKSYNC,UNI,Uniswap,zkSync Era,ZKSYNC,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+UNI.GNOSIS,UNI,Uniswap,Gnosis,GNOSIS,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+UNI.FANTOM,UNI,Uniswap,Fantom,FANTOM,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+UNI.CRONOS,UNI,Uniswap,Cronos,CRONOS,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+AAVE.ERC20,AAVE,Aave,Ethereum,ERC20,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+AAVE.BEP20,AAVE,Aave,BNB Smart Chain,BEP20,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+AAVE.POLYGON,AAVE,Aave,Polygon,POLYGON,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+AAVE.AVAXC,AAVE,Aave,Avalanche C-Chain,AVAXC,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+AAVE.ARBITRUM,AAVE,Aave,Arbitrum One,ARBITRUM,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+AAVE.OPTIMISM,AAVE,Aave,Optimism,OPTIMISM,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+AAVE.BASE,AAVE,Aave,Base,BASE,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+AAVE.LINEA,AAVE,Aave,Linea,LINEA,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+AAVE.SCROLL,AAVE,Aave,Scroll,SCROLL,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+AAVE.ZKSYNC,AAVE,Aave,zkSync Era,ZKSYNC,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+AAVE.GNOSIS,AAVE,Aave,Gnosis,GNOSIS,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+AAVE.FANTOM,AAVE,Aave,Fantom,FANTOM,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+AAVE.CRONOS,AAVE,Aave,Cronos,CRONOS,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+MKR.ERC20,MKR,Maker,Ethereum,ERC20,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+MKR.BEP20,MKR,Maker,BNB Smart Chain,BEP20,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+MKR.POLYGON,MKR,Maker,Polygon,POLYGON,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+MKR.AVAXC,MKR,Maker,Avalanche C-Chain,AVAXC,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+MKR.ARBITRUM,MKR,Maker,Arbitrum One,ARBITRUM,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+MKR.OPTIMISM,MKR,Maker,Optimism,OPTIMISM,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+MKR.BASE,MKR,Maker,Base,BASE,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+MKR.LINEA,MKR,Maker,Linea,LINEA,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+MKR.SCROLL,MKR,Maker,Scroll,SCROLL,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+MKR.ZKSYNC,MKR,Maker,zkSync Era,ZKSYNC,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+MKR.GNOSIS,MKR,Maker,Gnosis,GNOSIS,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+MKR.FANTOM,MKR,Maker,Fantom,FANTOM,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+MKR.CRONOS,MKR,Maker,Cronos,CRONOS,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+CRV.ERC20,CRV,Curve DAO,Ethereum,ERC20,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+CRV.BEP20,CRV,Curve DAO,BNB Smart Chain,BEP20,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+CRV.POLYGON,CRV,Curve DAO,Polygon,POLYGON,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+CRV.AVAXC,CRV,Curve DAO,Avalanche C-Chain,AVAXC,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+CRV.ARBITRUM,CRV,Curve DAO,Arbitrum One,ARBITRUM,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+CRV.OPTIMISM,CRV,Curve DAO,Optimism,OPTIMISM,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+CRV.BASE,CRV,Curve DAO,Base,BASE,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+CRV.LINEA,CRV,Curve DAO,Linea,LINEA,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+CRV.SCROLL,CRV,Curve DAO,Scroll,SCROLL,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+CRV.ZKSYNC,CRV,Curve DAO,zkSync Era,ZKSYNC,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+CRV.GNOSIS,CRV,Curve DAO,Gnosis,GNOSIS,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+CRV.FANTOM,CRV,Curve DAO,Fantom,FANTOM,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+CRV.CRONOS,CRV,Curve DAO,Cronos,CRONOS,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+LDO.ERC20,LDO,Lido DAO,Ethereum,ERC20,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+LDO.BEP20,LDO,Lido DAO,BNB Smart Chain,BEP20,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+LDO.POLYGON,LDO,Lido DAO,Polygon,POLYGON,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+LDO.AVAXC,LDO,Lido DAO,Avalanche C-Chain,AVAXC,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+LDO.ARBITRUM,LDO,Lido DAO,Arbitrum One,ARBITRUM,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+LDO.OPTIMISM,LDO,Lido DAO,Optimism,OPTIMISM,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+LDO.BASE,LDO,Lido DAO,Base,BASE,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+LDO.LINEA,LDO,Lido DAO,Linea,LINEA,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+LDO.SCROLL,LDO,Lido DAO,Scroll,SCROLL,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+LDO.ZKSYNC,LDO,Lido DAO,zkSync Era,ZKSYNC,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+LDO.GNOSIS,LDO,Lido DAO,Gnosis,GNOSIS,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+LDO.FANTOM,LDO,Lido DAO,Fantom,FANTOM,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+LDO.CRONOS,LDO,Lido DAO,Cronos,CRONOS,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+PEPE.ERC20,PEPE,Pepe,Ethereum,ERC20,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+PEPE.BEP20,PEPE,Pepe,BNB Smart Chain,BEP20,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+PEPE.POLYGON,PEPE,Pepe,Polygon,POLYGON,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+PEPE.AVAXC,PEPE,Pepe,Avalanche C-Chain,AVAXC,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+PEPE.ARBITRUM,PEPE,Pepe,Arbitrum One,ARBITRUM,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+PEPE.OPTIMISM,PEPE,Pepe,Optimism,OPTIMISM,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+PEPE.BASE,PEPE,Pepe,Base,BASE,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+PEPE.LINEA,PEPE,Pepe,Linea,LINEA,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+PEPE.SCROLL,PEPE,Pepe,Scroll,SCROLL,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+PEPE.ZKSYNC,PEPE,Pepe,zkSync Era,ZKSYNC,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+PEPE.GNOSIS,PEPE,Pepe,Gnosis,GNOSIS,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+PEPE.FANTOM,PEPE,Pepe,Fantom,FANTOM,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+PEPE.CRONOS,PEPE,Pepe,Cronos,CRONOS,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+SHIB.ERC20,SHIB,Shiba Inu,Ethereum,ERC20,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+SHIB.BEP20,SHIB,Shiba Inu,BNB Smart Chain,BEP20,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+SHIB.POLYGON,SHIB,Shiba Inu,Polygon,POLYGON,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+SHIB.AVAXC,SHIB,Shiba Inu,Avalanche C-Chain,AVAXC,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+SHIB.ARBITRUM,SHIB,Shiba Inu,Arbitrum One,ARBITRUM,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+SHIB.OPTIMISM,SHIB,Shiba Inu,Optimism,OPTIMISM,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+SHIB.BASE,SHIB,Shiba Inu,Base,BASE,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+SHIB.LINEA,SHIB,Shiba Inu,Linea,LINEA,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+SHIB.SCROLL,SHIB,Shiba Inu,Scroll,SCROLL,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+SHIB.ZKSYNC,SHIB,Shiba Inu,zkSync Era,ZKSYNC,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+SHIB.GNOSIS,SHIB,Shiba Inu,Gnosis,GNOSIS,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+SHIB.FANTOM,SHIB,Shiba Inu,Fantom,FANTOM,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+SHIB.CRONOS,SHIB,Shiba Inu,Cronos,CRONOS,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+ARB.ERC20,ARB,Arbitrum,Ethereum,ERC20,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+ARB.BEP20,ARB,Arbitrum,BNB Smart Chain,BEP20,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+ARB.POLYGON,ARB,Arbitrum,Polygon,POLYGON,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+ARB.AVAXC,ARB,Arbitrum,Avalanche C-Chain,AVAXC,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+ARB.ARBITRUM,ARB,Arbitrum,Arbitrum One,ARBITRUM,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+ARB.OPTIMISM,ARB,Arbitrum,Optimism,OPTIMISM,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+ARB.BASE,ARB,Arbitrum,Base,BASE,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+ARB.LINEA,ARB,Arbitrum,Linea,LINEA,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+ARB.SCROLL,ARB,Arbitrum,Scroll,SCROLL,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+ARB.ZKSYNC,ARB,Arbitrum,zkSync Era,ZKSYNC,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+ARB.GNOSIS,ARB,Arbitrum,Gnosis,GNOSIS,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+ARB.FANTOM,ARB,Arbitrum,Fantom,FANTOM,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+ARB.CRONOS,ARB,Arbitrum,Cronos,CRONOS,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+OP.ERC20,OP,Optimism,Ethereum,ERC20,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+OP.BEP20,OP,Optimism,BNB Smart Chain,BEP20,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+OP.POLYGON,OP,Optimism,Polygon,POLYGON,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+OP.AVAXC,OP,Optimism,Avalanche C-Chain,AVAXC,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+OP.ARBITRUM,OP,Optimism,Arbitrum One,ARBITRUM,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+OP.OPTIMISM,OP,Optimism,Optimism,OPTIMISM,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+OP.BASE,OP,Optimism,Base,BASE,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+OP.LINEA,OP,Optimism,Linea,LINEA,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+OP.SCROLL,OP,Optimism,Scroll,SCROLL,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+OP.ZKSYNC,OP,Optimism,zkSync Era,ZKSYNC,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+OP.GNOSIS,OP,Optimism,Gnosis,GNOSIS,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+OP.FANTOM,OP,Optimism,Fantom,FANTOM,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+OP.CRONOS,OP,Optimism,Cronos,CRONOS,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+GRT.ERC20,GRT,The Graph,Ethereum,ERC20,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+GRT.BEP20,GRT,The Graph,BNB Smart Chain,BEP20,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+GRT.POLYGON,GRT,The Graph,Polygon,POLYGON,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+GRT.AVAXC,GRT,The Graph,Avalanche C-Chain,AVAXC,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+GRT.ARBITRUM,GRT,The Graph,Arbitrum One,ARBITRUM,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+GRT.OPTIMISM,GRT,The Graph,Optimism,OPTIMISM,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+GRT.BASE,GRT,The Graph,Base,BASE,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+GRT.LINEA,GRT,The Graph,Linea,LINEA,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+GRT.SCROLL,GRT,The Graph,Scroll,SCROLL,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+GRT.ZKSYNC,GRT,The Graph,zkSync Era,ZKSYNC,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+GRT.GNOSIS,GRT,The Graph,Gnosis,GNOSIS,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+GRT.FANTOM,GRT,The Graph,Fantom,FANTOM,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+GRT.CRONOS,GRT,The Graph,Cronos,CRONOS,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+SNX.ERC20,SNX,Synthetix,Ethereum,ERC20,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+SNX.BEP20,SNX,Synthetix,BNB Smart Chain,BEP20,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+SNX.POLYGON,SNX,Synthetix,Polygon,POLYGON,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+SNX.AVAXC,SNX,Synthetix,Avalanche C-Chain,AVAXC,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+SNX.ARBITRUM,SNX,Synthetix,Arbitrum One,ARBITRUM,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+SNX.OPTIMISM,SNX,Synthetix,Optimism,OPTIMISM,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+SNX.BASE,SNX,Synthetix,Base,BASE,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+SNX.LINEA,SNX,Synthetix,Linea,LINEA,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+SNX.SCROLL,SNX,Synthetix,Scroll,SCROLL,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+SNX.ZKSYNC,SNX,Synthetix,zkSync Era,ZKSYNC,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+SNX.GNOSIS,SNX,Synthetix,Gnosis,GNOSIS,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+SNX.FANTOM,SNX,Synthetix,Fantom,FANTOM,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+SNX.CRONOS,SNX,Synthetix,Cronos,CRONOS,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+COMP.ERC20,COMP,Compound,Ethereum,ERC20,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+COMP.BEP20,COMP,Compound,BNB Smart Chain,BEP20,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+COMP.POLYGON,COMP,Compound,Polygon,POLYGON,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+COMP.AVAXC,COMP,Compound,Avalanche C-Chain,AVAXC,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+COMP.ARBITRUM,COMP,Compound,Arbitrum One,ARBITRUM,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+COMP.OPTIMISM,COMP,Compound,Optimism,OPTIMISM,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+COMP.BASE,COMP,Compound,Base,BASE,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+COMP.LINEA,COMP,Compound,Linea,LINEA,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+COMP.SCROLL,COMP,Compound,Scroll,SCROLL,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+COMP.ZKSYNC,COMP,Compound,zkSync Era,ZKSYNC,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+COMP.GNOSIS,COMP,Compound,Gnosis,GNOSIS,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+COMP.FANTOM,COMP,Compound,Fantom,FANTOM,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+COMP.CRONOS,COMP,Compound,Cronos,CRONOS,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+ENS.ERC20,ENS,Ethereum Name Service,Ethereum,ERC20,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+ENS.BEP20,ENS,Ethereum Name Service,BNB Smart Chain,BEP20,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+ENS.POLYGON,ENS,Ethereum Name Service,Polygon,POLYGON,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+ENS.AVAXC,ENS,Ethereum Name Service,Avalanche C-Chain,AVAXC,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+ENS.ARBITRUM,ENS,Ethereum Name Service,Arbitrum One,ARBITRUM,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+ENS.OPTIMISM,ENS,Ethereum Name Service,Optimism,OPTIMISM,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+ENS.BASE,ENS,Ethereum Name Service,Base,BASE,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+ENS.LINEA,ENS,Ethereum Name Service,Linea,LINEA,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+ENS.SCROLL,ENS,Ethereum Name Service,Scroll,SCROLL,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+ENS.ZKSYNC,ENS,Ethereum Name Service,zkSync Era,ZKSYNC,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+ENS.GNOSIS,ENS,Ethereum Name Service,Gnosis,GNOSIS,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+ENS.FANTOM,ENS,Ethereum Name Service,Fantom,FANTOM,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+ENS.CRONOS,ENS,Ethereum Name Service,Cronos,CRONOS,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+WLD.ERC20,WLD,Worldcoin,Ethereum,ERC20,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+WLD.BEP20,WLD,Worldcoin,BNB Smart Chain,BEP20,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+WLD.POLYGON,WLD,Worldcoin,Polygon,POLYGON,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+WLD.AVAXC,WLD,Worldcoin,Avalanche C-Chain,AVAXC,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+WLD.ARBITRUM,WLD,Worldcoin,Arbitrum One,ARBITRUM,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+WLD.OPTIMISM,WLD,Worldcoin,Optimism,OPTIMISM,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+WLD.BASE,WLD,Worldcoin,Base,BASE,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+WLD.LINEA,WLD,Worldcoin,Linea,LINEA,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+WLD.SCROLL,WLD,Worldcoin,Scroll,SCROLL,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+WLD.ZKSYNC,WLD,Worldcoin,zkSync Era,ZKSYNC,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+WLD.GNOSIS,WLD,Worldcoin,Gnosis,GNOSIS,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+WLD.FANTOM,WLD,Worldcoin,Fantom,FANTOM,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+WLD.CRONOS,WLD,Worldcoin,Cronos,CRONOS,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+IMX.ERC20,IMX,Immutable,Ethereum,ERC20,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+IMX.BEP20,IMX,Immutable,BNB Smart Chain,BEP20,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+IMX.POLYGON,IMX,Immutable,Polygon,POLYGON,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+IMX.AVAXC,IMX,Immutable,Avalanche C-Chain,AVAXC,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+IMX.ARBITRUM,IMX,Immutable,Arbitrum One,ARBITRUM,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+IMX.OPTIMISM,IMX,Immutable,Optimism,OPTIMISM,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+IMX.BASE,IMX,Immutable,Base,BASE,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+IMX.LINEA,IMX,Immutable,Linea,LINEA,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+IMX.SCROLL,IMX,Immutable,Scroll,SCROLL,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+IMX.ZKSYNC,IMX,Immutable,zkSync Era,ZKSYNC,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+IMX.GNOSIS,IMX,Immutable,Gnosis,GNOSIS,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+IMX.FANTOM,IMX,Immutable,Fantom,FANTOM,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+IMX.CRONOS,IMX,Immutable,Cronos,CRONOS,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+BLUR.ERC20,BLUR,Blur,Ethereum,ERC20,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+BLUR.BEP20,BLUR,Blur,BNB Smart Chain,BEP20,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+BLUR.POLYGON,BLUR,Blur,Polygon,POLYGON,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+BLUR.AVAXC,BLUR,Blur,Avalanche C-Chain,AVAXC,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+BLUR.ARBITRUM,BLUR,Blur,Arbitrum One,ARBITRUM,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+BLUR.OPTIMISM,BLUR,Blur,Optimism,OPTIMISM,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+BLUR.BASE,BLUR,Blur,Base,BASE,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+BLUR.LINEA,BLUR,Blur,Linea,LINEA,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+BLUR.SCROLL,BLUR,Blur,Scroll,SCROLL,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+BLUR.ZKSYNC,BLUR,Blur,zkSync Era,ZKSYNC,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+BLUR.GNOSIS,BLUR,Blur,Gnosis,GNOSIS,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+BLUR.FANTOM,BLUR,Blur,Fantom,FANTOM,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+BLUR.CRONOS,BLUR,Blur,Cronos,CRONOS,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+JUP.SPL,JUP,Jupiter,Solana,SPL,solana,token,6,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+PYTH.SPL,PYTH,Pyth Network,Solana,SPL,solana,token,6,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+BONK.SPL,BONK,Bonk,Solana,SPL,solana,token,5,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+WIF.SPL,WIF,dogwifhat,Solana,SPL,solana,token,6,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+RNDR.SPL,RNDR,Render,Solana,SPL,solana,token,8,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+USDC.SPL,USDC,USD Coin (SPL),Solana,SPL,solana,token,6,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+USDD.TRC20,USDD,Decentralized USD,Tron,TRC20,tron,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+JST.TRC20,JST,JUST,Tron,TRC20,tron,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+1INCH.ERC20,1INCH,1inch,Ethereum,ERC20,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+1INCH.BEP20,1INCH,1inch,BNB Smart Chain,BEP20,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+1INCH.POLYGON,1INCH,1inch,Polygon,POLYGON,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+1INCH.AVAXC,1INCH,1inch,Avalanche C-Chain,AVAXC,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+1INCH.ARBITRUM,1INCH,1inch,Arbitrum One,ARBITRUM,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+1INCH.OPTIMISM,1INCH,1inch,Optimism,OPTIMISM,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+1INCH.BASE,1INCH,1inch,Base,BASE,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+1INCH.LINEA,1INCH,1inch,Linea,LINEA,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+1INCH.SCROLL,1INCH,1inch,Scroll,SCROLL,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+1INCH.ZKSYNC,1INCH,1inch,zkSync Era,ZKSYNC,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+1INCH.GNOSIS,1INCH,1inch,Gnosis,GNOSIS,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+1INCH.FANTOM,1INCH,1inch,Fantom,FANTOM,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+1INCH.CRONOS,1INCH,1inch,Cronos,CRONOS,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+APE.ERC20,APE,ApeCoin,Ethereum,ERC20,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+APE.BEP20,APE,ApeCoin,BNB Smart Chain,BEP20,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+APE.POLYGON,APE,ApeCoin,Polygon,POLYGON,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+APE.AVAXC,APE,ApeCoin,Avalanche C-Chain,AVAXC,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+APE.ARBITRUM,APE,ApeCoin,Arbitrum One,ARBITRUM,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+APE.OPTIMISM,APE,ApeCoin,Optimism,OPTIMISM,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+APE.BASE,APE,ApeCoin,Base,BASE,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+APE.LINEA,APE,ApeCoin,Linea,LINEA,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+APE.SCROLL,APE,ApeCoin,Scroll,SCROLL,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+APE.ZKSYNC,APE,ApeCoin,zkSync Era,ZKSYNC,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+APE.GNOSIS,APE,ApeCoin,Gnosis,GNOSIS,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+APE.FANTOM,APE,ApeCoin,Fantom,FANTOM,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+APE.CRONOS,APE,ApeCoin,Cronos,CRONOS,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+CHZ.ERC20,CHZ,Chiliz,Ethereum,ERC20,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+CHZ.BEP20,CHZ,Chiliz,BNB Smart Chain,BEP20,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+CHZ.POLYGON,CHZ,Chiliz,Polygon,POLYGON,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+CHZ.AVAXC,CHZ,Chiliz,Avalanche C-Chain,AVAXC,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+CHZ.ARBITRUM,CHZ,Chiliz,Arbitrum One,ARBITRUM,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+CHZ.OPTIMISM,CHZ,Chiliz,Optimism,OPTIMISM,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+CHZ.BASE,CHZ,Chiliz,Base,BASE,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+CHZ.LINEA,CHZ,Chiliz,Linea,LINEA,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+CHZ.SCROLL,CHZ,Chiliz,Scroll,SCROLL,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+CHZ.ZKSYNC,CHZ,Chiliz,zkSync Era,ZKSYNC,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+CHZ.GNOSIS,CHZ,Chiliz,Gnosis,GNOSIS,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+CHZ.FANTOM,CHZ,Chiliz,Fantom,FANTOM,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+CHZ.CRONOS,CHZ,Chiliz,Cronos,CRONOS,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+SAND.ERC20,SAND,The Sandbox,Ethereum,ERC20,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+SAND.BEP20,SAND,The Sandbox,BNB Smart Chain,BEP20,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+SAND.POLYGON,SAND,The Sandbox,Polygon,POLYGON,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+SAND.AVAXC,SAND,The Sandbox,Avalanche C-Chain,AVAXC,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+SAND.ARBITRUM,SAND,The Sandbox,Arbitrum One,ARBITRUM,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+SAND.OPTIMISM,SAND,The Sandbox,Optimism,OPTIMISM,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+SAND.BASE,SAND,The Sandbox,Base,BASE,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+SAND.LINEA,SAND,The Sandbox,Linea,LINEA,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+SAND.SCROLL,SAND,The Sandbox,Scroll,SCROLL,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+SAND.ZKSYNC,SAND,The Sandbox,zkSync Era,ZKSYNC,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+SAND.GNOSIS,SAND,The Sandbox,Gnosis,GNOSIS,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+SAND.FANTOM,SAND,The Sandbox,Fantom,FANTOM,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+SAND.CRONOS,SAND,The Sandbox,Cronos,CRONOS,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+MANA.ERC20,MANA,Decentraland,Ethereum,ERC20,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+MANA.BEP20,MANA,Decentraland,BNB Smart Chain,BEP20,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+MANA.POLYGON,MANA,Decentraland,Polygon,POLYGON,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+MANA.AVAXC,MANA,Decentraland,Avalanche C-Chain,AVAXC,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
+MANA.ARBITRUM,MANA,Decentraland,Arbitrum One,ARBITRUM,evm,token,18,PROVIDER_FIXTURE,synthetic provider catalogue,false,false,false,true,true,false,false,false
