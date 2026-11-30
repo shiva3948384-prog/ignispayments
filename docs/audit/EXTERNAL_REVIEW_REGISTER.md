@@ -77,7 +77,9 @@ Owner column: who must commission/own the review (not who performs it).
 
 ## Deployment Status
 
-- **Deployed this round?** **YES** — R-06 code fix and the legal-content release are live. No review status changed.
-- **Live version:** `d1ca9c51-dc8a-40d1-97db-e047b3666c65` (rollback `f82af645-41f5-476e-bcee-948138424199`).
-- **Production DB:** not modified.
+- **Deployed this round?** **YES** — Part 1B + Part 3 code deployed **inert**
+  (no route wired, no activation, no keys). No review status changed; XR-12/XR-13
+  stay `EXTERNAL_REVIEW_REQUIRED`.
+- **Live version:** `6b4404e3-cc7f-49fd-ac18-e6473a5b9f1b` (rollback
+  `046d6e57-e9e2-4ecd-b978-74cb78f91a96`).
 - **Rollback:** `docs/deployment/ROLLBACK_PLAN.md`.

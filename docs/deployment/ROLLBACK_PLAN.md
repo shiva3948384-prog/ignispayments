@@ -14,9 +14,9 @@ non-destructive** actions.
 
 | Label | Meaning | This project (2026-11-29) |
 |---|---|---|
-| **Current production** | The version currently serving `ignispayments.in` | `046d6e57-e9e2-4ecd-b978-74cb78f91a96` (D1 error tracking: sanitized stack traces, 2026-11-29) |
-| **Previous production (rollback target)** | Last known-good version before current | `1721f1c1-4a84-4a93-9674-fdee28cf04fb` (D1 cold-start fix) |
-| **Earlier production** | Older known-good versions | `d1ca9c51-...` (R-06 CAPTCHA + legal), `f82af645-...` (legal), `6976cdda-...` (Round 3) |
+| **Current production** | The version currently serving `ignispayments.in` | `6b4404e3-cc7f-49fd-ac18-e6473a5b9f1b` (Part 1B + Part 3 shipped **inert**, 2026-11-29) |
+| **Previous production (rollback target)** | Last known-good version before current | `046d6e57-e9e2-4ecd-b978-74cb78f91a96` (D1 error tracking: sanitized stack traces) |
+| **Earlier production** | Older known-good versions | `1721f1c1-...` (D1 cold-start), `d1ca9c51-...` (R-06 CAPTCHA + legal), `f82af645-...` (legal), `6976cdda-...` (Round 3) |
 | **Historical deployed (Round 3)** | A version deployed during a "no-deploy" round (process finding) | recorded; superseded twice |
 | **Local Round 4 — 6** | Isolated, never deployed | local only |
 | **Candidate (next release)** | A future version that passes `npm run verify` and the release checklist | not yet built |
@@ -29,8 +29,8 @@ targets).
 
 | Release | Worker code | DB schema expectation | Secret requirements |
 |---|---|---|---|
-| Current production | `046d…` | baseline + additive `Session`/`SecurityEvent`/`RateLimit` (Round 3) | existing Worker secrets + `ERROR_TRACKING_DSN` (D1) |
-| Previous production | `1721…`, `d1ca…` (and older `f82a…`/`6976…`) | same baseline (additive tables are inert to older code) | existing Worker secrets |
+| Current production | `6b44…` | baseline + additive `Session`/`SecurityEvent`/`RateLimit` | existing Worker secrets + `ERROR_TRACKING_DSN` (D1); **no** Part 1B/3 provider keys |
+| Previous production | `046d…`, `1721…`, `d1ca…` (and older) | same baseline (additive tables are inert to older code) | existing Worker secrets |
 | Candidate | local | **no new schema**; additive-only if ever added | same secret names; values unchanged |
 
 Because every change since baseline is **additive**, older code runs against a
@@ -87,12 +87,11 @@ explicit and auditable.
 
 ## Deployment Status
 
-- **Deployed this round?** **NO** — this is a reference plan. The last deploy was
-  2026-11-29 (operator-approved: D1 error tracking → `046d6e57`).
-- **Live version:** `046d6e57-e9e2-4ecd-b978-74cb78f91a96`.
-- **Rollback target (if ever needed):** `1721f1c1-4a84-4a93-9674-fdee28cf04fb`
-  (pre-D1: `d1ca9c51-dc8a-40d1-97db-e047b3666c65`; older: `f82af645-…`,
-  `6976cdda-…`).
+- **Deployed this round?** **YES** — Part 1B + Part 3 code shipped **inert**
+  (no route wired, no activation) on 2026-11-29. This plan itself is a reference.
+- **Live version:** `6b4404e3-cc7f-49fd-ac18-e6473a5b9f1b`.
+- **Rollback target (if ever needed):** `046d6e57-e9e2-4ecd-b978-74cb78f91a96`
+  (pre-D1: `1721f1c1-...`; older: `d1ca9c51-...`, `f82af645-...`, `6976cdda-...`).
 - **Production DB:** not modified.
 - **Automatic deploy:** disabled for pushes — `.github/workflows/deploy-cloudflare.yml`
   is `workflow_dispatch`-only with a typed `DEPLOY` confirmation, and
