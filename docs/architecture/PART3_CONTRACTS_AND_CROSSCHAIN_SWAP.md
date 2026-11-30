@@ -276,11 +276,13 @@ and a testnet rehearsal is recorded.
 
 ## Deployment Status
 
-- **Deployed this round?** **NO** — Part 3 is a proposed, isolated package. No
-  contract deployed, no swap provider called, no live route wired.
-- **Live version:** unchanged (`046d6e57-e9e2-4ecd-b978-74cb78f91a96`).
-- **Local vs live:** code + tests exist locally and on the branch; production
-  Worker does **not** include any Part 3 symbol.
+- **Deployed this round?** **YES — inert code only.** The Part 3 source (and
+  Part 1B) was merged and shipped in Worker `6b4404e3…`; **no contract was
+  deployed, no swap provider was called, and no live route was wired.**
+- **Live version:** `6b4404e3-cc7f-49fd-ac18-e6473a5b9f1b` (rollback
+  `046d6e57-e9e2-4ecd-b978-74cb78f91a96`).
+- **Local vs live:** the production bundle contains **no Part 3 symbol**
+  (verified against `.open-next`); activation remains off.
 - **Pending production actions:** independent review (XR-12/XR-13), contract
   audit, testnet rehearsal, provider keys, fee policy choice.
 - **Rollback pointer:** `docs/deployment/ROLLBACK_PLAN.md`.
