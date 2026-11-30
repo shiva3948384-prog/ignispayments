@@ -1,12 +1,17 @@
-// AUDIT — currency capability matrix (hermetic: no network, no DB, no funds).
+// AUDIT — Round 2 currency capability matrix (hermetic: no network, no DB, no funds).
 //
 //   npx tsx scripts/audit/currency-matrix.ts
 //
-// Writes docs/audit/CURRENCY_CAPABILITY_MATRIX.csv and proves:
+// Proves the Round 2 fixture requirement:
+//   * >= 350 DISTINCT currency symbols (not 360 rows over 65 symbols);
+//   * a separate count of (symbol, network) combinations;
 //   * a symbol is not a network (`USDT` exists on BEP20/TRC20/...);
 //   * only USDT.BEP20 is live-verified for settlement/withdrawal/payout;
-//   * 350+ rows are FIXTURES, not a live "350+ coins" claim;
+//   * synthetic rows never claim a live capability;
 //   * the seven capabilities are tracked separately.
+//
+// Writes docs/audit/ROUND_2_CURRENCY_CAPABILITY_MATRIX.csv and refreshes
+// docs/audit/CURRENCY_CAPABILITY_MATRIX.csv.
 
 import { writeFileSync, mkdirSync } from "node:fs";
 import { resolve } from "node:path";
@@ -16,7 +21,8 @@ import {
   allFixtures,
   liveDeclaredFixtures,
   toCsv,
-  TARGET_FIXTURE_COUNT,
+  fixtureCounts,
+  MIN_UNIQUE_SYMBOLS,
 } from "../../src/lib/audit/currencyFixtures";
 
 let passed = 0;
@@ -38,6 +44,8 @@ function main(): void {
   const live = liveDeclaredFixtures();
   const all = allFixtures();
   const generated = all.filter((f) => f.provenance !== "LIVE_DECLARED");
+  const counts = fixtureCounts(all);
+  const symbols = new Set(all.map((f) => f.symbol));
 
   console.log("\n── live declarations ──");
   eq("live: 18 declared pairs", live.length, 18);
@@ -53,23 +61,71 @@ function main(): void {
   eq("live: exactly one payout asset", livePayout.length, 1);
   eq("live: USDT.BEP20 is the payout asset", livePayout[0]?.id, "USDT.BEP20");
 
-  console.log("\n── fixtures ──");
-  check(`fixtures: at least 350 rows (got ${all.length})`, all.length >= 350);
-  eq("fixtures: deterministic target", all.length >= TARGET_FIXTURE_COUNT, true);
+  console.log("\n── Round 2 symbol requirement ──");
+  check(
+    `fixtures: at least ${MIN_UNIQUE_SYMBOLS} DISTINCT symbols (got ${symbols.size})`,
+    symbols.size >= MIN_UNIQUE_SYMBOLS,
+    `got ${symbols.size}`,
+  );
+  check(
+    "fixtures: combination count exceeds symbol count",
+    counts.assetNetworkCombinations > counts.uniqueSymbols,
+    `${counts.assetNetworkCombinations} combos vs ${counts.uniqueSymbols} symbols`,
+  );
+  eq("counts: unique symbol count matches set", counts.uniqueSymbols, symbols.size);
   eq("fixtures: generated rows are not live-verified", generated.every((f) => !f.liveVerified), true);
   eq("fixtures: only LIVE_DECLARED rows are verified", all.filter((f) => f.liveVerified).length, live.length);
   eq("fixtures: every row names a network", all.every((f) => f.network.trim().length > 0), true);
-  eq("fixtures: every row labels provenance", all.every((f) => f.provenance === "LIVE_DECLARED" || f.provenance === "PROVIDER_FIXTURE" || f.provenance === "SYNTHETIC_FIXTURE"), true);
+  eq(
+    "fixtures: every row labels provenance",
+    all.every(
+      (f) =>
+        f.provenance === "LIVE_DECLARED" ||
+        f.provenance === "PROVIDER_FIXTURE" ||
+        f.provenance === "SYNTHETIC_FIXTURE",
+    ),
+    true,
+  );
+  eq(
+    "fixtures: synthetic rows have no live capability",
+    all
+      .filter((f) => f.provenance === "SYNTHETIC_FIXTURE")
+      .every((f) => CAPABILITIES.every((c) => !f.capabilities[c])),
+    true,
+  );
+  eq(
+    "fixtures: provider fixtures are unverified (not live)",
+    all
+      .filter((f) => f.provenance === "PROVIDER_FIXTURE")
+      .every((f) => f.verification === "PROVIDER_DECLARED_UNVERIFIED"),
+    true,
+  );
+
+  console.log("\n── maintenance / memo / limits ──");
+  check("fixtures: some rows are under maintenance", counts.maintenanceRows > 0);
+  check("fixtures: some rows require a memo", counts.memoRows > 0);
+  eq(
+    "fixtures: every row has a simulated minimum",
+    all.every((f) => f.minSimulatedAmount.length > 0),
+    true,
+  );
+  eq(
+    "fixtures: every row has a simulated maximum",
+    all.every((f) => f.maxSimulatedAmount.length > 0),
+    true,
+  );
+  check("fixtures: live USDT.BEP20 is operational", all.find((f) => f.id === "USDT.BEP20")?.maintenance === "OPERATIONAL");
 
   console.log("\n── symbol != network ──");
-  const symbols = new Map<string, Set<string>>();
+  const bySymbol = new Map<string, Set<string>>();
   for (const f of all) {
-    const s = symbols.get(f.symbol) ?? new Set<string>();
+    const s = bySymbol.get(f.symbol) ?? new Set<string>();
     s.add(f.networkCode);
-    symbols.set(f.symbol, s);
+    bySymbol.set(f.symbol, s);
   }
-  const multiNetwork = [...symbols.entries()].filter(([, nets]) => nets.size > 1);
-  check("USDT exists on more than one network", (symbols.get("USDT")?.size ?? 0) > 1);
+  const multiNetwork = [...bySymbol.entries()].filter(([, nets]) => nets.size > 1);
+  check("USDT exists on more than one network", (bySymbol.get("USDT")?.size ?? 0) > 1);
+  check("USDC exists on more than one network", (bySymbol.get("USDC")?.size ?? 0) > 1);
   check("at least 5 symbols span multiple networks", multiNetwork.length >= 5, String(multiNetwork.length));
   check(
     "row count exceeds distinct symbols",
@@ -95,19 +151,43 @@ function main(): void {
   const liveExchangeNotSettlement = live.filter((f) => f.capabilities.exchange && !f.capabilities.settlement);
   eq("live: no non-settlement asset is marked exchange", liveExchangeNotSettlement.length, 0);
 
+  console.log("\n── separate counts ──");
+  console.log(JSON.stringify(counts, null, 2));
+  eq("counts: app-supported pairs", counts.appSupportedPairs, live.length);
+  check("counts: provider fixtures > 0", counts.providerFixtures > 0);
+  check("counts: synthetic fixtures > 0", counts.syntheticFixtures > 0);
+  check("counts: unsupported capability flags > 0", counts.unsupportedCapabilities > 0);
+  eq(
+    "counts: provider + synthetic + live == total rows",
+    counts.providerFixtures + counts.syntheticFixtures + counts.appSupportedPairs,
+    all.length,
+  );
+
   console.log("\n── CSV ──");
   const csv = toCsv(all);
   const lines = csv.trimEnd().split("\n");
   eq("csv: header + one row per fixture", lines.length, all.length + 1);
   check("csv: header lists all seven capabilities", CAPABILITIES.every((c) => lines[0].split(",").includes(c)));
-  check("csv: provenance column present", lines[0].split(",").includes("provenance"));
-  check("csv: live_verified column present", lines[0].split(",").includes("live_verified"));
+  for (const col of [
+    "provenance",
+    "live_verified",
+    "verification",
+    "min_simulated_amount",
+    "max_simulated_amount",
+    "requires_memo",
+    "maintenance",
+  ]) {
+    check(`csv: ${col} column present`, lines[0].split(",").includes(col));
+  }
 
   const outDir = resolve(process.cwd(), "docs/audit");
   mkdirSync(outDir, { recursive: true });
-  const outFile = resolve(outDir, "CURRENCY_CAPABILITY_MATRIX.csv");
-  writeFileSync(outFile, csv, "utf8");
-  console.log(`    wrote ${outFile} (${all.length} rows)`);
+  const round2 = resolve(outDir, "ROUND_2_CURRENCY_CAPABILITY_MATRIX.csv");
+  writeFileSync(round2, csv, "utf8");
+  const canonical = resolve(outDir, "CURRENCY_CAPABILITY_MATRIX.csv");
+  writeFileSync(canonical, csv, "utf8");
+  console.log(`    wrote ${round2} (${all.length} rows)`);
+  console.log(`    wrote ${canonical} (${all.length} rows)`);
 
   console.log(`\n${passed} passed, ${failed} failed.`);
   if (failed > 0) process.exit(1);

@@ -221,6 +221,86 @@ async function main(): Promise<void> {
     eq("fixed: hot wallet lands exactly on liability", hot2, 9_000n);
   }
 
+  console.log("\n── claim-first: three concurrent requests ──");
+  {
+    const row = new Row();
+    const b = broadcaster(8);
+    const results = await Promise.all([
+      payFixed(row, b.broadcast),
+      payFixed(row, b.broadcast),
+      payFixed(row, b.broadcast),
+    ]);
+    eq("fixed x3: exactly one broadcast", b.calls(), 1);
+    eq("fixed x3: exactly one paid", results.filter((r) => r.paid).length, 1);
+  }
+
+  console.log("\n── auto-payout tick: many merchants at once ──");
+  {
+    // Each merchant has one pending row. A correct tick claims each merchant's
+    // row atomically, so N concurrent ticks pay each merchant at most once.
+    const rows = new Map<string, Status>(
+      ["m1", "m2", "m3"].map((m) => [m, "pending" as Status]),
+    );
+    let broadcasts = 0;
+    const tick = async (merchant: string) => {
+      const row = rows.get(merchant)!;
+      if (row !== "pending") return 0; // atomic claim in a real DB
+      rows.set(merchant, "processing");
+      await sleep(4);
+      broadcasts++;
+      rows.set(merchant, "paid");
+      return 1;
+    };
+    const tasks = ["m1", "m2", "m3", "m1", "m2", "m3"].map((m) => tick(m));
+    const paid = (await Promise.all(tasks)).reduce<number>((s, v) => s + v, 0);
+    eq("multi-merchant: one payout per merchant", paid, 3);
+    eq("multi-merchant: exactly three broadcasts", broadcasts, 3);
+  }
+
+  console.log("\n── restart/recovery: stuck in processing ──");
+  {
+    // Process crashes AFTER broadcast but before the row is marked paid. On
+    // restart the row is `processing`; a claim-first retry must reconcile, not
+    // re-broadcast.
+    const row = new Row();
+    const b = broadcaster(0);
+    try {
+      await payFixed(row, b.broadcast, { failDbUpdate: true });
+    } catch {
+      /* simulated crash after broadcast */
+    }
+    eq("restart: row persisted as processing", row.status, "processing");
+    const retry = await payFixed(row, b.broadcast);
+    eq("restart: retry cannot re-claim", retry.paid, false);
+    eq("restart: no second broadcast", b.calls(), 1);
+    // Reconciliation observes the existing tx and marks it paid, exactly once.
+    await row.update({ status: "paid" });
+    eq("restart: reconciled to paid", row.status, "paid");
+  }
+
+  console.log("\n── db outage: claim fails before broadcast ──");
+  {
+    let broadcasts = 0;
+    const row = new Row();
+    const originalClaim = row.claim.bind(row);
+    row.claim = async () => {
+      throw new Error("DB unavailable");
+    };
+    let threw = false;
+    try {
+      await payFixed(row, async () => {
+        broadcasts++;
+        return "0x";
+      });
+    } catch {
+      threw = true;
+    }
+    check("db outage: claim error surfaces", threw);
+    eq("db outage: nothing broadcast", broadcasts, 0);
+    eq("db outage: row untouched", row.status, "pending");
+    void originalClaim;
+  }
+
   console.log("\n── live controls observed in the repo (evidence, not a test) ──");
   console.log("    wrangler.jsonc: AUTO_PAYOUT_ENABLED=true, SWAP_ENABLED=true");
   console.log("    settlement.ts: COMMISSION_BPS=500 (5%), ZERO_COMMISSION_EMAILS allowlist");

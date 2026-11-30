@@ -8,7 +8,7 @@ import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex } from "@noble/hashes/utils.js";
 
 import { estimatePayoutBatch, normalizeBatchInput, type PayoutEstimateDeps } from "./fees";
-import { ApiError } from "./types";
+import { ApiError, DEFAULT_SAFETY_MODE, SafetyError, type SafetyMode } from "./types";
 import type {
   BalanceReader,
   BatchStore,
@@ -31,6 +31,13 @@ export interface PayoutsServiceDeps {
   queue: QueuePort;
   clock: Clock;
   ids: IdFactory;
+  /**
+   * AUDIT FIX (Round 2, F-19): fail safe. Defaults to `strict`, which refuses
+   * to create a batch unless the atomic balance reservation and queue
+   * compensation ports exist. `best_effort` is only for tests that exercise the
+   * legacy racy path.
+   */
+  safety?: SafetyMode;
 }
 
 /**
@@ -67,6 +74,27 @@ export class PayoutsService {
         "Provide a unique Idempotency-Key header (>= 8 characters).",
       );
     }
+
+    // AUDIT FIX (Round 2, F-19): fail closed. If a production configuration
+    // forgets an atomic safety port, refuse to create the batch at all instead
+    // of silently degrading to a racy read-then-write path. This runs BEFORE the
+    // idempotency key is opened, so a rejection leaves no half-state behind.
+    const safety: SafetyMode = this.deps.safety ?? DEFAULT_SAFETY_MODE;
+    if (safety === "strict") {
+      const missing: string[] = [];
+      if (!this.deps.balance.reserveUsdCents) missing.push("balance.reserveUsdCents");
+      if (!this.deps.balance.releaseUsdCents) missing.push("balance.releaseUsdCents");
+      if (!this.deps.queue.remove) missing.push("queue.remove");
+      if (missing.length > 0) {
+        throw new ApiError(
+          500,
+          "SAFETY_DEPENDENCY_UNAVAILABLE",
+          "Refusing to create a payout batch without the required atomic safety ports.",
+          { missing, safety },
+        );
+      }
+    }
+
     const input = this.parse(raw);
     const requestHash = hashInput(input);
 
@@ -107,8 +135,9 @@ export class PayoutsService {
 
       // AUDIT FIX (isolated): the old code read `availableUsdCents` and then
       // wrote the batch. Two concurrent requests could both pass the check and
-      // over-commit the merchant. When the balance port implements an atomic
-      // reservation we use it; otherwise we keep the read-only fallback (tests).
+      // over-commit the merchant. In `strict` safety the reservation port is
+      // mandatory (checked above); the read-only fallback only exists for
+      // `best_effort` tests.
       if (this.deps.balance.reserveUsdCents) {
         const r = await this.deps.balance.reserveUsdCents(
           merchantId,
@@ -195,10 +224,24 @@ export class PayoutsService {
           enqueuedIds.push(jobId);
         }
       } catch (err) {
+        // AUDIT FIX (Round 2): compensation itself can fail. We must not assume
+        // a removal that threw actually happened: collect the outcomes so the
+        // response names the jobs that may still be live for an operator to
+        // reconcile. The batch is still marked `rejected` and the reservation
+        // is still released, but the caller sees the compensation gap.
+        const removeFailures: string[] = [];
+        let removed = 0;
         if (this.deps.queue.remove) {
-          await Promise.allSettled(
+          const outcomes = await Promise.allSettled(
             enqueuedIds.map((jobId) => this.deps.queue.remove!("payout.item", jobId)),
           );
+          outcomes.forEach((o, i) => {
+            if (o.status === "fulfilled") removed++;
+            else removeFailures.push(enqueuedIds[i]);
+          });
+        } else {
+          // best_effort: no compensation port at all.
+          removeFailures.push(...enqueuedIds);
         }
         await this.deps.store
           .updateBatch(batchId, { status: "rejected", updatedAt: now })
@@ -206,8 +249,17 @@ export class PayoutsService {
         throw new ApiError(
           503,
           "ENQUEUE_PARTIAL",
-          "The batch could not be fully queued; nothing will be paid.",
-          { batchId, enqueued: enqueuedIds.length, total: items.length, cause: (err as Error).message },
+          removeFailures.length > 0
+            ? "The batch could not be fully queued and some jobs could not be removed; reconcile the listed jobs before retrying."
+            : "The batch could not be fully queued; nothing will be paid.",
+          {
+            batchId,
+            enqueued: enqueuedIds.length,
+            removed,
+            total: items.length,
+            compensationFailures: removeFailures,
+            cause: (err as Error).message,
+          },
         );
       }
 

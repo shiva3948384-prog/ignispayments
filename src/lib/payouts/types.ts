@@ -18,7 +18,36 @@ export type PayoutStatus =
   | "processing"
   | "confirming"
   | "completed"
-  | "failed";
+  | "failed"
+  /**
+   * AUDIT FIX (Round 2): the executor could not prove whether a write was
+   * accepted (e.g. a provider HTTP response was lost after the request was
+   * sent). Money may have moved, so this is NOT a retryable `queued` state and
+   * NOT a terminal `failed`. It must be reconciled against the provider/tx
+   * before any second attempt; an `uncertain` item blocks batch finalisation.
+   */
+  | "uncertain";
+
+/**
+ * Fail-safe policy for the optional safety ports.
+ *
+ * - `strict` (DEFAULT): the service/worker refuse to run unless every safety
+ *   port (`balance.reserveUsdCents` / `releaseUsdCents`, `queue.remove`,
+ *   `store.claimItem`) is present. Missing ports throw BEFORE any money moves.
+ * - `best_effort`: legacy behaviour; absent ports fall back to the racy
+ *   read-then-write path. ONLY for isolated tests of that fallback.
+ */
+export type SafetyMode = "strict" | "best_effort";
+
+export const DEFAULT_SAFETY_MODE: SafetyMode = "strict";
+
+/** Thrown when a required safety dependency is missing in `strict` mode. */
+export class SafetyError extends Error {
+  constructor(public readonly missing: string[]) {
+    super(`SAFETY_DEPENDENCY_UNAVAILABLE: ${missing.join(", ")}`);
+    this.name = "SafetyError";
+  }
+}
 
 export type BatchStatus =
   | "pending"
@@ -83,6 +112,10 @@ export interface PayoutEstimate {
   fundingCurrency: string;
   recipientCount: number;
   principalUsdCents: bigint;
+  /** Flat fee in INR paise: ₹10 × recipients (the invariant). */
+  flatFeeInrPaise: bigint;
+  /** Quote-time FX (micro-INR per USD) used to convert the flat fee. */
+  fxMicro: bigint;
   flatFeeUsdCents: bigint;
   networkGasUsdCents: bigint;
   swapPartnerFeeUsdCents: bigint;

@@ -17,6 +17,7 @@
     "db:studio": "prisma studio",
     "typecheck": "node --stack-size=8192 ./node_modules/typescript/bin/tsc --noEmit",
     "test": "node scripts/run-tests.mjs",
+    "test:audit": "node scripts/run-audit.mjs",
     "schema:check": "node scripts/postgres-schema.mjs --check",
     "worker": "node --env-file-if-exists=.env --import tsx scripts/watcher.ts",
     "blog:seed": "node --env-file-if-exists=.env --import tsx scripts/seed-blog.ts",

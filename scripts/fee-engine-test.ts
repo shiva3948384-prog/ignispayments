@@ -222,14 +222,45 @@ async function testPayout(): Promise<void> {
     },
     deps({ gas: { PAYOUT: 4n } }),
   );
-  eq("payout: flat fee × 3 recipients", dto.totals.payoutFlatFee.minor, "36");
+  // ₹10 at ₹83/USD = 12.05¢ -> 13¢ (rounded up), NOT a flat $0.12 (F-16).
+  eq("payout: flat fee 13¢ × 3 recipients (₹10 @ ₹83/USD)", dto.totals.payoutFlatFee.minor, "39");
   eq("payout: gas × 3 recipients", dto.totals.networkGasFee.minor, "12");
   eq("payout: no gateway fee on payouts", dto.totals.gatewayFee.minor, "0");
-  eq("payout: total = 36 + 12", dto.totals.totalFees.minor, "48");
+  eq("payout: total = 39 + 12", dto.totals.totalFees.minor, "51");
   eq("payout: direction is DEBIT", dto.direction, "DEBIT");
   eq("payout: recipients get the gross", dto.totals.netMerchantAmount.minor, "10000");
-  eq("payout: merchant debit = gross + fees", dto.totals.merchantTotalDebit?.minor, "10048");
-  eq("payout: line items sum to total", sumLineItems(dto), 48n);
+  eq("payout: merchant debit = gross + fees", dto.totals.merchantTotalDebit?.minor, "10051");
+  eq("payout: line items sum to total", sumLineItems(dto), 51n);
+
+  // FX sensitivity: the INR fee is invariant, only its USD representation moves.
+  const cheap = await computeFeeBreakdown(
+    {
+      merchantId: "m1",
+      plan: "PRO",
+      intent: "PAYOUT",
+      grossUsdCents: 10000n,
+      chain: "bsc",
+      fromAsset: "USDT.BEP20",
+      recipients: 1,
+      usdToInrMicro: 90_000_000n, // ₹90/USD -> ₹10 = 11.1¢ -> 12¢
+    },
+    deps({ gas: { PAYOUT: 4n } }),
+  );
+  eq("payout: ₹10 at ₹90/USD -> 12¢", cheap.totals.payoutFlatFee.minor, "12");
+  const dear = await computeFeeBreakdown(
+    {
+      merchantId: "m1",
+      plan: "PRO",
+      intent: "PAYOUT",
+      grossUsdCents: 10000n,
+      chain: "bsc",
+      fromAsset: "USDT.BEP20",
+      recipients: 1,
+      usdToInrMicro: 80_000_000n, // ₹80/USD -> ₹10 = 12.5¢ -> 13¢
+    },
+    deps({ gas: { PAYOUT: 4n } }),
+  );
+  eq("payout: ₹10 at ₹80/USD -> 13¢", dear.totals.payoutFlatFee.minor, "13");
 }
 
 async function testDynamicMinimum(): Promise<void> {

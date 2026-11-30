@@ -23,7 +23,12 @@ export type Account =
   | "NETWORK_GAS_PAYABLE"
   | "SWAP_PARTNER_REVENUE"
   | "LIQUIDITY_PAYABLE"
-  | "PAYOUT_FLAT_REVENUE";
+  | "PAYOUT_FLAT_REVENUE"
+  // Round 2 additions: a deposit is not merchant money until it confirms, and
+  // a payout reservation must be ring-fenced apart from spendable balance.
+  | "PENDING_DEPOSITS"
+  | "UNCONFIRMED_DEPOSIT_PAYABLE"
+  | "RESERVED_BALANCE";
 
 export interface Posting {
   account: Account;
@@ -152,6 +157,104 @@ export function postRefund(ledger: Ledger, id: string, amountUsdCents: bigint): 
     postings: [
       { account: "MERCHANT_PAYABLE", amountUsdCents: amountUsdCents },
       { account: "REFUND_PAYABLE", amountUsdCents: -amountUsdCents },
+    ],
+  });
+}
+
+/* ======================= Round 2 lifecycle additions ====================== */
+
+/**
+ * A deposit was seen on-chain but is not yet final. It is held as a pending
+ * asset against an unconfirmed-deposit liability: it is NOT merchant money yet,
+ * so it must never appear in the spendable payout balance.
+ */
+export function postPendingDeposit(ledger: Ledger, id: string, grossUsdCents: bigint): void {
+  if (grossUsdCents < 0n) throw new Error("pending deposit must be non-negative");
+  ledger.post({
+    id,
+    memo: "deposit pending confirmation",
+    postings: [
+      { account: "PENDING_DEPOSITS", amountUsdCents: grossUsdCents },
+      { account: "UNCONFIRMED_DEPOSIT_PAYABLE", amountUsdCents: -grossUsdCents },
+    ],
+  });
+}
+
+/**
+ * The pending deposit confirms. Clear the pending pair and recognise the pay-in
+ * exactly once (merchant net + itemised fees), so a re-org/replay cannot create
+ * a second merchant credit.
+ */
+export function postDepositConfirmed(
+  ledger: Ledger,
+  id: string,
+  i: PayinPostingInput,
+): void {
+  const net =
+    i.grossUsdCents -
+    i.gatewayFeeUsdCents -
+    i.swapPartnerFeeUsdCents -
+    i.liquidityUsdCents -
+    i.gasUsdCents;
+  if (net < 0n) throw new Error("deposit fees exceed gross");
+  ledger.post({
+    id,
+    memo: "deposit confirmed",
+    postings: [
+      // Clear the pending asset and its liability.
+      { account: "PENDING_DEPOSITS", amountUsdCents: -i.grossUsdCents },
+      { account: "UNCONFIRMED_DEPOSIT_PAYABLE", amountUsdCents: i.grossUsdCents },
+      // Recognise the cash and the split.
+      { account: "CUSTOMER_FUNDS", amountUsdCents: i.grossUsdCents },
+      { account: "MERCHANT_PAYABLE", amountUsdCents: -net },
+      { account: "OPERATOR_REVENUE", amountUsdCents: -i.gatewayFeeUsdCents },
+      { account: "SWAP_PARTNER_REVENUE", amountUsdCents: -i.swapPartnerFeeUsdCents },
+      { account: "LIQUIDITY_PAYABLE", amountUsdCents: -i.liquidityUsdCents },
+      { account: "NETWORK_GAS_PAYABLE", amountUsdCents: -i.gasUsdCents },
+    ],
+  });
+}
+
+/**
+ * Ring-fence `amountUsdCents` of merchant payable for a pending payout. The
+ * money is no longer spendable, but it is still owed to the merchant.
+ */
+export function postReserve(ledger: Ledger, id: string, amountUsdCents: bigint): void {
+  if (amountUsdCents < 0n) throw new Error("reservation must be non-negative");
+  ledger.post({
+    id,
+    memo: "payout reservation",
+    postings: [
+      { account: "MERCHANT_PAYABLE", amountUsdCents: amountUsdCents },
+      { account: "RESERVED_BALANCE", amountUsdCents: -amountUsdCents },
+    ],
+  });
+}
+
+/** Release a reservation that never became a live payout. */
+export function postRelease(ledger: Ledger, id: string, amountUsdCents: bigint): void {
+  ledger.post({
+    id,
+    memo: "reservation released",
+    postings: [
+      { account: "RESERVED_BALANCE", amountUsdCents: amountUsdCents },
+      { account: "MERCHANT_PAYABLE", amountUsdCents: -amountUsdCents },
+    ],
+  });
+}
+
+/** Settle a withdrawal out of the ring-fenced reservation. */
+export function postWithdrawalFromReserved(
+  ledger: Ledger,
+  id: string,
+  netUsdCents: bigint,
+): void {
+  ledger.post({
+    id,
+    memo: "withdrawal from reserved balance",
+    postings: [
+      { account: "RESERVED_BALANCE", amountUsdCents: netUsdCents },
+      { account: "HOT_WALLET", amountUsdCents: -netUsdCents },
     ],
   });
 }

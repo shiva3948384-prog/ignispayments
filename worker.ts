@@ -5,14 +5,34 @@
  * handler only. This file re-uses that handler and adds a `scheduled` handler so
  * Cron Triggers have something to invoke.
  *
- * Stage 1 note: the on-chain watcher/sweep does NOT run here — Workers Free caps
- * every invocation (HTTP and cron alike) at 10 ms CPU, which is far too little
- * for scanning chains. The watcher runs on GitHub Actions instead; this cron
- * handler is only a lightweight heartbeat that proves the trigger fires and can
- * reach Supabase from the deployed Worker.
+ * AUDIT CORRECTION (Round 2, F-18): the previous note said this file was "only a
+ * lightweight heartbeat" and that the on-chain sweep does not run here. That was
+ * wrong and dangerously reassuring. The `scheduled` handler actually invokes:
+ *
+ *   * the edge heartbeat (REST ping);
+ *   * due merchant webhook retries (`processDueDeliveries`);
+ *   * the consolidation/sweep tick (`runConsolidationTick`) — moves confirmed
+ *     USDT-BEP20 deposits to the operator address;
+ *   * the convert/swap tick (`runSwapTick`) — converts non-settlement deposits;
+ *   * the auto-payout tick (`runPayoutTick`) — pays merchants when
+ *     `AUTO_PAYOUT_ENABLED=true`;
+ *   * the operator-profit forward (`forwardOperatorProfit`).
+ *
+ * Each is wrapped in its own try/catch and bounded to a tiny batch because
+ * Workers Free caps CPU per invocation (HTTP and cron) at 10 ms. The
+ * chain *watcher* (deposit detection) still runs on GitHub Actions, not here.
+ *
+ * LIVE FINANCIAL EXECUTION IS BLOCKED (XR-12). The flags that gate these paths
+ * must remain off until independent specialist review and authorized operator
+ * approval. Do not read this comment as approval to enable them.
+ *
+ * F-20 (fixed): this file used to carry a blanket `// @ts-nocheck` because the
+ * generated `.open-next/worker.js` has no `.d.ts` until `cf:typegen`. That is
+ * gone. The few bindings this entry point touches are typed locally (see
+ * `WorkerEnv` / `WorkerContext` / `ScheduledEvent` below), so `tsc` checks the
+ * guard and cron paths. Do NOT reintroduce a file-wide exemption here: if a
+ * future generated import needs help, add a narrow declaration instead.
  */
-// @ts-nocheck — bridges Next.js build output + generated OpenNext code, which
-// only gains type declarations after `npm run cf:typegen`.
 import { default as handler } from "./.open-next/worker.js";
 import { restPing } from "./src/lib/rest";
 import { recordCronRun } from "./src/lib/edge-hb";
@@ -32,6 +52,28 @@ import {
 } from "./src/lib/ratelimit";
 import { logEvent, requestIdFrom, safePath, maskIpForLog } from "./src/lib/log";
 import { captureError, installErrorTracking } from "./src/lib/error-tracker";
+
+/*
+ * Minimal local types for the Worker bindings. The generated
+ * `.open-next/worker.js` has no declarations, so these are deliberately narrow:
+ * they describe only what this entry point touches. They are NOT a substitute
+ * for the full generated types, but they stop untyped parameters from silently
+ * spreading `any` through the guard.
+ */
+type WorkerEnv = Record<string, string | undefined>;
+interface WorkerContext {
+  waitUntil(promise: Promise<unknown>): void;
+  passThroughOnException?(): void;
+}
+interface ScheduledEvent {
+  readonly scheduledTime: number;
+  readonly cron: string;
+  noRetry?(): void;
+}
+
+function errorMessage(err: unknown): string {
+  return err instanceof Error ? err.message : String(err);
+}
 
 // Deliveries per cron run. Small on purpose: the Free plan caps CPU at 10 ms
 // per invocation, and this is mostly network wait.
@@ -62,7 +104,7 @@ const GUARD_HEADERS = {
 // redirect happens at the edge before Next.js runs).
 const CANONICAL_HOST = "ignispayments.in";
 
-function canonicalRedirect(request) {
+function canonicalRedirect(request: Request) {
   let url;
   try {
     url = new URL(request.url);
@@ -101,14 +143,14 @@ function canonicalRedirect(request) {
 }
 
 /** A deliberately bland response so a probe learns nothing from it. */
-function decoy(status) {
+function decoy(status: number) {
   return new Response(JSON.stringify({ error: "Not found" }), {
     status,
     headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
   });
 }
 
-function withGuardHeaders(res) {
+function withGuardHeaders(res: Response) {
   const headers = new Headers(res.headers);
   for (const [k, v] of Object.entries(GUARD_HEADERS)) {
     if (!headers.has(k)) headers.set(k, v);
@@ -134,7 +176,7 @@ function withGuardHeaders(res) {
  * It must NEVER be the reason the site is down, so every failure falls through
  * to the real handler untouched.
  */
-async function guardedFetch(request, env, ctx) {
+async function guardedFetch(request: Request, env: WorkerEnv, ctx?: WorkerContext) {
   // www -> apex redirect runs first so the alias never reaches the app or the
   // guard (and so it works even if the DB is down).
   const redirect = canonicalRedirect(request);
@@ -193,7 +235,7 @@ async function guardedFetch(request, env, ctx) {
     return withGuardHeaders(await handler.fetch(request, env, ctx));
   } catch (err) {
     // Guard must never take the site down.
-    console.error("[guard] bypass:", err?.message ?? String(err));
+    console.error("[guard] bypass:", errorMessage(err));
     captureError(
       err,
       { scope: "guard_bypass", method: request.method, path: safePath(request.url) },
@@ -203,7 +245,7 @@ async function guardedFetch(request, env, ctx) {
   }
 }
 
-function sleep(ms) {
+function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
@@ -213,7 +255,7 @@ function sleep(ms) {
  * `x-request-id` back to the client for support. Profiling data is coarse on
  * purpose: Workers Free caps CPU, and this must stay cheap.
  */
-async function loggedFetch(request, env, ctx) {
+async function loggedFetch(request: Request, env: WorkerEnv, ctx?: WorkerContext) {
   const started = Date.now();
   const requestId = requestIdFrom(request);
   let status = 0;
@@ -257,7 +299,7 @@ async function loggedFetch(request, env, ctx) {
       request_id: requestId,
       method: request.method,
       path: safePath(request.url),
-      error: err?.message ?? String(err),
+      error: errorMessage(err),
     });
     captureError(
       err,
@@ -285,7 +327,7 @@ async function loggedFetch(request, env, ctx) {
 export default {
   fetch: loggedFetch,
 
-  async scheduled(_event, _env, ctx) {
+  async scheduled(_event: ScheduledEvent, _env: WorkerEnv, ctx: WorkerContext) {
     ctx.waitUntil(
       (async () => {
         try {
@@ -296,8 +338,8 @@ export default {
               (ping.error ? ` error=${ping.error}` : ""),
           );
         } catch (err) {
-          recordCronRun(err?.message ?? String(err));
-          console.error("[cron] heartbeat failed:", err?.message ?? String(err));
+          recordCronRun(errorMessage(err));
+          console.error("[cron] heartbeat failed:", errorMessage(err));
         }
 
         // Retry merchant webhooks whose backoff window has elapsed. The status
@@ -311,7 +353,7 @@ export default {
             );
           }
         } catch (err) {
-          console.error("[cron] webhook retries failed:", err?.message ?? String(err));
+          console.error("[cron] webhook retries failed:", errorMessage(err));
         }
 
         // Consolidate a few confirmed USDT-BEP20 deposits to the operator's
@@ -325,7 +367,7 @@ export default {
             );
           }
         } catch (err) {
-          console.error("[cron] consolidation failed:", err?.message ?? String(err));
+          console.error("[cron] consolidation failed:", errorMessage(err));
         }
 
         // Convert finished non-settlement deposits into USDT-BEP20 in the hot
@@ -338,7 +380,7 @@ export default {
             );
           }
         } catch (err) {
-          console.error("[cron] swap failed:", err?.message ?? String(err));
+          console.error("[cron] swap failed:", errorMessage(err));
         }
 
         // Auto-withdraw: pay merchants their balance minus the gateway
@@ -351,7 +393,7 @@ export default {
             );
           }
         } catch (err) {
-          console.error("[cron] payout failed:", err?.message ?? String(err));
+          console.error("[cron] payout failed:", errorMessage(err));
         }
 
         // Forward the operator's share (gas + swap buffer and the 5% gateway
@@ -363,7 +405,7 @@ export default {
             console.log(`[cron] operator forward ${f.amountUsd} USDT`);
           }
         } catch (err) {
-          console.error("[cron] operator forward failed:", err?.message ?? String(err));
+          console.error("[cron] operator forward failed:", errorMessage(err));
         }
       })(),
     );

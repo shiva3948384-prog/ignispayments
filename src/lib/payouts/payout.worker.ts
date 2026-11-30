@@ -10,7 +10,8 @@
 //   * retries — transient errors are re-thrown so the queue backs off
 //     exponentially; permanent errors mark the item failed.
 
-import { isTransientError } from "./execution";
+import { isTransientError, isUncertainError } from "./execution";
+import { DEFAULT_SAFETY_MODE, SafetyError, type SafetyMode } from "./types";
 import type {
   BatchStatus,
   BatchStore,
@@ -25,6 +26,12 @@ export interface PayoutWorkerDeps {
   store: BatchStore;
   executor: PayoutExecutor;
   clock: Clock;
+  /**
+   * AUDIT FIX (Round 2, F-19): fail safe. Defaults to `strict`, which refuses
+   * to execute unless the store provides an atomic `claimItem`. `best_effort`
+   * is only for tests of the legacy read-then-write path.
+   */
+  safety?: SafetyMode;
 }
 
 function requestOf(raw: PayoutJobData): PayoutExecuteRequest {
@@ -40,6 +47,9 @@ function requestOf(raw: PayoutJobData): PayoutExecuteRequest {
 async function finalizeIfDone(deps: PayoutWorkerDeps, batchId: string): Promise<void> {
   const batch = await deps.store.get(batchId);
   if (!batch) return;
+  // AUDIT FIX (Round 2): `uncertain` items block finalisation on purpose. The
+  // batch must not be reported complete/failed while an item may have moved
+  // money that nobody has reconciled yet.
   const done = batch.items.every((i) => i.status === "completed" || i.status === "failed");
   if (!done) return;
   const completed = batch.items.filter((i) => i.status === "completed").length;
@@ -57,10 +67,22 @@ export async function processPayoutJob(
   raw: PayoutJobData,
   deps: PayoutWorkerDeps,
 ): Promise<void> {
+  const safety: SafetyMode = deps.safety ?? DEFAULT_SAFETY_MODE;
+  if (safety === "strict" && !deps.store.claimItem) {
+    // Fail closed BEFORE reading/executing anything: without an atomic claim two
+    // workers (or a queue redelivery) can both broadcast the same item.
+    throw new SafetyError(["store.claimItem"]);
+  }
+
   const batch = await deps.store.get(raw.batchId);
   if (!batch) throw new Error(`batch ${raw.batchId} not found`);
   const item = batch.items.find((i) => i.id === raw.itemId);
   if (!item) throw new Error(`item ${raw.itemId} not found`);
+
+  // AUDIT FIX (Round 2): a rejected batch can still have orphan jobs if the
+  // partial-enqueue compensation could not remove them. Such a job must be a
+  // no-op, otherwise money moves for a batch the caller was told failed.
+  if (batch.status === "rejected") return;
 
   if (item.status === "completed") return; // idempotent no-op
 
@@ -99,6 +121,20 @@ export async function processPayoutJob(
       providerRef: item.providerRef,
     });
   } catch (err) {
+    // AUDIT FIX (Round 2, L-5): an unknown outcome is parked, never retried and
+    // never called "failed". The persisted provider/tx reference (when known)
+    // is kept so reconciliation can look it up without a second send.
+    if (isUncertainError(err)) {
+      await deps.store.updateItem(raw.batchId, raw.itemId, {
+        status: "uncertain",
+        error: (err as Error).message,
+        providerRef: err.providerRef ?? item.providerRef,
+        txHash: err.txHash ?? item.txHash,
+        updatedAt: now(),
+      });
+      // Deliberately do NOT finalize: the batch stays open for reconciliation.
+      return;
+    }
     if (isTransientError(err)) {
       await deps.store.updateItem(raw.batchId, raw.itemId, {
         status: "queued",

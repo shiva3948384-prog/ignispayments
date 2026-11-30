@@ -189,9 +189,14 @@ export const FREE_MONTHLY_CAP_INR_PAISE = 50_000_000n;
 /** 0.30% in basis points. */
 export const GATEWAY_BPS = 30n;
 export const SWAP_PARTNER_BPS = 30n;
-/** ₹10 in paise (displayed/charged as the flat payout fee). */
+/** ₹10 in paise (displayed/charged as the flat payout fee). Source of truth. */
 export const PAYOUT_FLAT_FEE_INR_PAISE = 1_000n;
-/** $0.12 in cents (the USD-equivalent of ₹10 at ~₹83/USD). */
+/**
+ * LEGACY display fallback only. AUDIT FIX (Round 2, F-16): the payout fee is
+ * ₹10 per recipient and MUST be converted with the quote-time `usdToInrMicro`.
+ * This constant is used only when FX is unavailable, and never as the primary
+ * rate — see the payout branch in `computeFeeBreakdown`.
+ */
 export const PAYOUT_FLAT_FEE_USD_CENTS = 12n;
 /** Never let a pay-in net the merchant less than this. */
 export const MIN_NET_MERCHANT_USD_CENTS = 50n;
@@ -391,7 +396,13 @@ export async function computeFeeBreakdown(
   if (isPayout) {
     recipients = Math.max(0, Math.floor(req.recipients ?? 0));
     if (recipients <= 0) errors.push("PAYOUT_REQUIRES_RECIPIENTS");
-    const perRecipient = req.payoutFlatFeeUsdCents ?? PAYOUT_FLAT_FEE_USD_CENTS;
+    // AUDIT FIX (Round 2, F-16): ₹10 per recipient converted at the quote-time
+    // FX (rounded up), not a permanent $0.12. An explicit override still wins.
+    const perRecipient =
+      req.payoutFlatFeeUsdCents ??
+      (req.usdToInrMicro > 0n
+        ? inrPaiseToUsdCents(PAYOUT_FLAT_FEE_INR_PAISE, req.usdToInrMicro)
+        : PAYOUT_FLAT_FEE_USD_CENTS);
     payoutFlatUsd = (perRecipient > 0n ? perRecipient : 0n) * BigInt(Math.max(0, recipients));
     gasUsd = gasUsd * BigInt(Math.max(0, recipients));
   }

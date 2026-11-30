@@ -111,6 +111,42 @@ async function boundary(): Promise<void> {
   eq("PRO: 0.30% on the whole amount", pro.totals.gatewayFee.minor, "30");
 }
 
+/**
+ * Exact rupee boundaries at ₹100/USD (1 rupee == 1 cent), where the requested
+ * rupee amounts map to whole cents with no rounding of the *input*.
+ */
+async function rupeeBoundaries(): Promise<void> {
+  const base = {
+    merchantId: "m1",
+    plan: "FREE" as const,
+    intent: "PAYIN" as const,
+    chain: "bsc",
+    fromAsset: "USDT.BEP20",
+    usdToInrMicro: 100_000_000n,
+  };
+  // [rupee amount, chargeable paise, gateway USD cents]
+  const cases: Array<[bigint, string, string]> = [
+    [0n, "0", "0"],
+    [100_000n, "0", "0"],
+    [499_999n, "0", "0"],
+    [500_000n, "0", "0"],
+    [500_001n, "100", "1"],
+    [600_000n, "10000000", "300"],
+    [1_000_000n, "50000000", "1500"],
+  ];
+  for (const [rupees, chargeable, gateway] of cases) {
+    const dto = await computeFeeBreakdown({ ...base, grossUsdCents: rupees }, deps(0n));
+    eq(`rupee ₹${rupees}: chargeable paise`, dto.volume.chargeableInr.minor, chargeable);
+    eq(`rupee ₹${rupees}: gateway cents`, dto.totals.gatewayFee.minor, gateway);
+  }
+  const over = await computeFeeBreakdown({ ...base, grossUsdCents: 1_000_000n }, deps(0n));
+  eq(
+    "rupee ₹10,00,000: only the ₹5,00,000 excess is charged (0.30% = ₹1,500)",
+    over.totals.gatewayFee.minor,
+    "1500",
+  );
+}
+
 async function monthlyReset(): Promise<void> {
   const rows = new Map<string, bigint>([["2026-11", 12_345n]]);
   const delegate = {
@@ -127,6 +163,18 @@ async function monthlyReset(): Promise<void> {
   eq("month key (Dec)", monthPeriod(new Date("2026-12-01T00:00:01Z")), "2026-12");
   eq("November reads the November row", await november.monthlyPayinVolumeInrPaise("m1"), 12_345n);
   eq("December starts at zero", await december.monthlyPayinVolumeInrPaise("m1"), 0n);
+  // Timezone policy: the period key is UTC (documented in SELECTED_FEE_POLICY).
+  // 18:30Z on Nov 30 is already Dec 1 in IST, but the UTC period is still Nov.
+  eq(
+    "timezone: period is UTC, not local (18:30Z Nov 30 -> 2026-11)",
+    monthPeriod(new Date("2026-11-30T18:30:00Z")),
+    "2026-11",
+  );
+  eq(
+    "timezone: first UTC instant of the month starts a new period",
+    monthPeriod(new Date("2026-12-01T00:00:00Z")),
+    "2026-12",
+  );
 }
 
 /** A tiny serialised volume store: the atomicity a production DB must provide. */
@@ -386,6 +434,8 @@ function integerOnly(): void {
 async function main(): Promise<void> {
   console.log("\n── boundary ──");
   await boundary();
+  console.log("\n── exact rupee boundaries ──");
+  await rupeeBoundaries();
   console.log("\n── monthly reset ──");
   await monthlyReset();
   console.log("\n── concurrency ──");

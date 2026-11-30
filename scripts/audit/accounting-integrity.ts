@@ -15,6 +15,11 @@ import {
   postPayout,
   postRefund,
   postWithdrawal,
+  postPendingDeposit,
+  postDepositConfirmed,
+  postReserve,
+  postRelease,
+  postWithdrawalFromReserved,
   type Account,
 } from "../../src/lib/audit/accounting";
 
@@ -44,6 +49,9 @@ const ACCOUNTS: Account[] = [
   "SWAP_PARTNER_REVENUE",
   "LIQUIDITY_PAYABLE",
   "PAYOUT_FLAT_REVENUE",
+  "PENDING_DEPOSITS",
+  "UNCONFIRMED_DEPOSIT_PAYABLE",
+  "RESERVED_BALANCE",
 ];
 
 function sumBalances(l: Ledger): bigint {
@@ -163,6 +171,87 @@ function main(): void {
       l.liability("PAYOUT_FLAT_REVENUE") +
       l.liability("NETWORK_GAS_PAYABLE") +
       l.liability("LIQUIDITY_PAYABLE"),
+  );
+
+  console.log("\n── round 2: pending → confirmed deposit ──");
+  const d = new Ledger();
+  const split = {
+    grossUsdCents: 50_000n,
+    gatewayFeeUsdCents: 150n,
+    swapPartnerFeeUsdCents: 0n,
+    liquidityUsdCents: 0n,
+    gasUsdCents: 5n,
+  };
+  postPendingDeposit(d, "dep-seen", split.grossUsdCents);
+  eq("deposit: pending asset = gross", d.balance("PENDING_DEPOSITS"), 50_000n);
+  eq("deposit: unconfirmed liability = gross", d.liability("UNCONFIRMED_DEPOSIT_PAYABLE"), 50_000n);
+  eq("deposit: pending is NOT merchant money", d.liability("MERCHANT_PAYABLE"), 0n);
+  eq("deposit: pending does not touch customer funds", d.balance("CUSTOMER_FUNDS"), 0n);
+
+  postDepositConfirmed(d, "dep-confirmed", split);
+  eq("deposit: pending cleared after confirmation", d.balance("PENDING_DEPOSITS"), 0n);
+  eq("deposit: unconfirmed liability cleared", d.liability("UNCONFIRMED_DEPOSIT_PAYABLE"), 0n);
+  eq("deposit: customer funds recognised", d.balance("CUSTOMER_FUNDS"), 50_000n);
+  eq("deposit: merchant payable = gross - fees", d.liability("MERCHANT_PAYABLE"), 49_845n);
+  eq("deposit: gateway revenue booked once", d.liability("OPERATOR_REVENUE"), 150n);
+
+  // A replayed confirmation drives the pending accounts negative, which is the
+  // detectable signal that a deposit was recognised twice.
+  postDepositConfirmed(d, "dep-confirmed-replay", split);
+  check(
+    "deposit: a duplicate confirmation is detectable (pending goes negative)",
+    d.balance("PENDING_DEPOSITS") < 0n,
+    d.balance("PENDING_DEPOSITS").toString(),
+  );
+
+  console.log("\n── round 2: reservation lifecycle ──");
+  const r = new Ledger();
+  postPayin(r, "seed", {
+    grossUsdCents: 10_000n,
+    gatewayFeeUsdCents: 0n,
+    swapPartnerFeeUsdCents: 0n,
+    liquidityUsdCents: 0n,
+    gasUsdCents: 0n,
+  });
+  postReserve(r, "reserve-1", 4_000n);
+  eq("reserve: merchant payable reduced by the hold", r.liability("MERCHANT_PAYABLE"), 6_000n);
+  eq("reserve: ring-fenced liability = hold", r.liability("RESERVED_BALANCE"), 4_000n);
+  eq(
+    "reserve: spendable + reserved = original merchant payable",
+    r.liability("MERCHANT_PAYABLE") + r.liability("RESERVED_BALANCE"),
+    10_000n,
+  );
+  postPayout(r, "payout-from-hold", {
+    principalUsdCents: 3_000n,
+    flatFeeUsdCents: 13n,
+    gasUsdCents: 5n,
+    swapPartnerUsdCents: 0n,
+    liquidityUsdCents: 0n,
+  });
+  postWithdrawalFromReserved(r, "wd-from-hold", 1_000n);
+  eq("reserve: withdrawal settles out of the hold", r.liability("RESERVED_BALANCE"), 3_000n);
+  eq("reserve: hot wallet credited", r.liability("HOT_WALLET"), 1_000n);
+
+  const rel = new Ledger();
+  postPayin(rel, "seed", {
+    grossUsdCents: 5_000n,
+    gatewayFeeUsdCents: 0n,
+    swapPartnerFeeUsdCents: 0n,
+    liquidityUsdCents: 0n,
+    gasUsdCents: 0n,
+  });
+  postReserve(rel, "hold", 2_000n);
+  postRelease(rel, "release", 2_000n);
+  eq("release: hold fully reversed", rel.liability("RESERVED_BALANCE"), 0n);
+  eq("release: merchant payable restored", rel.liability("MERCHANT_PAYABLE"), 5_000n);
+
+  console.log("\n── round 2: lifecycle invariants ──");
+  eq("lifecycle: sum of all account balances = 0", sumBalances(d) + sumBalances(r) + sumBalances(rel), 0n);
+  eq(
+    "lifecycle: every entry balances",
+    d.allEntries().every((e) => e.postings.reduce((s, p) => s + p.amountUsdCents, 0n) === 0n) &&
+      r.allEntries().every((e) => e.postings.reduce((s, p) => s + p.amountUsdCents, 0n) === 0n),
+    true,
   );
 
   console.log("\n── guards ──");

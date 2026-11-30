@@ -40,6 +40,28 @@ export class TransientPayoutError extends Error {
   }
 }
 
+/**
+ * The write reached the provider/chain but the outcome could not be observed
+ * (e.g. the HTTP response was lost after the request was accepted, or a tx was
+ * broadcast but the node dropped the connection before returning the hash).
+ *
+ * AUDIT FIX (Round 2): this is deliberately NOT a `TransientPayoutError`,
+ * because re-running it could double-send. The worker parks the item as
+ * `uncertain` so it must be reconciled against the provider/tx before anything
+ * else happens. `providerRef` is carried when the caller managed to learn one.
+ */
+export class PayoutUncertainError extends Error {
+  constructor(
+    public readonly code: string,
+    message?: string,
+    public readonly providerRef?: string,
+    public readonly txHash?: string,
+  ) {
+    super(message ?? code);
+    this.name = "PayoutUncertainError";
+  }
+}
+
 const TRANSIENT_HINTS: RegExp[] = [
   /timeout/i,
   /timed out/i,
@@ -59,10 +81,16 @@ const TRANSIENT_HINTS: RegExp[] = [
 
 /** True when a retry may succeed without double-spending. */
 export function isTransientError(err: unknown): boolean {
+  if (err instanceof PayoutUncertainError) return false;
   if (err instanceof TransientPayoutError) return true;
   if (err instanceof PermanentPayoutError) return false;
   const msg = err instanceof Error ? `${err.name}: ${err.message}` : String(err);
   return TRANSIENT_HINTS.some((re) => re.test(msg));
+}
+
+/** True when the outcome is unknown and must be reconciled, never retried. */
+export function isUncertainError(err: unknown): err is PayoutUncertainError {
+  return err instanceof PayoutUncertainError;
 }
 
 /* ================================= EVM =================================== */

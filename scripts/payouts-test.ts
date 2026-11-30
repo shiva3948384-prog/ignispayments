@@ -139,6 +139,8 @@ function estDeps(over: Partial<PayoutEstimateDeps> = {}): PayoutEstimateDeps {
     async gasUsdCents() {
       return 5n;
     },
+    // Reference FX ₹80/USD: ₹10 = 12.5¢ -> 13¢ (rounds up).
+    fxMicro: () => 80_000_000n,
     now: () => new Date("2026-11-29T12:00:00.000Z"),
     ...over,
   };
@@ -175,18 +177,35 @@ function memStore(initial: PayoutBatchRecord[] = []) {
       const b = batches.get(batchId);
       if (b) Object.assign(b, patch);
     },
+    // Atomic claim (single synchronous CAS in this fake). Round 2 makes the
+    // worker REQUIRE this; the fake now implements it instead of opting out.
+    async claimItem(batchId, itemId, from, to, patch) {
+      const b = batches.get(batchId);
+      const it = b?.items.find((i) => i.id === itemId);
+      if (!it || !from.includes(it.status)) return false;
+      it.status = to;
+      if (patch) Object.assign(it, patch);
+      return true;
+    },
   };
   return { batches, calls, store };
 }
 
 function fakeQueue() {
   const jobs: Array<{ name: string; data: unknown; opts?: unknown }> = [];
+  const removed: string[] = [];
   const queue: QueuePort = {
     async add(name, data, opts) {
       jobs.push({ name, data, opts });
     },
+    // Round 2 strict safety: queue.remove is required for compensation.
+    async remove(_name, jobId) {
+      removed.push(jobId);
+      const i = jobs.findIndex((j) => (j.opts as { jobId?: string } | undefined)?.jobId === jobId);
+      if (i >= 0) jobs.splice(i, 1);
+    },
   };
-  return { jobs, queue };
+  return { jobs, removed, queue };
 }
 
 function fakeIdem(kind: "new" | "replay" | "conflict" | "in_progress", batchId = "bX") {
@@ -207,7 +226,24 @@ function fakeIdem(kind: "new" | "replay" | "conflict" | "in_progress", batchId =
   return { calls, idempotency };
 }
 
-const balanceOf = (v: bigint): BalanceReader => ({ async availableUsdCents() { return v; } });
+// Round 2: atomic reserve/release is now REQUIRED by the service. This fake
+// keeps a mutable available balance so concurrent creates cannot over-commit.
+const balanceOf = (v: bigint): BalanceReader => {
+  let available = v;
+  return {
+    async availableUsdCents() {
+      return available;
+    },
+    async reserveUsdCents(_merchantId, amountUsdCents) {
+      if (available < amountUsdCents) return { ok: false, availableUsdCents: available };
+      available -= amountUsdCents;
+      return { ok: true, availableUsdCents: available };
+    },
+    async releaseUsdCents(_merchantId, amountUsdCents) {
+      available += amountUsdCents;
+    },
+  };
+};
 const clockAt = (iso = FIXED_ISO): Clock => ({ now: () => new Date(iso) });
 function idFactory(): IdFactory {
   let b = 0;
@@ -231,9 +267,9 @@ async function main(): Promise<void> {
   const direct = await estimatePayoutBatch(TWO_USDT, estDeps());
   check("estimate: direct batch is valid", direct.valid, JSON.stringify(direct.errors));
   eq("estimate: principal = 1475 cents", direct.principalUsdCents, 1475n);
-  eq("estimate: flat fee = 12 * recipients", direct.flatFeeUsdCents, 24n);
+  eq("estimate: flat fee = 13 * recipients (Rs10 at Rs80/USD)", direct.flatFeeUsdCents, 26n);
   eq("estimate: gas total = 5 * 2", direct.networkGasUsdCents, 10n);
-  eq("estimate: total required = principal + flat + gas", direct.totalRequiredUsdCents, 1509n);
+  eq("estimate: total required = principal + flat + gas", direct.totalRequiredUsdCents, 1511n);
   eq("estimate: recipient 0 route is DIRECT", direct.recipients[0].route, "DIRECT");
   eq(
     "estimate: line items sum to total",
@@ -254,7 +290,7 @@ async function main(): Promise<void> {
   eq("estimate: cross swap-partner = 0.30% (18)", cross.swapPartnerFeeUsdCents, 18n);
   eq("estimate: cross liquidity from quote (7)", cross.liquidityUsdCents, 7n);
   eq("estimate: cross route", cross.recipients[0].route, "CROSS_CHAIN");
-  eq("estimate: cross total = 6000+12+40+18+7", cross.totalRequiredUsdCents, 6077n);
+  eq("estimate: cross total = 6000+13+40+18+7", cross.totalRequiredUsdCents, 6078n);
 
   const noQuote = await estimatePayoutBatch(
     { fundingCurrency: "USDT.BEP20", recipients: [recipient({ currency: "LTC", network: "LTC", amount: "1" })] },
@@ -346,7 +382,7 @@ async function main(): Promise<void> {
     });
 
     const est = await svc.estimate("m1", TWO_USDT);
-    eq("service.estimate: total required", est.totalRequiredUsdCents, 1509n);
+    eq("service.estimate: total required", est.totalRequiredUsdCents, 1511n);
 
     await expectApiError(
       "service.createBatch: short idempotency key rejected",
@@ -361,7 +397,7 @@ async function main(): Promise<void> {
     eq("service.createBatch: batch status pending", batch.status, "pending");
     eq("service.createBatch: 2 items", batch.items.length, 2);
     eq("service.createBatch: item 0 queued", batch.items[0].status, "queued");
-    eq("service.createBatch: receipt saved", batch.receipt.totalRequiredUsdCents, 1509n);
+    eq("service.createBatch: receipt saved", batch.receipt.totalRequiredUsdCents, 1511n);
     eq("service.createBatch: enqueued 2 jobs", q.jobs.length, 2);
     eq("service.createBatch: job name", q.jobs[0].name, "payout.item");
     eq(
@@ -472,7 +508,7 @@ async function main(): Promise<void> {
     );
     eq("controller.estimate: 200", estRes.status, 200);
     const estJson = (await estRes.json()) as { totalRequiredUsdCents: string };
-    eq("controller.estimate: bigint serialised as string", estJson.totalRequiredUsdCents, "1509");
+    eq("controller.estimate: bigint serialised as string", estJson.totalRequiredUsdCents, "1511");
 
     const noKey = await ctrl.createBatch(
       new Request("http://x/v1/payouts/batch", { method: "POST", body: JSON.stringify(TWO_USDT) }),

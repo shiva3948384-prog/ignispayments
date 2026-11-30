@@ -9,7 +9,7 @@
 // Covers: /v1/payouts/estimate, /v1/payouts/batch, /v1/payouts/:id, auth,
 // cross-merchant isolation, idempotency (replay/conflict/in-progress),
 // concurrent atomic balance reservation, partial enqueue compensation,
-// recipient limits 1/10/50/100/500/501/1000, network-aware routing, the
+// recipient limits 1/10/50/100/250/500/501/1000, network-aware routing, the
 // 32-bit fingerprint regression, and worker double-broadcast races.
 
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
@@ -21,7 +21,8 @@ import { bytesToHex } from "@noble/hashes/utils.js";
 import { createPayoutsController } from "../../src/lib/payouts/payouts.controller";
 import { PayoutsService, hashInput } from "../../src/lib/payouts/payouts.service";
 import { processPayoutJob, confirmPayoutItem } from "../../src/lib/payouts/payout.worker";
-import { TransientPayoutError } from "../../src/lib/payouts/execution";
+import { PayoutUncertainError, TransientPayoutError } from "../../src/lib/payouts/execution";
+import { SafetyError } from "../../src/lib/payouts/types";
 import type {
   BalanceReader,
   BatchStore,
@@ -177,6 +178,10 @@ class MemoryQueue implements QueuePort {
   readonly jobs: QueuedJob[] = [];
   readonly removed: string[] = [];
   failAtIndex: number | null = null;
+  /** Job ids whose removal should throw (simulated compensation outage). */
+  readonly failRemove: Set<string> = new Set();
+  /** When true, every remove() throws (whole compensation channel down). */
+  failAllRemoves = false;
 
   async add(name: string, data: unknown, opts?: { jobId?: string }): Promise<void> {
     if (this.failAtIndex !== null && this.jobs.length === this.failAtIndex) {
@@ -185,6 +190,9 @@ class MemoryQueue implements QueuePort {
     this.jobs.push({ name, data: data as PayoutJobData, jobId: opts?.jobId ?? "" });
   }
   async remove(_name: string, jobId: string): Promise<void> {
+    if (this.failAllRemoves || this.failRemove.has(jobId)) {
+      throw new Error("queue.remove unavailable (simulated)");
+    }
     this.removed.push(jobId);
     const i = this.jobs.findIndex((j) => j.jobId === jobId);
     if (i >= 0) this.jobs.splice(i, 1);
@@ -261,6 +269,8 @@ function estimateDeps(opts: { delayMs?: number; gasFailure?: boolean } = {}) {
     },
     validateRecipient,
     canonicalAsset,
+    // Reference FX ₹80/USD: ₹10 = 12.5¢ -> 13¢ (rounds up).
+    fxMicro: () => 80_000_000n,
     now: () => new Date("2026-11-30T00:01:00.000Z"),
     ttlSeconds: 60,
   };
@@ -445,9 +455,9 @@ async function authAndEstimate(): Promise<void> {
     eq("estimate: 200", est.status, 200);
     eq("estimate: valid", est.json.valid, true);
     eq("estimate: principal is a string (bigint-safe)", est.json.principalUsdCents, "100");
-    eq("estimate: flat fee ₹10 -> 12 cents", est.json.flatFeeUsdCents, "12");
+    eq("estimate: flat fee Rs10 at Rs80/USD -> 13 cents", est.json.flatFeeUsdCents, "13");
     eq("estimate: gas itemised", est.json.networkGasUsdCents, "5");
-    eq("estimate: total = principal+flat+gas", est.json.totalRequiredUsdCents, "117");
+    eq("estimate: total = principal+flat+gas", est.json.totalRequiredUsdCents, "118");
     eq("estimate: quote expiry", est.json.quoteExpiresAt, "2026-11-30T00:02:00.000Z");
     eq("estimate: line items = 5", est.json.lineItems.length, 5);
     check(
@@ -545,7 +555,7 @@ async function idempotencyAndBalance(): Promise<void> {
     eq("batch: item queued", first.json.items[0].status, "queued");
     eq("batch: not a replay", first.json.replayed, false);
     eq("batch: enqueued two jobs", queue.jobs.length, 2);
-    eq("batch: balance reserved", balance.reserved, 234n);
+    eq("batch: balance reserved", balance.reserved, 236n);
     const batchId = first.json.id as string;
 
     const replay = await api(base, "POST", "/v1/payouts/batch", {
@@ -590,7 +600,7 @@ async function idempotencyAndBalance(): Promise<void> {
   void poor;
 
   // Two different keys, balance only covers one batch: exactly one may reserve.
-  await withServer({ balanceCents: 234n, estimateDelayMs: 25 }, async ({ base, store }) => {
+  await withServer({ balanceCents: 236n, estimateDelayMs: 25 }, async ({ base, store }) => {
     const bodies = ["idem_key_00000003", "idem_key_00000004"];
     const results = await Promise.all(
       bodies.map((idem) => api(base, "POST", "/v1/payouts/batch", { body: batchBody(2), idem })),
@@ -643,7 +653,7 @@ async function partialEnqueue(): Promise<void> {
 }
 
 async function limits(): Promise<void> {
-  for (const n of [1, 10, 50, 100, 500]) {
+  for (const n of [1, 10, 50, 100, 250, 500]) {
     await withServer({ balanceCents: 1_000_000n }, async ({ base, queue, balance }) => {
       const res = await api(base, "POST", "/v1/payouts/batch", {
         body: batchBody(n),
@@ -652,8 +662,8 @@ async function limits(): Promise<void> {
       eq(`limit ${n}: 201`, res.status, 201);
       eq(`limit ${n}: item count`, res.json.items.length, n);
       eq(`limit ${n}: one job per recipient`, queue.jobs.length, n);
-      eq(`limit ${n}: flat fee = 12 × n`, res.json.receipt.flatFeeUsdCents, String(12 * n));
-      eq(`limit ${n}: reservation = 117 × n`, balance.reserved, 117n * BigInt(n));
+      eq(`limit ${n}: flat fee = 13 × n`, res.json.receipt.flatFeeUsdCents, String(13 * n));
+      eq(`limit ${n}: reservation = 118 × n`, balance.reserved, 118n * BigInt(n));
     });
   }
   for (const n of [501, 1000]) {
@@ -749,11 +759,13 @@ async function workerRaces(): Promise<void> {
       fundingCurrency: "USDT.BEP20",
       recipientCount: 1,
       principalUsdCents: 100n,
-      flatFeeUsdCents: 12n,
+      flatFeeInrPaise: 1000n,
+      fxMicro: 80_000_000n,
+      flatFeeUsdCents: 13n,
       networkGasUsdCents: 5n,
       swapPartnerFeeUsdCents: 0n,
       liquidityUsdCents: 0n,
-      totalRequiredUsdCents: 117n,
+      totalRequiredUsdCents: 118n,
       recipients: [],
       lineItems: [],
       quoteExpiresAt: "2026-11-30T00:02:00.000Z",
@@ -826,11 +838,13 @@ async function confirmFlow(): Promise<void> {
       fundingCurrency: "USDT.BEP20",
       recipientCount: 1,
       principalUsdCents: 100n,
-      flatFeeUsdCents: 12n,
+      flatFeeInrPaise: 1000n,
+      fxMicro: 80_000_000n,
+      flatFeeUsdCents: 13n,
       networkGasUsdCents: 5n,
       swapPartnerFeeUsdCents: 0n,
       liquidityUsdCents: 0n,
-      totalRequiredUsdCents: 117n,
+      totalRequiredUsdCents: 118n,
       recipients: [],
       lineItems: [],
       quoteExpiresAt: "",
@@ -918,6 +932,236 @@ async function confirmFlow(): Promise<void> {
   );
 }
 
+/* --------------------------- round 2 safety ------------------------------ */
+
+function makeBatchRecord(batchId: string, itemId: string, status: PayoutStatus = "queued"): PayoutBatchRecord {
+  return {
+    id: batchId,
+    merchantId: "m1",
+    fundingCurrency: "USDT.BEP20",
+    idempotencyKey: "k",
+    status: "pending",
+    recipientCount: 1,
+    receipt: {
+      version: "1.0",
+      valid: true,
+      errors: [],
+      warnings: [],
+      fundingCurrency: "USDT.BEP20",
+      recipientCount: 1,
+      principalUsdCents: 100n,
+      flatFeeInrPaise: 1000n,
+      fxMicro: 80_000_000n,
+      flatFeeUsdCents: 13n,
+      networkGasUsdCents: 5n,
+      swapPartnerFeeUsdCents: 0n,
+      liquidityUsdCents: 0n,
+      totalRequiredUsdCents: 118n,
+      recipients: [],
+      lineItems: [],
+      quoteExpiresAt: "2026-11-30T00:02:00.000Z",
+    },
+    items: [
+      {
+        id: itemId,
+        batchId,
+        index: 0,
+        address: hexAddr(1),
+        amount: "1",
+        currency: "USDT.BEP20",
+        network: "BEP20",
+        amountUsdCents: 100n,
+        status,
+        attempts: 0,
+        updatedAt: "2026-11-30T00:01:00.000Z",
+      },
+    ],
+    createdAt: "2026-11-30T00:01:00.000Z",
+    updatedAt: "2026-11-30T00:01:00.000Z",
+  };
+}
+
+async function safetyFailSafe(): Promise<void> {
+  // (a) No atomic reservation port -> refuse before any state is written.
+  const noReserve: BalanceReader = { async availableUsdCents() { return 1_000_000n; } };
+  const store1 = new MemoryStore();
+  const svc1 = new PayoutsService({
+    estimate: estimateDeps(),
+    store: store1,
+    idempotency: new MemoryIdempotency(),
+    balance: noReserve,
+    queue: new MemoryQueue(),
+    clock,
+    ids: ids(),
+  });
+  let e1: any;
+  try {
+    await svc1.createBatch("m1", batchBody(1), "idem_safety_0001");
+  } catch (e) {
+    e1 = e;
+  }
+  eq("safety: missing reserve -> SAFETY_DEPENDENCY_UNAVAILABLE", e1?.code, "SAFETY_DEPENDENCY_UNAVAILABLE");
+  eq("safety: missing reserve is a 500", e1?.status, 500);
+  check(
+    "safety: response names balance.reserveUsdCents",
+    Array.isArray(e1?.details?.missing) && e1.details.missing.includes("balance.reserveUsdCents"),
+  );
+  eq("safety: no batch persisted", store1.batches.size, 0);
+
+  // (b) Atomic reserve present but no queue compensation port -> refuse.
+  const noRemoveQueue: QueuePort = { async add() {} };
+  const svc2 = new PayoutsService({
+    estimate: estimateDeps(),
+    store: new MemoryStore(),
+    idempotency: new MemoryIdempotency(),
+    balance: new MemoryBalance(1_000_000n),
+    queue: noRemoveQueue,
+    clock,
+    ids: ids(),
+  });
+  let e2: any;
+  try {
+    await svc2.createBatch("m1", batchBody(1), "idem_safety_0002");
+  } catch (e) {
+    e2 = e;
+  }
+  eq("safety: missing queue.remove -> SAFETY_DEPENDENCY_UNAVAILABLE", e2?.code, "SAFETY_DEPENDENCY_UNAVAILABLE");
+  check("safety: response names queue.remove", e2?.details?.missing?.includes("queue.remove"));
+
+  // (c) best_effort remains an explicit, documented opt-out for old fakes.
+  const svc3 = new PayoutsService({
+    estimate: estimateDeps(),
+    store: new MemoryStore(),
+    idempotency: new MemoryIdempotency(),
+    balance: noReserve,
+    queue: new MemoryQueue(),
+    clock,
+    ids: ids(),
+    safety: "best_effort",
+  });
+  const legacy = await svc3.createBatch("m1", batchBody(1), "idem_safety_0003");
+  eq("safety: best_effort read-check path still works", legacy.batch.items.length, 1);
+
+  // (d) Worker without an atomic claim -> SafetyError, executor never called.
+  let execCalls = 0;
+  const executor: PayoutExecutor = {
+    async execute() {
+      execCalls++;
+      return { status: "completed" };
+    },
+  };
+  const minimalStore: BatchStore = {
+    async create() {},
+    async get() {
+      return null;
+    },
+    async updateItem() {},
+    async updateBatch() {},
+  };
+  let we: unknown;
+  try {
+    await processPayoutJob(
+      {
+        batchId: "b",
+        itemId: "i",
+        fundingCurrency: "USDT.BEP20",
+        recipient: { address: hexAddr(1), amount: "1", currency: "USDT.BEP20", network: "BEP20" },
+        amountUsdCents: "100",
+      },
+      { store: minimalStore, executor, clock },
+    );
+  } catch (e) {
+    we = e;
+  }
+  check("safety: worker without claimItem fails closed", we instanceof SafetyError);
+  eq("safety: worker did not execute", execCalls, 0);
+}
+
+async function compensationFailure(): Promise<void> {
+  // Enqueue fails at item 3, and the compensation channel itself is down: the
+  // caller must learn which jobs may still be live, the batch is rejected, the
+  // reservation is released, and those orphan jobs can never move money.
+  await withServer({ failAtIndex: 3 }, async ({ base, store, queue, balance }) => {
+    queue.failAllRemoves = true;
+    const res = await api(base, "POST", "/v1/payouts/batch", {
+      body: batchBody(10),
+      idem: "idem_compfail_0001",
+    });
+    eq("compensation failure: still 503", res.status, 503);
+    eq("compensation failure: error code", res.json.error, "ENQUEUE_PARTIAL");
+    eq("compensation failure: removed = 0", res.json.details.removed, 0);
+    eq("compensation failure: all 3 live jobs reported", res.json.details.compensationFailures.length, 3);
+    eq("compensation failure: orphan jobs still queued", queue.jobs.length, 3);
+    eq("compensation failure: reservation released", balance.reserved, 0n);
+    const id = res.json.details.batchId as string;
+    eq("compensation failure: batch marked rejected", store.batches.get(id)?.status, "rejected");
+
+    // Orphan job must be a no-op because the batch is rejected.
+    let execCalls = 0;
+    const executor: PayoutExecutor = {
+      async execute() {
+        execCalls++;
+        return { status: "completed", txHash: "0xshouldnot" };
+      },
+    };
+    await processPayoutJob(queue.jobs[0].data, { store, executor, clock });
+    eq("compensation failure: orphan job did not execute", execCalls, 0);
+  });
+}
+
+async function uncertainOutcome(): Promise<void> {
+  const batchId = "ub1";
+  const itemId = "ui1";
+  const store = new MemoryStore();
+  await store.create(makeBatchRecord(batchId, itemId));
+
+  const job: PayoutJobData = {
+    batchId,
+    itemId,
+    fundingCurrency: "USDT.BEP20",
+    recipient: { address: hexAddr(1), amount: "1", currency: "USDT.BEP20", network: "BEP20" },
+    amountUsdCents: "100",
+  };
+
+  let calls = 0;
+  const executor: PayoutExecutor = {
+    async execute() {
+      calls++;
+      // Accepted by the provider, reply lost (providerRef unknown to us).
+      throw new PayoutUncertainError("PROVIDER_RESPONSE_LOST", "no response after send");
+    },
+  };
+
+  let threw = false;
+  try {
+    await processPayoutJob(job, { store, executor, clock });
+  } catch {
+    threw = true;
+  }
+  eq("uncertain: worker does not rethrow (no auto-retry)", threw, false);
+  const b = await store.get(batchId);
+  eq("uncertain: item parked as uncertain", b?.items[0].status, "uncertain");
+  eq("uncertain: batch not finalised (stays processing)", b?.status, "processing");
+
+  // A redelivery must not re-execute an uncertain item.
+  await processPayoutJob(job, { store, executor, clock });
+  eq("uncertain: redelivery does not re-execute", calls, 1);
+
+  // When the caller *does* learn a provider ref, it is preserved for reconcile.
+  const store2 = new MemoryStore();
+  await store2.create(makeBatchRecord("ub2", "ui2"));
+  const withRef: PayoutExecutor = {
+    async execute() {
+      throw new PayoutUncertainError("PROVIDER_RESPONSE_LOST", "ref known", "changenow_abc");
+    },
+  };
+  await processPayoutJob(
+    { ...job, batchId: "ub2", itemId: "ui2" },
+    { store: store2, executor: withRef, clock },
+  );
+  eq("uncertain: providerRef preserved for reconciliation", (await store2.get("ub2"))?.items[0].providerRef, "changenow_abc");
+}
+
 async function main(): Promise<void> {
   console.log("\n── auth + estimate ──");
   await authAndEstimate();
@@ -925,6 +1169,12 @@ async function main(): Promise<void> {
   await idempotencyAndBalance();
   console.log("\n── partial enqueue ──");
   await partialEnqueue();
+  console.log("\n── safety fail-safe ──");
+  await safetyFailSafe();
+  console.log("\n── compensation failure ──");
+  await compensationFailure();
+  console.log("\n── lost provider response ──");
+  await uncertainOutcome();
   console.log("\n── recipient limits ──");
   await limits();
   console.log("\n── fingerprint ──");

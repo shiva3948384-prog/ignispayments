@@ -8,7 +8,8 @@
 import { parseUnits } from "../units";
 import {
   applyBps,
-  PAYOUT_FLAT_FEE_USD_CENTS,
+  inrPaiseToUsdCents,
+  PAYOUT_FLAT_FEE_INR_PAISE,
   SWAP_PARTNER_BPS,
 } from "../fee/feeEngine";
 import type {
@@ -58,6 +59,15 @@ export interface PayoutEstimateDeps {
    * symbols) — production integration MUST inject it.
    */
   canonicalAsset?(currency: string, network: string): string;
+  /**
+   * Quote-time FX, micro-INR per 1 USD (e.g. 80_000_000n = ₹80/USD).
+   *
+   * AUDIT FIX (Round 2, F-16): the flat payout fee is defined in INR (₹10 per
+   * recipient). It must be converted at the quote-time rate, never stored as a
+   * permanent $0.12. At ₹80/USD, ₹10 = 12.5¢ -> 13¢ (rounded up); at ₹90/USD it
+   * is 12¢. The INR amount is invariant; only the USD representation moves.
+   */
+  fxMicro: () => bigint;
   now?: () => Date;
   ttlSeconds?: number;
 }
@@ -93,7 +103,7 @@ function fiatLines(
 ): PayoutFeeLine[] {
   return [
     { code: "PAYOUT_PRINCIPAL", label: "Recipient principal", amountUsdCents: principal },
-    { code: "PAYOUT_FLAT", label: "Gateway flat fee ($0.12 / ₹10 per recipient)", amountUsdCents: flat },
+    { code: "PAYOUT_FLAT", label: "Gateway flat fee (₹10 per recipient, quote-time FX)", amountUsdCents: flat },
     { code: "NETWORK_GAS", label: "Blockchain network gas (estimated)", amountUsdCents: gas },
     { code: "SWAP_PARTNER", label: "Swap partner fee (0.30%, cross-currency)", amountUsdCents: swap },
     { code: "THIRD_PARTY_LIQUIDITY", label: "Third-party liquidity / bridge", amountUsdCents: liquidity },
@@ -249,7 +259,13 @@ export async function estimatePayoutBatch(
     recipients.push(row);
   }
 
-  const flatFeeUsdCents = PAYOUT_FLAT_FEE_USD_CENTS * BigInt(count);
+  // AUDIT FIX (Round 2, F-16): ₹10/recipient is the source of truth. It is
+  // converted at the quote-time FX and rounded UP, so the platform fee is always
+  // exactly ₹10 per recipient in INR regardless of the simulated USD rate.
+  const fxMicro = deps.fxMicro();
+  const flatPerRecipientUsdCents = inrPaiseToUsdCents(PAYOUT_FLAT_FEE_INR_PAISE, fxMicro);
+  const flatFeeInrPaise = PAYOUT_FLAT_FEE_INR_PAISE * BigInt(count);
+  const flatFeeUsdCents = flatPerRecipientUsdCents * BigInt(count);
   const totalRequiredUsdCents =
     principalTotal + flatFeeUsdCents + gasTotal + swapTotal + liquidityTotal;
 
@@ -261,6 +277,8 @@ export async function estimatePayoutBatch(
     fundingCurrency: input.fundingCurrency,
     recipientCount: count,
     principalUsdCents: principalTotal,
+    flatFeeInrPaise,
+    fxMicro,
     flatFeeUsdCents,
     networkGasUsdCents: gasTotal,
     swapPartnerFeeUsdCents: swapTotal,
