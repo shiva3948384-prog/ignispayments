@@ -1,0 +1,68 @@
+
+> ignispayments@0.1.0 postgres-test
+> node scripts/postgres-integration.mjs
+
+[pg] initialising throw-away cluster...
+[pg] starting PostgreSQL...
+  ✓ connected to isolated PostgreSQL
+  ✓ harness database URL is loopback-only
+  ✓ baseline migration applied
+schema initialisation
+  ✓ table Merchant exists
+  ✓ table ApiKey exists
+  ✓ table Payment exists
+  ✓ table Counter exists
+  ✓ table WebhookDelivery exists
+  ✓ table SweepDestination exists
+  ✓ table Sweep exists
+  ✓ table Setting exists
+  ✓ table Withdrawal exists
+  ✓ table Refund exists
+  ✓ table PaymentLink exists
+  ✓ table Session exists
+  ✓ table SecurityEvent exists
+  ✓ table RateLimit exists
+  ✓ indexes created
+  ✓ foreign keys created
+migration reproducibility
+  ✓ table count reproducible
+  ✓ index count reproducible
+  ✓ foreign-key count reproducible
+baseline stamping and drift detection
+  ✓ baseline is recorded as applied
+  ✓ stamped checksum matches the baseline SQL
+  ✓ stamp carries a finished_at timestamp
+  ✓ a duplicate migration id is rejected (PK 23505)
+  ✓ schema fingerprint is deterministic
+  ✓ fingerprint is a 64-hex digest
+  ✓ fingerprint detects an out-of-band schema change
+  ✓ fingerprint returns to the baseline after reverting
+rate_limit_hit RPC
+  ✓ rate_limit_hit function installed
+  ✓ first hit counts 1
+  ✓ second hit counts 2
+  ✓ counter resets after the window
+data integrity and constraints
+  ✓ synthetic merchant persisted
+  ✓ payment joins back to its merchant
+  ✓ payment order id preserved
+  ✓ unique email enforced (23505)
+  ✓ foreign key enforced (23503)
+  ✓ not-null enforced (23502)
+  ✓ revoked session is no longer active
+  ✓ security event type stored
+  ✓ security event stores an IP hash, never a raw IP
+  ✓ rate-limit counter increments
+  ✓ rate-limit key is unique (23505)
+referential actions
+  ✓ deleting a merchant cascades to its sessions
+logical backup and restore
+  ✓ restored row count matches
+  ✓ restored payment survives the round-trip
+  ✓ restored payment keeps its merchant
+  ✓ restored database enforces foreign keys
+rollback behaviour
+  ✓ transactional DDL rolls back cleanly
+  ✓ rollback left existing data intact
+
+52 passed, 0 failed.

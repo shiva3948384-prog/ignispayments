@@ -37,6 +37,13 @@ import type {
   PayoutStatus,
   QueuePort,
 } from "../../src/lib/payouts/types";
+import { assertSimulationOnly } from "../../src/lib/audit/safetyGuard";
+
+// APPLICATION SAFETY INTEGRATION: declare a simulation, then fail closed if the
+// shell leaked a live flag or a live credential into this process.
+process.env.AUDIT_SIMULATION ??= "1";
+process.env.MOCK_PROVIDERS ??= "1";
+assertSimulationOnly(process.env);
 
 let passed = 0;
 let failed = 0;

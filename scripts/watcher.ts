@@ -7,6 +7,21 @@
 // only one process should poll the chains.
 
 import { startWatcher } from "../src/lib/watcher/scheduler";
+import { inspectSafety } from "../src/lib/audit/safetyGuard";
+
+// APPLICATION SAFETY INTEGRATION: the worker is a live financial entry point.
+// When the operator marks this process as an audit/simulation run, refuse to
+// start if a live flag or live credential is visible. Production (audit flag
+// unset) is unaffected — its gate remains the external review process.
+if (process.env.AUDIT_SIMULATION === "1") {
+  const report = inspectSafety(process.env);
+  if (!report.safe) {
+    console.error(
+      `[worker] refusing to start: unsafe audit environment: ${report.reasons.join("; ")}`,
+    );
+    process.exit(1);
+  }
+}
 
 // The worker is the canonical watcher: enable by default unless explicitly off.
 if (process.env.WATCHER_ENABLED === undefined) {

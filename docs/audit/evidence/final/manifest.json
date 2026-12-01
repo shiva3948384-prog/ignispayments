@@ -1,0 +1,67 @@
+{
+  "generatedAt": "2026-12-01T15:53:08.156Z",
+  "node": "v24.14.0",
+  "platform": "win32",
+  "files": [
+    {
+      "file": "typecheck.txt",
+      "command": "npm run typecheck",
+      "bytes": 102,
+      "sha256": "c4053f05054d4a66ab99a63b76e8e4a6c0711c9523046a9f35d6b9e18c1555db"
+    },
+    {
+      "file": "npm-test.txt",
+      "command": "npm test",
+      "bytes": 52792,
+      "sha256": "8f38c1950f5e8ef48b92d720c20435964d9de65ec9090e13be9b6b82a3a07e7a"
+    },
+    {
+      "file": "test-audit.txt",
+      "command": "npm run test:audit",
+      "bytes": 37396,
+      "sha256": "59ae19d6c7948e934fc90a9e8948528bdc56a996d63f6d3df7aa6a7cc94e97ba"
+    },
+    {
+      "file": "postgres-test.txt",
+      "command": "npm run postgres-test",
+      "bytes": 2266,
+      "sha256": "6637b079a45edddc127780d9acb289d2ced7c8e6baec9af1334de875b9c7db1b"
+    },
+    {
+      "file": "postgres-round3.txt",
+      "command": "npm run test:postgres:round3",
+      "bytes": 7440,
+      "sha256": "bfcd341161d4c31a87f67ab5fa1d8eb711894c5788224d39f9bd948d78c758f0"
+    },
+    {
+      "file": "build.txt",
+      "command": "npm run build",
+      "bytes": 9181,
+      "sha256": "9b3620e7a4ee4bde26ec805cd300f1352df8ed2f874bc50f249fdb488eeae1f9"
+    },
+    {
+      "file": "cf-build.txt",
+      "command": "npm run cf:build",
+      "bytes": 11398,
+      "sha256": "125cfaafa30835355e8aa265f41bbc0c4ca9e2ddcae4698b9d704cfa1e1d5b2d"
+    },
+    {
+      "file": "browser-e2e.txt",
+      "command": "npm run e2e:browser",
+      "bytes": 11323,
+      "sha256": "fb3e1a54a2fcb968135c4e9f04872470fa225319e1bb311338b3e9dc650be4f4"
+    },
+    {
+      "file": "npm-audit.json",
+      "command": "npm audit --omit=dev --json",
+      "bytes": 3623,
+      "sha256": "954972456b2d63d7b582a5bf1e981ea96827e892175b90f478c5f469735b6637"
+    },
+    {
+      "file": "postgres-round3-evidence.json",
+      "command": "npm run test:postgres:round3 (side-effect)",
+      "bytes": 677,
+      "sha256": "0de93a161951e72ee56472a5c6acf32e6fcedb83d44fa03f247a77c49cae24fc"
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+
+> ignispayments@0.1.0 typecheck
+> node --stack-size=8192 ./node_modules/typescript/bin/tsc --noEmit
+

@@ -40,6 +40,15 @@ import {
 
 import EmbeddedPostgres from "embedded-postgres";
 
+import { assertSimulationOnly } from "../../src/lib/audit/safetyGuard";
+
+// APPLICATION SAFETY INTEGRATION: declare a simulation, then fail closed if the
+// shell leaked a live flag or a live credential into this process. Money code
+// must never run in an ambiguous environment.
+process.env.AUDIT_SIMULATION ??= "1";
+process.env.MOCK_PROVIDERS ??= "1";
+assertSimulationOnly(process.env);
+
 const require = createRequire(import.meta.url);
 const { Client } = require("pg");
 

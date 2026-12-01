@@ -1,0 +1,238 @@
+
+> ignispayments@0.1.0 e2e:browser
+> node scripts/e2e-run.mjs
+
+[e2e] rebuilding synthetic database…
+node.exe : (node:13544) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Users\LENOVO\AppData\Roaming ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ((node:13544) Ex...nge at any time:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+(Use `node --trace-warnings ...` to show where the warning was created)
+[e2e] seeded C:\Users\LENOVO\Documents\Default Project\cryptopay\.e2e\e2e.db
+[e2e] merchant=e2e.merchant@ignis.test
+[e2e] starting mock storage on :54321
+[e2e] waiting for production server…
+[e2e] server healthy at http://127.0.0.1:3100
+  ✓ [public] / status 200
+  ✓ [public] / has <title>
+  ✓ [public] / has exactly one <h1>
+  ✓ [public] / renders expected content
+  ✓ [public] / self-referencing canonical
+  ✓ [public] /pricing status 200
+  ✓ [public] /pricing has <title>
+  ✓ [public] /pricing has exactly one <h1>
+  ✓ [public] /pricing renders expected content
+  ✓ [public] /pricing self-referencing canonical
+  ✓ [public] /about status 200
+  ✓ [public] /about has <title>
+  ✓ [public] /about has exactly one <h1>
+  ✓ [public] /about renders expected content
+  ✓ [public] /about self-referencing canonical
+  ✓ [public] /security status 200
+  ✓ [public] /security has <title>
+  ✓ [public] /security has exactly one <h1>
+  ✓ [public] /security renders expected content
+  ✓ [public] /security self-referencing canonical
+  ✓ [public] /currencies status 200
+  ✓ [public] /currencies has <title>
+  ✓ [public] /currencies has exactly one <h1>
+  ✓ [public] /currencies renders expected content
+  ✓ [public] /currencies self-referencing canonical
+  ✓ [public] /integrations status 200
+  ✓ [public] /integrations has <title>
+  ✓ [public] /integrations has exactly one <h1>
+  ✓ [public] /integrations renders expected content
+  ✓ [public] /integrations self-referencing canonical
+  ✓ [public] /developers status 200
+  ✓ [public] /developers has <title>
+  ✓ [public] /developers has exactly one <h1>
+  ✓ [public] /developers renders expected content
+  ✓ [public] /developers self-referencing canonical
+  ✓ [public] /docs status 200
+  ✓ [public] /docs has <title>
+  ✓ [public] /docs has exactly one <h1>
+  ✓ [public] /docs renders expected content
+  ✓ [public] /docs self-referencing canonical
+  ✓ [public] /status status 200
+  ✓ [public] /status has <title>
+  ✓ [public] /status has exactly one <h1>
+  ✓ [public] /status renders expected content
+  ✓ [public] /status self-referencing canonical
+  ✓ [public] /contact status 200
+  ✓ [public] /contact has <title>
+  ✓ [public] /contact has exactly one <h1>
+  ✓ [public] /contact renders expected content
+  ✓ [public] /contact self-referencing canonical
+  ✓ [public] /support status 200
+  ✓ [public] /support has <title>
+  ✓ [public] /support has exactly one <h1>
+  ✓ [public] /support renders expected content
+  ✓ [public] /support self-referencing canonical
+  ✓ [public] /changelog status 200
+  ✓ [public] /changelog has <title>
+  ✓ [public] /changelog has exactly one <h1>
+  ✓ [public] /changelog renders expected content
+  ✓ [public] /changelog self-referencing canonical
+  ✓ [public] /blog status 200
+  ✓ [public] /blog has <title>
+  ✓ [public] /blog has exactly one <h1>
+  ✓ [public] /blog renders expected content
+  ✓ [public] /blog self-referencing canonical
+  ✓ [public] /blog/e2e-synthetic-article status 200
+  ✓ [public] /blog/e2e-synthetic-article has <title>
+  ✓ [public] /blog/e2e-synthetic-article has exactly one <h1>
+  ✓ [public] /blog/e2e-synthetic-article renders expected content
+  ✓ [public] /blog/e2e-synthetic-article self-referencing canonical
+  ✓ [security] inline scripts are only Next bootstrap or static JSON-LD
+  ✓ [security] CSP header present in production
+  ✓ [security] CSP forbids inline event handlers
+  ✓ [security] CSP forbids object embedding
+  ✓ [security] CSP forbids framing
+  ✓ [security] CSP pins the base URI
+  ✓ [security] CSP does not allow unsafe-eval
+  ✓ [security] CSP does not use wildcard script sources
+  ✓ [security] CSP style-src forbids inline style elements
+  ✓ [security] CSP keeps inline style attributes scoped
+  ✓ [security] X-Content-Type-Options nosniff
+  ✓ [security] X-Frame-Options DENY
+  ✓ [security] Referrer-Policy strict-origin-when-cross-origin
+  ✓ [security] Permissions-Policy restricts features
+  ✓ [security] Cross-Origin-Opener-Policy same-origin
+  ✓ [security] HSTS present in production
+  ✓ [security] X-Powered-By is not leaked
+  ✓ [seo] /privacy-policy status 200
+  ✓ [seo] /privacy-policy is noindex
+  ✓ [seo] /terms-of-service status 200
+  ✓ [seo] /terms-of-service is noindex
+  ✓ [seo] /refund-policy status 200
+  ✓ [seo] /refund-policy is noindex
+  ✓ [seo] /aml-policy status 200
+  ✓ [seo] /aml-policy is noindex
+  ✓ [seo] /acceptable-use-policy status 200
+  ✓ [seo] /acceptable-use-policy is noindex
+  ✓ [seo] /cookie-policy status 200
+  ✓ [seo] /cookie-policy is noindex
+  ✓ [seo] /merchant-agreement status 200
+  ✓ [seo] /merchant-agreement is noindex
+  ✓ [seo] /login status 200
+  ✓ [seo] /login is noindex
+  ✓ [seo] /signup status 200
+  ✓ [seo] /signup is noindex
+  ✓ [seo] /verify status 200
+  ✓ [seo] /verify is noindex
+  ✓ [nav] desktop Pricing link navigates
+  ✓ [mobile] mobile menu control visible
+  ✓ [mobile] mobile menu opens
+  ✓ [mobile] mobile menu link visible
+  ✓ [mobile] mobile menu link navigates
+  ✓ [a11y-keyboard] keyboard focus moves through page
+  ✓ [errors] unknown route returns 404
+  ✓ [errors] branded 404 copy shown
+  ✓ [errors] 404 has a way home
+  ✓ [auth] unauthenticated /dashboard redirects to /login
+  ✓ [auth] empty login form is invalid
+  ✓ [auth] invalid email rejected by the browser
+  ✓ [a11y] no in-page dialog element needs a focus trap
+  ✓ [a11y] login error is announced via role=alert
+  ✓ [auth] valid credentials reach /dashboard
+  ✓ [dashboard] seeded payment order is visible
+  ✓ [dashboard] /dashboard status 200
+  ✓ [dashboard] /dashboard stayed authenticated
+  ✓ [dashboard] /dashboard noindex
+  ✓ [dashboard] /dashboard/payments status 200
+  ✓ [dashboard] /dashboard/payments stayed authenticated
+  ✓ [dashboard] /dashboard/payments noindex
+  ✓ [dashboard] /dashboard/refunds status 200
+  ✓ [dashboard] /dashboard/refunds stayed authenticated
+  ✓ [dashboard] /dashboard/refunds noindex
+  ✓ [dashboard] /dashboard/sweep status 200
+  ✓ [dashboard] /dashboard/sweep stayed authenticated
+  ✓ [dashboard] /dashboard/sweep noindex
+  ✓ [dashboard] /dashboard/wallets status 200
+  ✓ [dashboard] /dashboard/wallets stayed authenticated
+  ✓ [dashboard] /dashboard/wallets noindex
+  ✓ [dashboard] /dashboard/webhooks status 200
+  ✓ [dashboard] /dashboard/webhooks stayed authenticated
+  ✓ [dashboard] /dashboard/webhooks noindex
+  ✓ [dashboard] /dashboard/api-keys status 200
+  ✓ [dashboard] /dashboard/api-keys stayed authenticated
+  ✓ [dashboard] /dashboard/api-keys noindex
+  ✓ [dashboard] /dashboard/security status 200
+  ✓ [dashboard] /dashboard/security stayed authenticated
+  ✓ [dashboard] /dashboard/security noindex
+  ✓ [dashboard] refunds page shows an empty state
+  ✓ [auth] missing session cookie -> /login
+  ✓ [auth] logout control present
+  ✓ [auth] logout returns to /login
+  ✓ [responsive] / no horizontal overflow @320px
+  ✓ [responsive] /pricing no horizontal overflow @320px
+  ✓ [responsive] /docs no horizontal overflow @320px
+  ✓ [responsive] hamburger visible @320px
+  ✓ [responsive] / no horizontal overflow @360px
+  ✓ [responsive] /pricing no horizontal overflow @360px
+  ✓ [responsive] /docs no horizontal overflow @360px
+  ✓ [responsive] hamburger visible @360px
+  ✓ [responsive] / no horizontal overflow @390px
+  ✓ [responsive] /pricing no horizontal overflow @390px
+  ✓ [responsive] /docs no horizontal overflow @390px
+  ✓ [responsive] hamburger visible @390px
+  ✓ [responsive] / no horizontal overflow @414px
+  ✓ [responsive] /pricing no horizontal overflow @414px
+  ✓ [responsive] /docs no horizontal overflow @414px
+  ✓ [responsive] / no horizontal overflow @768px
+  ✓ [responsive] /pricing no horizontal overflow @768px
+  ✓ [responsive] /docs no horizontal overflow @768px
+  ✓ [responsive] / no horizontal overflow @1024px
+  ✓ [responsive] /pricing no horizontal overflow @1024px
+  ✓ [responsive] /docs no horizontal overflow @1024px
+  ✓ [responsive] desktop nav visible @1024px
+  ✓ [responsive] / no horizontal overflow @1440px
+  ✓ [responsive] /pricing no horizontal overflow @1440px
+  ✓ [responsive] /docs no horizontal overflow @1440px
+  ✓ [responsive] desktop nav visible @1440px
+  ✓ [responsive] / no horizontal overflow @1920px
+  ✓ [responsive] /pricing no horizontal overflow @1920px
+  ✓ [responsive] /docs no horizontal overflow @1920px
+  ✓ [responsive] desktop nav visible @1920px
+  ✓ [responsive] primary controls meet 24x24 target
+  ✓ [a11y] / serious/critical violations = 0
+  ✓ [a11y] / heading order never skips a level
+  ✓ [a11y] /pricing serious/critical violations = 0
+  ✓ [a11y] /pricing heading order never skips a level
+  ✓ [a11y] /about serious/critical violations = 0
+  ✓ [a11y] /about heading order never skips a level
+  ✓ [a11y] /security serious/critical violations = 0
+  ✓ [a11y] /security heading order never skips a level
+  ✓ [a11y] /currencies serious/critical violations = 0
+  ✓ [a11y] /currencies heading order never skips a level
+  ✓ [a11y] /integrations serious/critical violations = 0
+  ✓ [a11y] /integrations heading order never skips a level
+  ✓ [a11y] /developers serious/critical violations = 0
+  ✓ [a11y] /developers heading order never skips a level
+  ✓ [a11y] /changelog serious/critical violations = 0
+  ✓ [a11y] /changelog heading order never skips a level
+  ✓ [a11y] /status serious/critical violations = 0
+  ✓ [a11y] /status heading order never skips a level
+  ✓ [a11y] /docs serious/critical violations = 0
+  ✓ [a11y] /docs heading order never skips a level
+  ✓ [a11y] /support serious/critical violations = 0
+  ✓ [a11y] /support heading order never skips a level
+  ✓ [a11y] /contact serious/critical violations = 0
+  ✓ [a11y] /contact heading order never skips a level
+  ✓ [a11y] /blog serious/critical violations = 0
+  ✓ [a11y] /blog heading order never skips a level
+  ✓ [a11y] /blog/e2e-synthetic-article serious/critical violations = 0
+  ✓ [a11y] /blog/e2e-synthetic-article heading order never skips a level
+  ✓ [a11y] /verify serious/critical violations = 0
+  ✓ [a11y] /verify heading order never skips a level
+  ✓ [a11y] /login serious/critical violations = 0
+  ✓ [a11y] /login heading order never skips a level
+  ✓ [console] no uncaught console errors
+  ✓ [console] no failed network requests
+  ✓ [console] no unexpected 4xx/5xx responses
+  ✓ [security] no CSP violations while browsing
+
+[e2e] 218/218 browser assertions passed
