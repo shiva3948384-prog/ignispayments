@@ -21,6 +21,7 @@ const suites = [
   "scripts/audit/currency-matrix.ts",
   "scripts/audit/changenow-simulation.ts",
   "scripts/audit/changenow-lifecycle.ts",
+  "scripts/audit/multi-currency-gate.ts",
   "scripts/audit/accounting-integrity.ts",
   "scripts/audit/auto-withdrawal-race.ts",
   "scripts/audit/refund-race.ts",

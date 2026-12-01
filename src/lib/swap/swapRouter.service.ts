@@ -347,12 +347,22 @@ export class SwapRouterService {
       : ((data as Record<string, unknown>).currencies as unknown[]) ?? [];
     return rows.map((r) => {
       const o = (r ?? {}) as Record<string, unknown>;
+      // Availability must fail CLOSED: only an explicit boolean true (or an
+      // absent field) counts as available. String statuses such as
+      // "maintenance"/"disabled" are NOT availability.
+      const status = typeof o.available === "string" ? o.available.toLowerCase() : undefined;
+      const available =
+        o.isAvailable !== false &&
+        o.available !== false &&
+        status !== "maintenance" &&
+        status !== "disabled" &&
+        status !== "unavailable";
       return {
         ticker: pickString(o, "ticker") ?? "",
         name: pickString(o, "name") ?? "",
         network: pickString(o, "network") ?? "",
         isFiat: o.isFiat === true,
-        available: o.isAvailable !== false && o.available !== false,
+        available,
         decimals: typeof o.decimals === "number" ? o.decimals : undefined,
         contract: pickString(o, "tokenContract", "contract"),
       };
