@@ -33,6 +33,7 @@ const tests = [
   "scripts/fee-engine-test.ts",
   "scripts/payouts-test.ts",
   "scripts/swap-router-test.ts",
+  "scripts/catalogue-test.ts",
 ];
 
 const results = [];
