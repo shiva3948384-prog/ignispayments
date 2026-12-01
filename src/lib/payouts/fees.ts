@@ -1,8 +1,8 @@
 // PROPOSED — payout fee & estimate engine (Part 1B). NOT wired.
 //
 // Produces the exact, itemised "what will this batch cost" receipt BEFORE any
-// money moves: principal + flat fee (₹10 / $0.12 per recipient) + live network
-// gas + (cross-currency only) swap-partner fee and third-party liquidity.
+// money moves: principal + flat fee (₹10 per recipient at quote-time FX) + live
+// network gas + (cross-currency only) swap-partner fee and third-party liquidity.
 // No spread is ever hidden inside a rate.
 
 import { parseUnits } from "../units";
@@ -19,6 +19,10 @@ import type {
   PayoutFeeLine,
   PayoutRecipientInput,
 } from "./types";
+
+// Re-export the canonical ₹10/recipient constant so callers (and the Round 3
+// audit harness) assert against one source of truth rather than a copy.
+export { PAYOUT_FLAT_FEE_INR_PAISE };
 
 export const MAX_PAYOUT_RECIPIENTS = 500;
 

@@ -1,0 +1,31 @@
+{
+  "tables": [
+    "audit_account",
+    "audit_journal_entry",
+    "audit_journal_line",
+    "audit_balance",
+    "audit_withdrawal",
+    "audit_refundable",
+    "audit_refund",
+    "audit_auto_payout_run",
+    "audit_payout_batch",
+    "audit_payout_item",
+    "audit_payout_job",
+    "audit_webhook_event",
+    "audit_provider_op",
+    "audit_operator_float",
+    "audit_operator_forward"
+  ],
+  "accounts": 14,
+  "journalEntries": 45,
+  "journalLines": 88,
+  "payoutBatches": 9,
+  "payoutItems": 926,
+  "withdrawals": 3,
+  "refunds": 3,
+  "webhookEvents": 2,
+  "operatorForwards": 3,
+  "operatorSurplusMinor": "10000",
+  "trialBalanceOk": true,
+  "reconciliationOk": true
+}

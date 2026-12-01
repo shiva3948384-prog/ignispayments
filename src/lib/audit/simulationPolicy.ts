@@ -27,6 +27,18 @@ export const GATEWAY_BPS = 30n;
 export const SWAP_PARTNER_BPS = 30n;
 /** ₹699/month, PROVISIONAL (operator must confirm before activation). */
 export const PRO_MONTHLY_FEE_INR_PAISE = 69_900n;
+/** The ₹699 figure is explicitly awaiting operator confirmation. */
+export const PRO_MONTHLY_FEE_PROVISIONAL = true;
+
+/**
+ * Tax is NOT determined. GST/TDS/VAT stay unverified until a qualified
+ * professional rules on them. Do not replace these strings with rates.
+ */
+export const TAX_POLICY = {
+  gst: "TAX_POLICY_UNVERIFIED",
+  tds: "TAX_POLICY_UNVERIFIED",
+  vat: "TAX_POLICY_UNVERIFIED",
+} as const;
 /** ₹10 per payout recipient. */
 export const PAYOUT_FLAT_FEE_INR_PAISE = 1_000n;
 
