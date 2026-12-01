@@ -1,0 +1,3884 @@
+{
+  "generatedAt": "2026-12-01T17:37:08.943Z",
+  "source": "https://api.changenow.io/v2/exchange/currencies?active=true&flow=standard",
+  "settlement": "USDT.BEP20",
+  "totalRows": 868,
+  "fiatRows": 94,
+  "assets": [
+    {
+      "ticker": "2z",
+      "name": "DoubleZero",
+      "network": "sol"
+    },
+    {
+      "ticker": "4",
+      "name": "4",
+      "network": "bsc"
+    },
+    {
+      "ticker": "5pt",
+      "name": "Five Pillars Token",
+      "network": "bsc"
+    },
+    {
+      "ticker": "a8",
+      "name": "Ancient8",
+      "network": "eth"
+    },
+    {
+      "ticker": "aapl",
+      "name": "Apple Tokenized Stock (Robinhood)",
+      "network": "hood"
+    },
+    {
+      "ticker": "aave",
+      "name": "Aave",
+      "network": "eth"
+    },
+    {
+      "ticker": "abyss",
+      "name": "Abyss",
+      "network": "eth"
+    },
+    {
+      "ticker": "ach",
+      "name": "Alchemy Pay (Binance Smart Chain)",
+      "network": "bsc"
+    },
+    {
+      "ticker": "ach",
+      "name": "ACH",
+      "network": "eth"
+    },
+    {
+      "ticker": "acn",
+      "name": "AITECH Cloud Network",
+      "network": "eth"
+    },
+    {
+      "ticker": "acs",
+      "name": "Access Protocol",
+      "network": "sol"
+    },
+    {
+      "ticker": "act",
+      "name": "Act I : The AI Prophecy",
+      "network": "sol"
+    },
+    {
+      "ticker": "acx",
+      "name": "Across Protocol",
+      "network": "eth"
+    },
+    {
+      "ticker": "ada",
+      "name": "Cardano",
+      "network": "ada"
+    },
+    {
+      "ticker": "ada",
+      "name": "Cardano (Binance Smart Chain)",
+      "network": "bsc"
+    },
+    {
+      "ticker": "adx",
+      "name": "Ambire AdEx (Binance Smart Chain)",
+      "network": "bsc"
+    },
+    {
+      "ticker": "adx",
+      "name": "Ambire AdEx",
+      "network": "eth"
+    },
+    {
+      "ticker": "aeon",
+      "name": "AEON",
+      "network": "bsc"
+    },
+    {
+      "ticker": "aero",
+      "name": "Aerodrome Finance",
+      "network": "base"
+    },
+    {
+      "ticker": "aevo",
+      "name": "AEVO",
+      "network": "eth"
+    },
+    {
+      "ticker": "ain",
+      "name": "Infinity Ground",
+      "network": "bsc"
+    },
+    {
+      "ticker": "aioz",
+      "name": "AIOZ Network",
+      "network": "bsc"
+    },
+    {
+      "ticker": "aixbt",
+      "name": "aixbt by Virtuals",
+      "network": "base"
+    },
+    {
+      "ticker": "akt",
+      "name": "Akash Network",
+      "network": "akt"
+    },
+    {
+      "ticker": "alch",
+      "name": "Alchemist AI",
+      "network": "sol"
+    },
+    {
+      "ticker": "algo",
+      "name": "Algorand",
+      "network": "algo"
+    },
+    {
+      "ticker": "ali",
+      "name": "Artificial Liquid Intelligence (Ethereum)",
+      "network": "eth"
+    },
+    {
+      "ticker": "alice",
+      "name": "MyNeighborAlice (Binance Smart Chain)",
+      "network": "bsc"
+    },
+    {
+      "ticker": "alice",
+      "name": "MyNeighborAlice",
+      "network": "eth"
+    },
+    {
+      "ticker": "alpaca",
+      "name": "ALPACA",
+      "network": "bsc"
+    },
+    {
+      "ticker": "alu",
+      "name": "Altura",
+      "network": "bsc"
+    },
+    {
+      "ticker": "amznon",
+      "name": "Amazon Tokenized Stock (Ondo)",
+      "network": "eth"
+    },
+    {
+      "ticker": "amznx",
+      "name": "Amazon tokenized stock (xStock)",
+      "network": "sol"
+    },
+    {
+      "ticker": "andy",
+      "name": "ANDY (Ethereum)",
+      "network": "eth"
+    },
+    {
+      "ticker": "anime",
+      "name": "Animecoin (Ethereum)",
+      "network": "eth"
+    },
+    {
+      "ticker": "ant",
+      "name": "Anthropic (Robinhood)",
+      "network": "hood"
+    },
+    {
+      "ticker": "antx",
+      "name": "Anthropic tokenized stock (xStock)",
+      "network": "sol"
+    },
+    {
+      "ticker": "aol",
+      "name": "AOL (America Online)",
+      "network": "sol"
+    },
+    {
+      "ticker": "api3",
+      "name": "api3",
+      "network": "eth"
+    },
+    {
+      "ticker": "apt",
+      "name": "Aptos",
+      "network": "apt"
+    },
+    {
+      "ticker": "apu",
+      "name": "Apu Apustaja",
+      "network": "eth"
+    },
+    {
+      "ticker": "aquagoat",
+      "name": "AquaGoat.Finance",
+      "network": "bsc"
+    },
+    {
+      "ticker": "arb",
+      "name": "Arbitrum",
+      "network": "arbitrum"
+    },
+    {
+      "ticker": "arb",
+      "name": "Arbitrum (ERC20)",
+      "network": "eth"
+    },
+    {
+      "ticker": "arbusdce",
+      "name": "USD Coin Bridged (Arbitrum One)",
+      "network": "arbitrum"
+    },
+    {
+      "ticker": "aria",
+      "name": "AriaAI",
+      "network": "bsc"
+    },
+    {
+      "ticker": "arkm",
+      "name": "Arkham",
+      "network": "eth"
+    },
+    {
+      "ticker": "arpa",
+      "name": "ARPA (Binance Smart Chain)",
+      "network": "bsc"
+    },
+    {
+      "ticker": "arpa",
+      "name": "ARPA Chain",
+      "network": "eth"
+    },
+    {
+      "ticker": "arx",
+      "name": "Arcium",
+      "network": "sol"
+    },
+    {
+      "ticker": "aster",
+      "name": "Aster",
+      "network": "bsc"
+    },
+    {
+      "ticker": "ath",
+      "name": "Aethir",
+      "network": "eth"
+    },
+    {
+      "ticker": "atlas",
+      "name": "Star Atlas",
+      "network": "sol"
+    },
+    {
+      "ticker": "auction",
+      "name": "Bounce Governance Token (ERC20)",
+      "network": "eth"
+    },
+    {
+      "ticker": "aurora",
+      "name": "Aurora",
+      "network": "eth"
+    },
+    {
+      "ticker": "ava2",
+      "name": "AVA (ERC20)",
+      "network": "eth"
+    },
+    {
+      "ticker": "avax",
+      "name": "Avalanche (Binance Smart Chain)",
+      "network": "bsc"
+    },
+    {
+      "ticker": "avax",
+      "name": "Avalanche (C-Chain)",
+      "network": "cchain"
+    },
+    {
+      "ticker": "avax",
+      "name": "Avalanche",
+      "network": "xchain"
+    },
+    {
+      "ticker": "avnt",
+      "name": "Avantis",
+      "network": "base"
+    },
+    {
+      "ticker": "awc",
+      "name": "Atomic Wallet Coin (BEP20)",
+      "network": "bsc"
+    },
+    {
+      "ticker": "awe",
+      "name": "AWE Network",
+      "network": "base"
+    },
+    {
+      "ticker": "axis",
+      "name": "Axis Robotics (Base)",
+      "network": "base"
+    },
+    {
+      "ticker": "axs",
+      "name": "Axie Infinity",
+      "network": "eth"
+    },
+    {
+      "ticker": "aztec",
+      "name": "Aztec (Ethereum)",
+      "network": "eth"
+    },
+    {
+      "ticker": "b",
+      "name": "BUILDon",
+      "network": "bsc"
+    },
+    {
+      "ticker": "b2",
+      "name": "BSquared Network",
+      "network": "bsc"
+    },
+    {
+      "ticker": "baby",
+      "name": "Babylon",
+      "network": "baby"
+    },
+    {
+      "ticker": "babydoge",
+      "name": "Baby Doge Coin",
+      "network": "bsc"
+    },
+    {
+      "ticker": "bad",
+      "name": "Bad Idea AI",
+      "network": "eth"
+    },
+    {
+      "ticker": "badger",
+      "name": "Badger DAO",
+      "network": "eth"
+    },
+    {
+      "ticker": "bam",
+      "name": "Bambi",
+      "network": "eth"
+    },
+    {
+      "ticker": "ban",
+      "name": "Comedian",
+      "network": "sol"
+    },
+    {
+      "ticker": "banana",
+      "name": "Banana Gun",
+      "network": "eth"
+    },
+    {
+      "ticker": "bananas31",
+      "name": "Banana For Scale",
+      "network": "bsc"
+    },
+    {
+      "ticker": "band",
+      "name": "Band (Mainnet)",
+      "network": "band"
+    },
+    {
+      "ticker": "band",
+      "name": "Band Protocol (Binance Smart Chain)",
+      "network": "bsc"
+    },
+    {
+      "ticker": "band",
+      "name": "Band (ERC20)",
+      "network": "eth"
+    },
+    {
+      "ticker": "bank",
+      "name": "Lorenzo Protocol",
+      "network": "bsc"
+    },
+    {
+      "ticker": "bard",
+      "name": "Lombard (Ethereum)",
+      "network": "eth"
+    },
+    {
+      "ticker": "bas",
+      "name": "BNB Attestation Service",
+      "network": "bsc"
+    },
+    {
+      "ticker": "based",
+      "name": "Based (Ethereum)",
+      "network": "eth"
+    },
+    {
+      "ticker": "bat",
+      "name": "Basic Attention Token (Binance Smart Chain)",
+      "network": "bsc"
+    },
+    {
+      "ticker": "bat",
+      "name": "Basic Attention Token",
+      "network": "eth"
+    },
+    {
+      "ticker": "bazed",
+      "name": "Bazed Games",
+      "network": "eth"
+    },
+    {
+      "ticker": "bch",
+      "name": "Bitcoin Cash",
+      "network": "bch"
+    },
+    {
+      "ticker": "bch",
+      "name": "Bitcoin Cash (Binance Smart Chain)",
+      "network": "bsc"
+    },
+    {
+      "ticker": "beamx",
+      "name": "Beam (Binance Smart Chain)",
+      "network": "bsc"
+    },
+    {
+      "ticker": "beat",
+      "name": "Audiera",
+      "network": "bsc"
+    },
+    {
+      "ticker": "befi",
+      "name": "BeFi Labs",
+      "network": "eth"
+    },
+    {
+      "ticker": "belt",
+      "name": "BELT",
+      "network": "bsc"
+    },
+    {
+      "ticker": "bera",
+      "name": "Berachain",
+      "network": "bera"
+    },
+    {
+      "ticker": "bft",
+      "name": "BnkToTheFuture",
+      "network": "eth"
+    },
+    {
+      "ticker": "bgb",
+      "name": "Bitget Token",
+      "network": "eth"
+    },
+    {
+      "ticker": "bgsc",
+      "name": "BugsCoin",
+      "network": "bsc"
+    },
+    {
+      "ticker": "bifi",
+      "name": "Beefy (Ethereum)",
+      "network": "eth"
+    },
+    {
+      "ticker": "bill",
+      "name": "Billions Network (Ethereum)",
+      "network": "eth"
+    },
+    {
+      "ticker": "bin",
+      "name": "Binemon",
+      "network": "bsc"
+    },
+    {
+      "ticker": "bio",
+      "name": "Bio Protocol",
+      "network": "eth"
+    },
+    {
+      "ticker": "bio",
+      "name": "Bio Protocol (Solana)",
+      "network": "sol"
+    },
+    {
+      "ticker": "birb",
+      "name": "Moonbirds",
+      "network": "sol"
+    },
+    {
+      "ticker": "blend",
+      "name": "Fluent",
+      "network": "eth"
+    },
+    {
+      "ticker": "blur",
+      "name": "Blur",
+      "network": "eth"
+    },
+    {
+      "ticker": "blz",
+      "name": "Bluzelle",
+      "network": "eth"
+    },
+    {
+      "ticker": "bmt",
+      "name": "Bubblemaps",
+      "network": "sol"
+    },
+    {
+      "ticker": "bnb",
+      "name": "BNB Smart Chain",
+      "network": "bsc"
+    },
+    {
+      "ticker": "bob",
+      "name": "BOB",
+      "network": "eth"
+    },
+    {
+      "ticker": "bobaerc20",
+      "name": "Boba Cat",
+      "network": "eth"
+    },
+    {
+      "ticker": "bome",
+      "name": "BOOK OF MEME",
+      "network": "sol"
+    },
+    {
+      "ticker": "bond",
+      "name": "BarnBridge",
+      "network": "eth"
+    },
+    {
+      "ticker": "bonk",
+      "name": "Bonk",
+      "network": "sol"
+    },
+    {
+      "ticker": "boson",
+      "name": "Boson Protocol",
+      "network": "eth"
+    },
+    {
+      "ticker": "br",
+      "name": "Bedrock",
+      "network": "bsc"
+    },
+    {
+      "ticker": "brett",
+      "name": "Brett (Based)",
+      "network": "base"
+    },
+    {
+      "ticker": "brev",
+      "name": "Brevis",
+      "network": "eth"
+    },
+    {
+      "ticker": "brise",
+      "name": "Bitrise Token",
+      "network": "bsc"
+    },
+    {
+      "ticker": "broccoli",
+      "name": "CZ'S Dog",
+      "network": "bsc"
+    },
+    {
+      "ticker": "bsb",
+      "name": "Block Street (Ethereum)",
+      "network": "eth"
+    },
+    {
+      "ticker": "bsv",
+      "name": "Bitcoin SV",
+      "network": "bsv"
+    },
+    {
+      "ticker": "btc",
+      "name": "Bitcoin",
+      "network": "btc"
+    },
+    {
+      "ticker": "btcb",
+      "name": "Bitcoin BEP2",
+      "network": "bsc"
+    },
+    {
+      "ticker": "btcst",
+      "name": "Bitcoin Standard Hashrate Token",
+      "network": "bsc"
+    },
+    {
+      "ticker": "btt",
+      "name": "BitTorrent (Binance Smart Chain)",
+      "network": "bsc"
+    },
+    {
+      "ticker": "bttc",
+      "name": "BitTorrent-New (ERC20)",
+      "network": "eth"
+    },
+    {
+      "ticker": "btw",
+      "name": "Bitway",
+      "network": "bsc"
+    },
+    {
+      "ticker": "bunny",
+      "name": "Pancake Bunny",
+      "network": "bsc"
+    },
+    {
+      "ticker": "busd",
+      "name": "Binance USD",
+      "network": "bsc"
+    },
+    {
+      "ticker": "buzz",
+      "name": "Hive AI",
+      "network": "sol"
+    },
+    {
+      "ticker": "c",
+      "name": "Chainbase",
+      "network": "base"
+    },
+    {
+      "ticker": "c98",
+      "name": "C98",
+      "network": "bsc"
+    },
+    {
+      "ticker": "cake",
+      "name": "PancakeSwap (BSC)",
+      "network": "bsc"
+    },
+    {
+      "ticker": "camp",
+      "name": "Camp Network",
+      "network": "eth"
+    },
+    {
+      "ticker": "cap",
+      "name": "Cap",
+      "network": "eth"
+    },
+    {
+      "ticker": "caps",
+      "name": "CAPS",
+      "network": "bsc"
+    },
+    {
+      "ticker": "cards",
+      "name": "Collector Crypt",
+      "network": "sol"
+    },
+    {
+      "ticker": "carv",
+      "name": "CARV",
+      "network": "base"
+    },
+    {
+      "ticker": "cashcat",
+      "name": "Cash Cat",
+      "network": "hood"
+    },
+    {
+      "ticker": "cat",
+      "name": "Simon's Cat",
+      "network": "bsc"
+    },
+    {
+      "ticker": "cel",
+      "name": "Celsius",
+      "network": "eth"
+    },
+    {
+      "ticker": "cell",
+      "name": "Cellframe",
+      "network": "eth"
+    },
+    {
+      "ticker": "celo",
+      "name": "Celo",
+      "network": "celo"
+    },
+    {
+      "ticker": "celr",
+      "name": "Celer Network",
+      "network": "eth"
+    },
+    {
+      "ticker": "cfg",
+      "name": "Centrifuge (Ethereum)",
+      "network": "eth"
+    },
+    {
+      "ticker": "cgpt",
+      "name": "ChainGPT (Binance Smart Chain)",
+      "network": "bsc"
+    },
+    {
+      "ticker": "cheems",
+      "name": "Cheems",
+      "network": "bsc"
+    },
+    {
+      "ticker": "chip",
+      "name": "USD.AI",
+      "network": "arbitrum"
+    },
+    {
+      "ticker": "chz",
+      "name": "Chiliz (ERC20)",
+      "network": "eth"
+    },
+    {
+      "ticker": "clanker",
+      "name": "tokenbot",
+      "network": "base"
+    },
+    {
+      "ticker": "coai",
+      "name": "ChainOpera AI",
+      "network": "bsc"
+    },
+    {
+      "ticker": "comp",
+      "name": "Compound",
+      "network": "eth"
+    },
+    {
+      "ticker": "cookie",
+      "name": "Cookie DAO (Binance Smart Chain)",
+      "network": "bsc"
+    },
+    {
+      "ticker": "copi",
+      "name": "Cornucopias",
+      "network": "bsc"
+    },
+    {
+      "ticker": "core",
+      "name": "сVault.finance",
+      "network": "eth"
+    },
+    {
+      "ticker": "cosa",
+      "name": "Cosanta",
+      "network": "bsc"
+    },
+    {
+      "ticker": "cow",
+      "name": "CoW Protocol",
+      "network": "eth"
+    },
+    {
+      "ticker": "crclx",
+      "name": "Circle tokenized stock (xStock)",
+      "network": "sol"
+    },
+    {
+      "ticker": "cro",
+      "name": "Cronos (ERC20)",
+      "network": "eth"
+    },
+    {
+      "ticker": "cross",
+      "name": "CROSS",
+      "network": "bsc"
+    },
+    {
+      "ticker": "crv",
+      "name": "Curve DAO Token (Arbitrum One)",
+      "network": "arbitrum"
+    },
+    {
+      "ticker": "crv",
+      "name": "Curve DAO Token",
+      "network": "eth"
+    },
+    {
+      "ticker": "crv",
+      "name": "Curve DAO Token (Polygon)",
+      "network": "matic"
+    },
+    {
+      "ticker": "cspr",
+      "name": "Casper (Mainnet)",
+      "network": "cspr"
+    },
+    {
+      "ticker": "ctc",
+      "name": "Creditcoin (ERC20)",
+      "network": "eth"
+    },
+    {
+      "ticker": "ctsi",
+      "name": "Cartesi",
+      "network": "eth"
+    },
+    {
+      "ticker": "cult",
+      "name": "Cult DAO",
+      "network": "eth"
+    },
+    {
+      "ticker": "cvx",
+      "name": "Convex Finance",
+      "network": "eth"
+    },
+    {
+      "ticker": "cxt",
+      "name": "Covalent X Token",
+      "network": "eth"
+    },
+    {
+      "ticker": "cyber",
+      "name": "CyberConnect",
+      "network": "eth"
+    },
+    {
+      "ticker": "cys",
+      "name": "Cysic",
+      "network": "bsc"
+    },
+    {
+      "ticker": "dai",
+      "name": "Dai (Arbitrum One)",
+      "network": "arbitrum"
+    },
+    {
+      "ticker": "dai",
+      "name": "Dai (Binance Smart Chain)",
+      "network": "bsc"
+    },
+    {
+      "ticker": "dai",
+      "name": "Dai",
+      "network": "eth"
+    },
+    {
+      "ticker": "dai",
+      "name": "DAI",
+      "network": "matic"
+    },
+    {
+      "ticker": "dai",
+      "name": "Dai (Optimism)",
+      "network": "op"
+    },
+    {
+      "ticker": "dao",
+      "name": "DAO Maker",
+      "network": "eth"
+    },
+    {
+      "ticker": "dar",
+      "name": "Mines of Dalarnia",
+      "network": "bsc"
+    },
+    {
+      "ticker": "dash",
+      "name": "Dash",
+      "network": "dash"
+    },
+    {
+      "ticker": "dbr",
+      "name": "deBridge",
+      "network": "sol"
+    },
+    {
+      "ticker": "debit",
+      "name": "Teller",
+      "network": "bsc"
+    },
+    {
+      "ticker": "deep",
+      "name": "DeepBook Protocol",
+      "network": "sui"
+    },
+    {
+      "ticker": "degen",
+      "name": "Degen",
+      "network": "base"
+    },
+    {
+      "ticker": "dent",
+      "name": "Dent",
+      "network": "eth"
+    },
+    {
+      "ticker": "dep",
+      "name": "DEAPcoin",
+      "network": "eth"
+    },
+    {
+      "ticker": "dexe",
+      "name": "DeXe (Binance Smart Chain)",
+      "network": "bsc"
+    },
+    {
+      "ticker": "dexe",
+      "name": "DeXe",
+      "network": "eth"
+    },
+    {
+      "ticker": "dgai",
+      "name": "DGrid AI",
+      "network": "bsc"
+    },
+    {
+      "ticker": "dgb",
+      "name": "DigiByte",
+      "network": "dgb"
+    },
+    {
+      "ticker": "dgmoon",
+      "name": "DogeMoon",
+      "network": "bsc"
+    },
+    {
+      "ticker": "dia",
+      "name": "DIA (Binance Smart Chain)",
+      "network": "bsc"
+    },
+    {
+      "ticker": "dia",
+      "name": "DIA",
+      "network": "eth"
+    },
+    {
+      "ticker": "divi",
+      "name": "DIVI",
+      "network": "eth"
+    },
+    {
+      "ticker": "dna",
+      "name": "NeoSoul",
+      "network": "bsc"
+    },
+    {
+      "ticker": "dobo",
+      "name": "Dogebonk",
+      "network": "bsc"
+    },
+    {
+      "ticker": "doge",
+      "name": "Dogecoin (Binance Smart Chain)",
+      "network": "bsc"
+    },
+    {
+      "ticker": "doge",
+      "name": "Dogecoin",
+      "network": "doge"
+    },
+    {
+      "ticker": "doge",
+      "name": "Department Of Government Efficiency",
+      "network": "eth"
+    },
+    {
+      "ticker": "donkey",
+      "name": "Donkey (DONKEY_BSC_MEME)",
+      "network": "bsc"
+    },
+    {
+      "ticker": "dood",
+      "name": "Doodles",
+      "network": "sol"
+    },
+    {
+      "ticker": "dot",
+      "name": "Polkadot AssetHub",
+      "network": "assethub"
+    },
+    {
+      "ticker": "dot",
+      "name": "Polkadot (Binance Smart Chain)",
+      "network": "bsc"
+    },
+    {
+      "ticker": "dpi",
+      "name": "DeFi Pulse Index",
+      "network": "eth"
+    },
+    {
+      "ticker": "drift",
+      "name": "Drift",
+      "network": "sol"
+    },
+    {
+      "ticker": "dsync",
+      "name": "Destra Network",
+      "network": "eth"
+    },
+    {
+      "ticker": "dusk",
+      "name": "Dusk Network",
+      "network": "eth"
+    },
+    {
+      "ticker": "eden",
+      "name": "OpenEden (Ethereum)",
+      "network": "eth"
+    },
+    {
+      "ticker": "edge",
+      "name": "edgeX",
+      "network": "eth"
+    },
+    {
+      "ticker": "edu",
+      "name": "Open Campus",
+      "network": "bsc"
+    },
+    {
+      "ticker": "egld",
+      "name": "MultiversX (Binance Smart Chain)",
+      "network": "bsc"
+    },
+    {
+      "ticker": "egld",
+      "name": "MultiversX",
+      "network": "egld"
+    },
+    {
+      "ticker": "eigen",
+      "name": "EigenLayer",
+      "network": "eth"
+    },
+    {
+      "ticker": "ela",
+      "name": "Elastos (ERC20)",
+      "network": "eth"
+    },
+    {
+      "ticker": "elf",
+      "name": "aelf",
+      "network": "eth"
+    },
+    {
+      "ticker": "elizaos",
+      "name": "elizaOS",
+      "network": "sol"
+    },
+    {
+      "ticker": "elon",
+      "name": "Dogelon Mars",
+      "network": "eth"
+    },
+    {
+      "ticker": "ens",
+      "name": "Ethereum Name Service",
+      "network": "eth"
+    },
+    {
+      "ticker": "enso",
+      "name": "Enso (Ethereum)",
+      "network": "eth"
+    },
+    {
+      "ticker": "epic",
+      "name": "Epic Chain",
+      "network": "eth"
+    },
+    {
+      "ticker": "eps",
+      "name": "Ellipsis",
+      "network": "bsc"
+    },
+    {
+      "ticker": "era",
+      "name": "Caldera (Ethereum)",
+      "network": "eth"
+    },
+    {
+      "ticker": "ern",
+      "name": "Ethernity",
+      "network": "eth"
+    },
+    {
+      "ticker": "ese",
+      "name": "Eesee",
+      "network": "eth"
+    },
+    {
+      "ticker": "esp",
+      "name": "Espresso",
+      "network": "eth"
+    },
+    {
+      "ticker": "etc",
+      "name": "Ethereum Classic (Binance Smart Chain)",
+      "network": "bsc"
+    },
+    {
+      "ticker": "etc",
+      "name": "Ethereum Classic",
+      "network": "etc"
+    },
+    {
+      "ticker": "eth",
+      "name": "Ethereum (Arbitrum)",
+      "network": "arbitrum"
+    },
+    {
+      "ticker": "eth",
+      "name": "Ethereum (Base)",
+      "network": "base"
+    },
+    {
+      "ticker": "eth",
+      "name": "Ethereum (Binance Smart Chain)",
+      "network": "bsc"
+    },
+    {
+      "ticker": "eth",
+      "name": "Ethereum",
+      "network": "eth"
+    },
+    {
+      "ticker": "eth",
+      "name": "Ethereum (Robinhood)",
+      "network": "hood"
+    },
+    {
+      "ticker": "eth",
+      "name": "Ethereum (Linea)",
+      "network": "lna"
+    },
+    {
+      "ticker": "eth",
+      "name": "Ethereum (Optimism)",
+      "network": "op"
+    },
+    {
+      "ticker": "eth",
+      "name": "Ethereum (Starknet)",
+      "network": "strk"
+    },
+    {
+      "ticker": "eth",
+      "name": "Ethereum (ZkSync Era)",
+      "network": "zksync"
+    },
+    {
+      "ticker": "eul",
+      "name": "Euler",
+      "network": "eth"
+    },
+    {
+      "ticker": "eurc",
+      "name": "EURC",
+      "network": "eth"
+    },
+    {
+      "ticker": "eurc",
+      "name": "EURC (Solana)",
+      "network": "sol"
+    },
+    {
+      "ticker": "eurcv",
+      "name": "EUR CoinVertible",
+      "network": "eth"
+    },
+    {
+      "ticker": "eurq",
+      "name": "Quantoz EURQ",
+      "network": "eth"
+    },
+    {
+      "ticker": "evaa",
+      "name": "EVAA Protocol",
+      "network": "bsc"
+    },
+    {
+      "ticker": "f",
+      "name": "SynFutures (Base)",
+      "network": "base"
+    },
+    {
+      "ticker": "f",
+      "name": "SynFutures (Ethereum)",
+      "network": "eth"
+    },
+    {
+      "ticker": "farm",
+      "name": "Harvest Finance",
+      "network": "eth"
+    },
+    {
+      "ticker": "fartcoin",
+      "name": "Fartcoin",
+      "network": "sol"
+    },
+    {
+      "ticker": "fdusd",
+      "name": "First Digital USD",
+      "network": "eth"
+    },
+    {
+      "ticker": "fet",
+      "name": "Fetch",
+      "network": "eth"
+    },
+    {
+      "ticker": "fet",
+      "name": "Fetch (Mainnet)",
+      "network": "fet"
+    },
+    {
+      "ticker": "ff",
+      "name": "Falcon Finance (Ethereum)",
+      "network": "eth"
+    },
+    {
+      "ticker": "fida",
+      "name": "Bonfida",
+      "network": "sol"
+    },
+    {
+      "ticker": "fil",
+      "name": "Filecoin (Binance Smart Chain)",
+      "network": "bsc"
+    },
+    {
+      "ticker": "fil",
+      "name": "Filecoin",
+      "network": "fil"
+    },
+    {
+      "ticker": "flock",
+      "name": "FLock.io",
+      "network": "base"
+    },
+    {
+      "ticker": "floki",
+      "name": "Floki Inu (Binance Smart Chain)",
+      "network": "bsc"
+    },
+    {
+      "ticker": "floki",
+      "name": "Floki Inu (ERC20)",
+      "network": "eth"
+    },
+    {
+      "ticker": "flr",
+      "name": "Flare",
+      "network": "flr"
+    },
+    {
+      "ticker": "fluf",
+      "name": "Fluffy Coin",
+      "network": "bsc"
+    },
+    {
+      "ticker": "fort",
+      "name": "Forta",
+      "network": "eth"
+    },
+    {
+      "ticker": "fox",
+      "name": "Shapeshift FOX Token",
+      "network": "eth"
+    },
+    {
+      "ticker": "frax",
+      "name": "frax",
+      "network": "eth"
+    },
+    {
+      "ticker": "fred",
+      "name": "First Convicted Raccon Fred",
+      "network": "sol"
+    },
+    {
+      "ticker": "fuel",
+      "name": "Fuel Network",
+      "network": "eth"
+    },
+    {
+      "ticker": "fun",
+      "name": "Sport.Fun",
+      "network": "base"
+    },
+    {
+      "ticker": "fwc",
+      "name": "QATAR 2022 TOKEN",
+      "network": "bsc"
+    },
+    {
+      "ticker": "g",
+      "name": "Gravity",
+      "network": "eth"
+    },
+    {
+      "ticker": "gafa",
+      "name": "Gafa",
+      "network": "bsc"
+    },
+    {
+      "ticker": "gafi",
+      "name": "GameFi.org",
+      "network": "bsc"
+    },
+    {
+      "ticker": "gala",
+      "name": "Gala (ERC20)",
+      "network": "eth"
+    },
+    {
+      "ticker": "gari",
+      "name": "Gari Network",
+      "network": "sol"
+    },
+    {
+      "ticker": "genius",
+      "name": "Genius Terminal",
+      "network": "bsc"
+    },
+    {
+      "ticker": "geth",
+      "name": "Guarded Ether (ERC20)",
+      "network": "eth"
+    },
+    {
+      "ticker": "ghx",
+      "name": "GamerCoin",
+      "network": "eth"
+    },
+    {
+      "ticker": "giga",
+      "name": "Gigachad",
+      "network": "sol"
+    },
+    {
+      "ticker": "giggle",
+      "name": "Giggle Fund",
+      "network": "bsc"
+    },
+    {
+      "ticker": "glm",
+      "name": "Golem",
+      "network": "eth"
+    },
+    {
+      "ticker": "gmt",
+      "name": "stepn",
+      "network": "bsc"
+    },
+    {
+      "ticker": "gmt",
+      "name": "STEPN (Solana)",
+      "network": "sol"
+    },
+    {
+      "ticker": "gmx",
+      "name": "GMX (AVAX C-CHAIN)",
+      "network": "avaxc"
+    },
+    {
+      "ticker": "gns",
+      "name": "Gains Network (Polygon)",
+      "network": "matic"
+    },
+    {
+      "ticker": "goat",
+      "name": "Goatseus Maximus",
+      "network": "sol"
+    },
+    {
+      "ticker": "gods",
+      "name": "Gods Unchained",
+      "network": "eth"
+    },
+    {
+      "ticker": "gomining",
+      "name": "GoMining (Binance Smart Chain)",
+      "network": "bsc"
+    },
+    {
+      "ticker": "gomining",
+      "name": "GoMining (Ethereum)",
+      "network": "eth"
+    },
+    {
+      "ticker": "govi",
+      "name": "Govi",
+      "network": "eth"
+    },
+    {
+      "ticker": "gps",
+      "name": "GoPlus Security",
+      "network": "base"
+    },
+    {
+      "ticker": "grass",
+      "name": "Grass",
+      "network": "sol"
+    },
+    {
+      "ticker": "griffain",
+      "name": "GRIFFAIN",
+      "network": "sol"
+    },
+    {
+      "ticker": "grt",
+      "name": "The Graph (Arbitrum One)",
+      "network": "arbitrum"
+    },
+    {
+      "ticker": "grt",
+      "name": "The Graph",
+      "network": "eth"
+    },
+    {
+      "ticker": "grvt",
+      "name": "Grvt",
+      "network": "eth"
+    },
+    {
+      "ticker": "gst",
+      "name": "Green Satoshi Token (SOL)",
+      "network": "sol"
+    },
+    {
+      "ticker": "gtai",
+      "name": "GT Protocol",
+      "network": "bsc"
+    },
+    {
+      "ticker": "guard",
+      "name": "Guardian",
+      "network": "bsc"
+    },
+    {
+      "ticker": "gwei",
+      "name": "ETHGas",
+      "network": "eth"
+    },
+    {
+      "ticker": "h",
+      "name": "Humanity Protocol (Ethereum)",
+      "network": "eth"
+    },
+    {
+      "ticker": "haedal",
+      "name": "Haedal Protocol",
+      "network": "bsc"
+    },
+    {
+      "ticker": "hana",
+      "name": "Hana",
+      "network": "eth"
+    },
+    {
+      "ticker": "hapi",
+      "name": "HAPI Protocol",
+      "network": "eth"
+    },
+    {
+      "ticker": "happy",
+      "name": "Happy Cat",
+      "network": "sol"
+    },
+    {
+      "ticker": "hbar",
+      "name": "Hedera Hashgraph",
+      "network": "hbar"
+    },
+    {
+      "ticker": "hei",
+      "name": "Heima",
+      "network": "eth"
+    },
+    {
+      "ticker": "hex",
+      "name": "HEX",
+      "network": "eth"
+    },
+    {
+      "ticker": "hez",
+      "name": "Hermez Network",
+      "network": "eth"
+    },
+    {
+      "ticker": "high",
+      "name": "Highstreet (Binance Smart Chain)",
+      "network": "bsc"
+    },
+    {
+      "ticker": "high",
+      "name": "Highstreet",
+      "network": "eth"
+    },
+    {
+      "ticker": "hmc",
+      "name": "Hamdan Coin",
+      "network": "bsc"
+    },
+    {
+      "ticker": "hmstr",
+      "name": "Hamster Kombat",
+      "network": "ton"
+    },
+    {
+      "ticker": "hnt",
+      "name": "Helium",
+      "network": "sol"
+    },
+    {
+      "ticker": "hoge",
+      "name": "Hoge Finance (ERC20)",
+      "network": "eth"
+    },
+    {
+      "ticker": "holo",
+      "name": "Holoworld AI (Binance Smart Chain)",
+      "network": "bsc"
+    },
+    {
+      "ticker": "holo",
+      "name": "Holoworld AI (Solana)",
+      "network": "sol"
+    },
+    {
+      "ticker": "home",
+      "name": "Defi App (Base)",
+      "network": "base"
+    },
+    {
+      "ticker": "home",
+      "name": "Defi App (Binance Smart Chain)",
+      "network": "bsc"
+    },
+    {
+      "ticker": "home",
+      "name": "Defi App (Solana)",
+      "network": "sol"
+    },
+    {
+      "ticker": "hoodx",
+      "name": "Robinhood tokenized stock (xStock)",
+      "network": "sol"
+    },
+    {
+      "ticker": "htx",
+      "name": "HTX",
+      "network": "trx"
+    },
+    {
+      "ticker": "huma",
+      "name": "Huma Finance",
+      "network": "sol"
+    },
+    {
+      "ticker": "hunt",
+      "name": "HUNT",
+      "network": "eth"
+    },
+    {
+      "ticker": "hype",
+      "name": "Hyperliquid (HyperEVM)",
+      "network": "hyperevm"
+    },
+    {
+      "ticker": "hyper",
+      "name": "Hyperlane (Binance Smart Chain)",
+      "network": "bsc"
+    },
+    {
+      "ticker": "hyper",
+      "name": "Hyperlane (Ethereum)",
+      "network": "eth"
+    },
+    {
+      "ticker": "icnt",
+      "name": "Impossible Cloud Network",
+      "network": "base"
+    },
+    {
+      "ticker": "id",
+      "name": "SPACE ID (Binance Smart Chain)",
+      "network": "bsc"
+    },
+    {
+      "ticker": "id",
+      "name": "SPACE ID (ERC20)",
+      "network": "eth"
+    },
+    {
+      "ticker": "idol",
+      "name": "MEET48",
+      "network": "bsc"
+    },
+    {
+      "ticker": "ilv",
+      "name": "Illuvium",
+      "network": "eth"
+    },
+    {
+      "ticker": "inj",
+      "name": "Injective Protocol",
+      "network": "bsc"
+    },
+    {
+      "ticker": "inj",
+      "name": "Injective (Mainnet)",
+      "network": "inj"
+    },
+    {
+      "ticker": "io",
+      "name": "io.net",
+      "network": "sol"
+    },
+    {
+      "ticker": "iota",
+      "name": "Iota (Binance Smart Chain)",
+      "network": "bsc"
+    },
+    {
+      "ticker": "irys",
+      "name": "Irys (Ethereum)",
+      "network": "eth"
+    },
+    {
+      "ticker": "jasmy",
+      "name": "JasmyCoin",
+      "network": "eth"
+    },
+    {
+      "ticker": "jct",
+      "name": "Janction",
+      "network": "bsc"
+    },
+    {
+      "ticker": "jst",
+      "name": "JUST",
+      "network": "trx"
+    },
+    {
+      "ticker": "jto",
+      "name": "JITO",
+      "network": "sol"
+    },
+    {
+      "ticker": "jup",
+      "name": "Jupiter",
+      "network": "sol"
+    },
+    {
+      "ticker": "kaia",
+      "name": "Kaia",
+      "network": "kaia"
+    },
+    {
+      "ticker": "kaito",
+      "name": "KAITO",
+      "network": "base"
+    },
+    {
+      "ticker": "kas",
+      "name": "Kaspa",
+      "network": "kas"
+    },
+    {
+      "ticker": "kcs",
+      "name": "KuCoin Token (ERC20)",
+      "network": "eth"
+    },
+    {
+      "ticker": "keanu",
+      "name": "Keanu Inu",
+      "network": "eth"
+    },
+    {
+      "ticker": "keke",
+      "name": "KEK",
+      "network": "eth"
+    },
+    {
+      "ticker": "kekius",
+      "name": "Kekius Maximus",
+      "network": "eth"
+    },
+    {
+      "ticker": "kendu",
+      "name": "Kendu Inu",
+      "network": "eth"
+    },
+    {
+      "ticker": "kernel",
+      "name": "KernelDAO",
+      "network": "eth"
+    },
+    {
+      "ticker": "kii",
+      "name": "KiiChain",
+      "network": "bsc"
+    },
+    {
+      "ticker": "kishu",
+      "name": "Kishu Inu (ERC20)",
+      "network": "eth"
+    },
+    {
+      "ticker": "kite",
+      "name": "Kite (Ethereum)",
+      "network": "eth"
+    },
+    {
+      "ticker": "klaus",
+      "name": "Klaus",
+      "network": "eth"
+    },
+    {
+      "ticker": "klv",
+      "name": "Klever",
+      "network": "klv"
+    },
+    {
+      "ticker": "kmno",
+      "name": "Kamino Finance",
+      "network": "sol"
+    },
+    {
+      "ticker": "knc",
+      "name": "Kyber Network",
+      "network": "eth"
+    },
+    {
+      "ticker": "koge",
+      "name": "48 Club Token",
+      "network": "bsc"
+    },
+    {
+      "ticker": "koma",
+      "name": "Koma Inu",
+      "network": "bsc"
+    },
+    {
+      "ticker": "kori",
+      "name": "Kori The Pom",
+      "network": "sol"
+    },
+    {
+      "ticker": "kp3r",
+      "name": "Keep3rV1",
+      "network": "eth"
+    },
+    {
+      "ticker": "la",
+      "name": "Lagrange",
+      "network": "eth"
+    },
+    {
+      "ticker": "lab",
+      "name": "LAB",
+      "network": "bsc"
+    },
+    {
+      "ticker": "ladys",
+      "name": "Milady",
+      "network": "eth"
+    },
+    {
+      "ticker": "lcx",
+      "name": "LCX",
+      "network": "eth"
+    },
+    {
+      "ticker": "ldo",
+      "name": "Lido DAO (Arbitrum One)",
+      "network": "arbitrum"
+    },
+    {
+      "ticker": "ldo",
+      "name": "Lido DAO",
+      "network": "eth"
+    },
+    {
+      "ticker": "lead",
+      "name": "Lead Wallet",
+      "network": "eth"
+    },
+    {
+      "ticker": "leash",
+      "name": "LEASH",
+      "network": "eth"
+    },
+    {
+      "ticker": "lee",
+      "name": "Love Earn Enjoy",
+      "network": "bsc"
+    },
+    {
+      "ticker": "lester",
+      "name": "Lester",
+      "network": "sol"
+    },
+    {
+      "ticker": "light",
+      "name": "Bitlight",
+      "network": "bsc"
+    },
+    {
+      "ticker": "linea",
+      "name": "Linea",
+      "network": "lna"
+    },
+    {
+      "ticker": "link",
+      "name": "Chainlink (Arbitrum One)",
+      "network": "arbitrum"
+    },
+    {
+      "ticker": "link",
+      "name": "Chainlink",
+      "network": "bsc"
+    },
+    {
+      "ticker": "link",
+      "name": "Chainlink",
+      "network": "eth"
+    },
+    {
+      "ticker": "link",
+      "name": "Chainlink (Polygon)",
+      "network": "matic"
+    },
+    {
+      "ticker": "lista",
+      "name": "Lista DAO",
+      "network": "bsc"
+    },
+    {
+      "ticker": "lit",
+      "name": "Lighter",
+      "network": "eth"
+    },
+    {
+      "ticker": "llm",
+      "name": "Large Language Model",
+      "network": "sol"
+    },
+    {
+      "ticker": "lmwr",
+      "name": "LimeWire Token",
+      "network": "eth"
+    },
+    {
+      "ticker": "lnq",
+      "name": "LinqAI",
+      "network": "eth"
+    },
+    {
+      "ticker": "lon",
+      "name": "Tokenlon Network Token",
+      "network": "eth"
+    },
+    {
+      "ticker": "looks",
+      "name": "LooksRare",
+      "network": "eth"
+    },
+    {
+      "ticker": "lpt",
+      "name": "Livepeer",
+      "network": "eth"
+    },
+    {
+      "ticker": "lqty",
+      "name": "Liquity",
+      "network": "eth"
+    },
+    {
+      "ticker": "lrc",
+      "name": "Loopring",
+      "network": "eth"
+    },
+    {
+      "ticker": "lsk",
+      "name": "Lisk",
+      "network": "eth"
+    },
+    {
+      "ticker": "ltc",
+      "name": "Litecoin (Binance Smart Chain)",
+      "network": "bsc"
+    },
+    {
+      "ticker": "ltc",
+      "name": "Litecoin",
+      "network": "ltc"
+    },
+    {
+      "ticker": "luce",
+      "name": "LUCE",
+      "network": "sol"
+    },
+    {
+      "ticker": "luffy",
+      "name": "Luffy v3",
+      "network": "eth"
+    },
+    {
+      "ticker": "luna",
+      "name": "Terra",
+      "network": "luna"
+    },
+    {
+      "ticker": "lunc",
+      "name": "Terra Classic",
+      "network": "lunc"
+    },
+    {
+      "ticker": "lusd",
+      "name": "Liquity USD",
+      "network": "eth"
+    },
+    {
+      "ticker": "magic",
+      "name": "MAGIC (Arbitrum One)",
+      "network": "arbitrum"
+    },
+    {
+      "ticker": "major",
+      "name": "Major",
+      "network": "ton"
+    },
+    {
+      "ticker": "maneki",
+      "name": "MANEKI",
+      "network": "sol"
+    },
+    {
+      "ticker": "manta",
+      "name": "Manta Network",
+      "network": "manta"
+    },
+    {
+      "ticker": "marscoin",
+      "name": "MarsCoin",
+      "network": "bsc"
+    },
+    {
+      "ticker": "mask",
+      "name": "Mask Network",
+      "network": "eth"
+    },
+    {
+      "ticker": "matic",
+      "name": "Polygon (Matic)",
+      "network": "eth"
+    },
+    {
+      "ticker": "matic",
+      "name": "Polygon (Matic Mainnet)",
+      "network": "matic"
+    },
+    {
+      "ticker": "maticusdce",
+      "name": "USD Coin Bridged (Polygon)",
+      "network": "matic"
+    },
+    {
+      "ticker": "mav",
+      "name": "Maverick Protocol",
+      "network": "eth"
+    },
+    {
+      "ticker": "mavia",
+      "name": "Heroes of Mavia",
+      "network": "eth"
+    },
+    {
+      "ticker": "mbox",
+      "name": "MBOX",
+      "network": "bsc"
+    },
+    {
+      "ticker": "me",
+      "name": "Magic Eden",
+      "network": "sol"
+    },
+    {
+      "ticker": "mega",
+      "name": "MegaETH",
+      "network": "megaeth"
+    },
+    {
+      "ticker": "melania",
+      "name": "Official Melania Meme",
+      "network": "sol"
+    },
+    {
+      "ticker": "met",
+      "name": "Meteora",
+      "network": "sol"
+    },
+    {
+      "ticker": "metax",
+      "name": "Meta tokenized stock (xStock)",
+      "network": "sol"
+    },
+    {
+      "ticker": "mew",
+      "name": "cat in a dogs world",
+      "network": "sol"
+    },
+    {
+      "ticker": "mira",
+      "name": "Mira",
+      "network": "base"
+    },
+    {
+      "ticker": "misha",
+      "name": "MISHA",
+      "network": "eth"
+    },
+    {
+      "ticker": "mln",
+      "name": "Enzyme",
+      "network": "eth"
+    },
+    {
+      "ticker": "mnt",
+      "name": "Mantle (ERC20)",
+      "network": "eth"
+    },
+    {
+      "ticker": "moca",
+      "name": "Moca Network",
+      "network": "eth"
+    },
+    {
+      "ticker": "mog",
+      "name": "Mog Coin",
+      "network": "eth"
+    },
+    {
+      "ticker": "momento",
+      "name": "Momento",
+      "network": "bsc"
+    },
+    {
+      "ticker": "momo",
+      "name": "Momo (momocoin.space)",
+      "network": "sol"
+    },
+    {
+      "ticker": "monad",
+      "name": "Monad",
+      "network": "mon"
+    },
+    {
+      "ticker": "moodeng",
+      "name": "MOO DENG",
+      "network": "eth"
+    },
+    {
+      "ticker": "moodeng",
+      "name": "Moo Deng (Solana)",
+      "network": "sol"
+    },
+    {
+      "ticker": "morpho",
+      "name": "Morpho",
+      "network": "eth"
+    },
+    {
+      "ticker": "mother",
+      "name": "Mother Iggy",
+      "network": "sol"
+    },
+    {
+      "ticker": "mplx",
+      "name": "Metaplex",
+      "network": "sol"
+    },
+    {
+      "ticker": "msol",
+      "name": "Marinade Staked SOL",
+      "network": "sol"
+    },
+    {
+      "ticker": "mstr",
+      "name": "MSTR2100",
+      "network": "eth"
+    },
+    {
+      "ticker": "mstrx",
+      "name": "MicroStrategy tokenized stock (xStock)",
+      "network": "sol"
+    },
+    {
+      "ticker": "mtv",
+      "name": "MultiVAC (ERC20)",
+      "network": "eth"
+    },
+    {
+      "ticker": "mubarak",
+      "name": "Mubarak",
+      "network": "bsc"
+    },
+    {
+      "ticker": "myro",
+      "name": "Myro",
+      "network": "sol"
+    },
+    {
+      "ticker": "myx",
+      "name": "MYX Finance",
+      "network": "bsc"
+    },
+    {
+      "ticker": "naft",
+      "name": "Nafter",
+      "network": "bsc"
+    },
+    {
+      "ticker": "naka",
+      "name": "Nakamoto Games",
+      "network": "matic"
+    },
+    {
+      "ticker": "nc",
+      "name": "Nodecoin",
+      "network": "sol"
+    },
+    {
+      "ticker": "ndq",
+      "name": "Nasdaq666",
+      "network": "bsc"
+    },
+    {
+      "ticker": "near",
+      "name": "NEAR Protocol",
+      "network": "bsc"
+    },
+    {
+      "ticker": "near",
+      "name": "NEAR Protocol",
+      "network": "near"
+    },
+    {
+      "ticker": "neiro",
+      "name": "First Neiro On Ethereum",
+      "network": "eth"
+    },
+    {
+      "ticker": "neiroeth",
+      "name": "Neiro Ethereum",
+      "network": "eth"
+    },
+    {
+      "ticker": "neon",
+      "name": "Neon EVM",
+      "network": "sol"
+    },
+    {
+      "ticker": "netvr",
+      "name": "Netvrk (Ethereum)",
+      "network": "eth"
+    },
+    {
+      "ticker": "newt",
+      "name": "Newton Network (Binance Smart Chain)",
+      "network": "bsc"
+    },
+    {
+      "ticker": "newt",
+      "name": "Newton Network (Ethereum)",
+      "network": "eth"
+    },
+    {
+      "ticker": "nex",
+      "name": "Nexus (Ethereum)",
+      "network": "eth"
+    },
+    {
+      "ticker": "nft",
+      "name": "APENFT (Tron)",
+      "network": "trx"
+    },
+    {
+      "ticker": "night",
+      "name": "Midnight",
+      "network": "ada"
+    },
+    {
+      "ticker": "nil",
+      "name": "Nillion",
+      "network": "eth"
+    },
+    {
+      "ticker": "nmr",
+      "name": "Numeraire",
+      "network": "eth"
+    },
+    {
+      "ticker": "not",
+      "name": "Notcoin",
+      "network": "ton"
+    },
+    {
+      "ticker": "now",
+      "name": "ChangeNOW Token (BEP-20)",
+      "network": "bsc"
+    },
+    {
+      "ticker": "now",
+      "name": "NOW Token",
+      "network": "eth"
+    },
+    {
+      "ticker": "npc",
+      "name": "Non-Playable Coin",
+      "network": "eth"
+    },
+    {
+      "ticker": "nvda",
+      "name": "NVIDIA Tokenized Stock (Robinhood)",
+      "network": "hood"
+    },
+    {
+      "ticker": "nvdax",
+      "name": "NVIDIA tokenized stock (xStock)",
+      "network": "sol"
+    },
+    {
+      "ticker": "nyxt",
+      "name": "Nyx Token",
+      "network": "eth"
+    },
+    {
+      "ticker": "o",
+      "name": "o1.exchange",
+      "network": "base"
+    },
+    {
+      "ticker": "okb",
+      "name": "OKB",
+      "network": "eth"
+    },
+    {
+      "ticker": "ondo",
+      "name": "Ondo",
+      "network": "eth"
+    },
+    {
+      "ticker": "op",
+      "name": "Optimism",
+      "network": "op"
+    },
+    {
+      "ticker": "opn",
+      "name": "Opinion",
+      "network": "bsc"
+    },
+    {
+      "ticker": "opusdce",
+      "name": "USD Coin Bridged (Optimism)",
+      "network": "op"
+    },
+    {
+      "ticker": "orbs",
+      "name": "Orbs",
+      "network": "eth"
+    },
+    {
+      "ticker": "orc",
+      "name": "Orbit Chain",
+      "network": "eth"
+    },
+    {
+      "ticker": "orca",
+      "name": "Orca",
+      "network": "sol"
+    },
+    {
+      "ticker": "order",
+      "name": "Orderly Network",
+      "network": "eth"
+    },
+    {
+      "ticker": "ousd",
+      "name": "Origin Dollar",
+      "network": "eth"
+    },
+    {
+      "ticker": "paal",
+      "name": "PAAL AI",
+      "network": "eth"
+    },
+    {
+      "ticker": "parti",
+      "name": "Particle Network (Base)",
+      "network": "base"
+    },
+    {
+      "ticker": "parti",
+      "name": "Particle Network",
+      "network": "bsc"
+    },
+    {
+      "ticker": "paxg",
+      "name": "PAX Gold",
+      "network": "eth"
+    },
+    {
+      "ticker": "peanut",
+      "name": "Peanut",
+      "network": "eth"
+    },
+    {
+      "ticker": "peipei",
+      "name": "PeiPei (Ethereum)",
+      "network": "eth"
+    },
+    {
+      "ticker": "pendle",
+      "name": "Pendle (Arbitrum)",
+      "network": "arbitrum"
+    },
+    {
+      "ticker": "pendle",
+      "name": "Pendle",
+      "network": "eth"
+    },
+    {
+      "ticker": "peng",
+      "name": "Peng",
+      "network": "sol"
+    },
+    {
+      "ticker": "pengu",
+      "name": "Pudgy Penguins",
+      "network": "sol"
+    },
+    {
+      "ticker": "people",
+      "name": "ConstitutionDAO",
+      "network": "eth"
+    },
+    {
+      "ticker": "pepe",
+      "name": "Pepe",
+      "network": "eth"
+    },
+    {
+      "ticker": "pepecoin",
+      "name": "PepeCoin",
+      "network": "eth"
+    },
+    {
+      "ticker": "perl",
+      "name": "PERL.eco",
+      "network": "eth"
+    },
+    {
+      "ticker": "pew",
+      "name": "pepe in a memes world",
+      "network": "eth"
+    },
+    {
+      "ticker": "pha",
+      "name": "Phala Network",
+      "network": "eth"
+    },
+    {
+      "ticker": "pika",
+      "name": "Pika",
+      "network": "eth"
+    },
+    {
+      "ticker": "pirate",
+      "name": "PirateCash",
+      "network": "bsc"
+    },
+    {
+      "ticker": "pit",
+      "name": "Pitbull",
+      "network": "bsc"
+    },
+    {
+      "ticker": "planet",
+      "name": "PLANET",
+      "network": "eth"
+    },
+    {
+      "ticker": "pls",
+      "name": "Pulsechain (PLS)",
+      "network": "pulse"
+    },
+    {
+      "ticker": "plume",
+      "name": "Plume",
+      "network": "eth"
+    },
+    {
+      "ticker": "plx",
+      "name": "Pullix",
+      "network": "eth"
+    },
+    {
+      "ticker": "pndc",
+      "name": "Pond Coin",
+      "network": "eth"
+    },
+    {
+      "ticker": "pnk",
+      "name": "Kleros",
+      "network": "eth"
+    },
+    {
+      "ticker": "pnut",
+      "name": "Peanut the Squirrel on Ethereum",
+      "network": "eth"
+    },
+    {
+      "ticker": "pol",
+      "name": "Polygon Ecosystem Token",
+      "network": "eth"
+    },
+    {
+      "ticker": "pols",
+      "name": "Polkastarter (Binance Smart Chain)",
+      "network": "bsc"
+    },
+    {
+      "ticker": "pols",
+      "name": "Polkastarter",
+      "network": "eth"
+    },
+    {
+      "ticker": "ponke",
+      "name": "Ponke",
+      "network": "sol"
+    },
+    {
+      "ticker": "pons",
+      "name": "Pons",
+      "network": "hood"
+    },
+    {
+      "ticker": "popcat",
+      "name": "Popcat",
+      "network": "sol"
+    },
+    {
+      "ticker": "portal",
+      "name": "Portal",
+      "network": "eth"
+    },
+    {
+      "ticker": "prai",
+      "name": "Privasea AI",
+      "network": "bsc"
+    },
+    {
+      "ticker": "prcl",
+      "name": "Parcl",
+      "network": "sol"
+    },
+    {
+      "ticker": "prime",
+      "name": "Echelon Prime",
+      "network": "eth"
+    },
+    {
+      "ticker": "prl",
+      "name": "Perle",
+      "network": "sol"
+    },
+    {
+      "ticker": "prom",
+      "name": "Prom",
+      "network": "eth"
+    },
+    {
+      "ticker": "prompt",
+      "name": "Wayfinder (Base)",
+      "network": "base"
+    },
+    {
+      "ticker": "prove",
+      "name": "Succinct (Ethereum)",
+      "network": "eth"
+    },
+    {
+      "ticker": "puffer",
+      "name": "Puffer",
+      "network": "eth"
+    },
+    {
+      "ticker": "pump",
+      "name": "Pump.fun",
+      "network": "sol"
+    },
+    {
+      "ticker": "pundix",
+      "name": "Pundi X (NEW)",
+      "network": "eth"
+    },
+    {
+      "ticker": "pyth",
+      "name": "Pyth Network",
+      "network": "sol"
+    },
+    {
+      "ticker": "pyusd",
+      "name": "PayPal USD",
+      "network": "eth"
+    },
+    {
+      "ticker": "q",
+      "name": "Quack AI",
+      "network": "bsc"
+    },
+    {
+      "ticker": "qi",
+      "name": "BENQI (AVAX C-CHAIN)",
+      "network": "avaxc"
+    },
+    {
+      "ticker": "qi",
+      "name": "BENQI",
+      "network": "bsc"
+    },
+    {
+      "ticker": "qnt",
+      "name": "Quant",
+      "network": "eth"
+    },
+    {
+      "ticker": "qom",
+      "name": "Shiba Predator",
+      "network": "eth"
+    },
+    {
+      "ticker": "qqqx",
+      "name": "Nasdaq tokenized ETF (xStock)",
+      "network": "sol"
+    },
+    {
+      "ticker": "quack",
+      "name": "RichQuack",
+      "network": "bsc"
+    },
+    {
+      "ticker": "raca",
+      "name": "RACA",
+      "network": "bsc"
+    },
+    {
+      "ticker": "rain",
+      "name": "Rain",
+      "network": "arbitrum"
+    },
+    {
+      "ticker": "rare",
+      "name": "SuperRare",
+      "network": "eth"
+    },
+    {
+      "ticker": "rari",
+      "name": "Rarible",
+      "network": "eth"
+    },
+    {
+      "ticker": "rato",
+      "name": "Rato The Rat",
+      "network": "eth"
+    },
+    {
+      "ticker": "rave",
+      "name": "RaveDAO",
+      "network": "eth"
+    },
+    {
+      "ticker": "ray",
+      "name": "Raydium (Solana)",
+      "network": "sol"
+    },
+    {
+      "ticker": "re",
+      "name": "Re",
+      "network": "eth"
+    },
+    {
+      "ticker": "recall",
+      "name": "Recall",
+      "network": "base"
+    },
+    {
+      "ticker": "red",
+      "name": "RedStone",
+      "network": "eth"
+    },
+    {
+      "ticker": "reef",
+      "name": "Reef",
+      "network": "eth"
+    },
+    {
+      "ticker": "render",
+      "name": "Render",
+      "network": "sol"
+    },
+    {
+      "ticker": "resolv",
+      "name": "Resolv (Ethereum)",
+      "network": "eth"
+    },
+    {
+      "ticker": "rez",
+      "name": "Renzo",
+      "network": "eth"
+    },
+    {
+      "ticker": "river",
+      "name": "River",
+      "network": "bsc"
+    },
+    {
+      "ticker": "rlc",
+      "name": "iExec",
+      "network": "eth"
+    },
+    {
+      "ticker": "rlusd",
+      "name": "Ripple USD (Ethereum)",
+      "network": "eth"
+    },
+    {
+      "ticker": "rly",
+      "name": "Rally",
+      "network": "eth"
+    },
+    {
+      "ticker": "roam",
+      "name": "Roam",
+      "network": "sol"
+    },
+    {
+      "ticker": "robo",
+      "name": "Fabric Protocol (Ethereum)",
+      "network": "eth"
+    },
+    {
+      "ticker": "rsr",
+      "name": "Reserve Rights",
+      "network": "eth"
+    },
+    {
+      "ticker": "rss3",
+      "name": "RSS3",
+      "network": "eth"
+    },
+    {
+      "ticker": "rwa",
+      "name": "RWA Inc",
+      "network": "base"
+    },
+    {
+      "ticker": "s",
+      "name": "Sonic (ex. FTM)",
+      "network": "sonic"
+    },
+    {
+      "ticker": "safe",
+      "name": "Safe",
+      "network": "eth"
+    },
+    {
+      "ticker": "san",
+      "name": "Santiment Network Token",
+      "network": "eth"
+    },
+    {
+      "ticker": "sand",
+      "name": "The Sandbox",
+      "network": "eth"
+    },
+    {
+      "ticker": "sapien",
+      "name": "Sapien",
+      "network": "base"
+    },
+    {
+      "ticker": "sei",
+      "name": "Sei EVM",
+      "network": "seievm"
+    },
+    {
+      "ticker": "sent",
+      "name": "Sentient",
+      "network": "eth"
+    },
+    {
+      "ticker": "sfund",
+      "name": "Seedify.Fund",
+      "network": "bsc"
+    },
+    {
+      "ticker": "shell",
+      "name": "MyShell (Binance Smart Chain)",
+      "network": "bsc"
+    },
+    {
+      "ticker": "shell",
+      "name": "MyShell (Ethereum)",
+      "network": "eth"
+    },
+    {
+      "ticker": "shib",
+      "name": "SHIBA INU",
+      "network": "bsc"
+    },
+    {
+      "ticker": "shib",
+      "name": "SHIBA INU",
+      "network": "eth"
+    },
+    {
+      "ticker": "shiro",
+      "name": "Shiro Neko",
+      "network": "eth"
+    },
+    {
+      "ticker": "sign",
+      "name": "Sign (Base)",
+      "network": "base"
+    },
+    {
+      "ticker": "sign",
+      "name": "Sign (Binance Smart Chain)",
+      "network": "bsc"
+    },
+    {
+      "ticker": "sign",
+      "name": "Sign (Ethereum)",
+      "network": "eth"
+    },
+    {
+      "ticker": "skl",
+      "name": "SKALE Network",
+      "network": "eth"
+    },
+    {
+      "ticker": "skr",
+      "name": "Solana Mobile Seeker",
+      "network": "sol"
+    },
+    {
+      "ticker": "sky",
+      "name": "Sky",
+      "network": "eth"
+    },
+    {
+      "ticker": "skyai",
+      "name": "SKYAI",
+      "network": "bsc"
+    },
+    {
+      "ticker": "slp",
+      "name": "Smooth Love Potion",
+      "network": "eth"
+    },
+    {
+      "ticker": "slvon",
+      "name": "iShares Silver Trust Tokenized ETF (Ondo)",
+      "network": "eth"
+    },
+    {
+      "ticker": "slx",
+      "name": "Solstice",
+      "network": "sol"
+    },
+    {
+      "ticker": "snek",
+      "name": "Snek",
+      "network": "ada"
+    },
+    {
+      "ticker": "snsy",
+      "name": "Sensay",
+      "network": "eth"
+    },
+    {
+      "ticker": "snx",
+      "name": "Synthetix (Optimism)",
+      "network": "op"
+    },
+    {
+      "ticker": "sol",
+      "name": "Solana (Ethereum Wrapped)",
+      "network": "eth"
+    },
+    {
+      "ticker": "sol",
+      "name": "Solana",
+      "network": "sol"
+    },
+    {
+      "ticker": "solv",
+      "name": "Solv Protocol",
+      "network": "bsc"
+    },
+    {
+      "ticker": "solx",
+      "name": "Solaxy",
+      "network": "eth"
+    },
+    {
+      "ticker": "sonic",
+      "name": "Sonic SVM",
+      "network": "sol"
+    },
+    {
+      "ticker": "soon",
+      "name": "SOON",
+      "network": "bsc"
+    },
+    {
+      "ticker": "spcxx",
+      "name": "SpaceX tokenized stock (xStock)",
+      "network": "sol"
+    },
+    {
+      "ticker": "spk",
+      "name": "Spark (Binance Smart Chain)",
+      "network": "bsc"
+    },
+    {
+      "ticker": "spk",
+      "name": "Spark (Ethereum)",
+      "network": "eth"
+    },
+    {
+      "ticker": "sps",
+      "name": "Splintershards",
+      "network": "bsc"
+    },
+    {
+      "ticker": "spx",
+      "name": "SPX6900",
+      "network": "eth"
+    },
+    {
+      "ticker": "spx",
+      "name": "SPX6900 (Solana)",
+      "network": "sol"
+    },
+    {
+      "ticker": "spy",
+      "name": "SPDR S&P 500 Trust Tokenized ETF (Robinhood)",
+      "network": "hood"
+    },
+    {
+      "ticker": "spyx",
+      "name": "SP500 tokenized ETF (xStock)",
+      "network": "sol"
+    },
+    {
+      "ticker": "starl",
+      "name": "Starlink",
+      "network": "eth"
+    },
+    {
+      "ticker": "stbl",
+      "name": "STBL",
+      "network": "bsc"
+    },
+    {
+      "ticker": "steth",
+      "name": "stETH",
+      "network": "eth"
+    },
+    {
+      "ticker": "sto",
+      "name": "StakeStone",
+      "network": "bsc"
+    },
+    {
+      "ticker": "stonkbroker",
+      "name": "StonkBroker",
+      "network": "hood"
+    },
+    {
+      "ticker": "storj",
+      "name": "Storj",
+      "network": "eth"
+    },
+    {
+      "ticker": "strk",
+      "name": "Starknet",
+      "network": "strk"
+    },
+    {
+      "ticker": "strkerc20",
+      "name": "Starknet (Ethereum)",
+      "network": "eth"
+    },
+    {
+      "ticker": "stx",
+      "name": "Stacks",
+      "network": "stx"
+    },
+    {
+      "ticker": "sui",
+      "name": "Sui",
+      "network": "sui"
+    },
+    {
+      "ticker": "super",
+      "name": "SuperVerse",
+      "network": "eth"
+    },
+    {
+      "ticker": "swarms",
+      "name": "Swarms",
+      "network": "sol"
+    },
+    {
+      "ticker": "swell",
+      "name": "Swell Network",
+      "network": "eth"
+    },
+    {
+      "ticker": "swftc",
+      "name": "SwftCoin",
+      "network": "eth"
+    },
+    {
+      "ticker": "sxt",
+      "name": "Space and Time",
+      "network": "eth"
+    },
+    {
+      "ticker": "syrup",
+      "name": "Maple Finance",
+      "network": "eth"
+    },
+    {
+      "ticker": "t",
+      "name": "Threshold",
+      "network": "eth"
+    },
+    {
+      "ticker": "taiko",
+      "name": "Taiko",
+      "network": "eth"
+    },
+    {
+      "ticker": "tao",
+      "name": "Bittensor",
+      "network": "tao"
+    },
+    {
+      "ticker": "tel",
+      "name": "Telcoin",
+      "network": "eth"
+    },
+    {
+      "ticker": "tel",
+      "name": "Telcoin (Polygon)",
+      "network": "matic"
+    },
+    {
+      "ticker": "tenshi",
+      "name": "Tenshi",
+      "network": "eth"
+    },
+    {
+      "ticker": "tet",
+      "name": "Tectum",
+      "network": "eth"
+    },
+    {
+      "ticker": "tfuel",
+      "name": "Theta Fuel",
+      "network": "theta"
+    },
+    {
+      "ticker": "theta",
+      "name": "THETA",
+      "network": "theta"
+    },
+    {
+      "ticker": "tia",
+      "name": "Celestia",
+      "network": "tia"
+    },
+    {
+      "ticker": "tko",
+      "name": "Toko Token",
+      "network": "bsc"
+    },
+    {
+      "ticker": "tlm",
+      "name": "Alien Worlds (ERC20)",
+      "network": "eth"
+    },
+    {
+      "ticker": "tlos",
+      "name": "Telos (Binance Smart Chain)",
+      "network": "bsc"
+    },
+    {
+      "ticker": "tlos",
+      "name": "Telos (ERC20)",
+      "network": "eth"
+    },
+    {
+      "ticker": "tnsr",
+      "name": "Tensor",
+      "network": "sol"
+    },
+    {
+      "ticker": "token",
+      "name": "TokenFi (Binance Smart Chain)",
+      "network": "bsc"
+    },
+    {
+      "ticker": "token",
+      "name": "TokenFi (Ethereum)",
+      "network": "eth"
+    },
+    {
+      "ticker": "ton",
+      "name": "Toncoin (Binance Smart Chain)",
+      "network": "bsc"
+    },
+    {
+      "ticker": "ton",
+      "name": "Toncoin (ERC20)",
+      "network": "eth"
+    },
+    {
+      "ticker": "ton",
+      "name": "Gram (ex Ton/TonCoin)",
+      "network": "ton"
+    },
+    {
+      "ticker": "torn",
+      "name": "Tornado Cash",
+      "network": "eth"
+    },
+    {
+      "ticker": "toshi",
+      "name": "Toshi",
+      "network": "base"
+    },
+    {
+      "ticker": "towns",
+      "name": "Towns (Base)",
+      "network": "base"
+    },
+    {
+      "ticker": "trac",
+      "name": "OriginTrail",
+      "network": "eth"
+    },
+    {
+      "ticker": "trb",
+      "name": "Tellor",
+      "network": "eth"
+    },
+    {
+      "ticker": "tree",
+      "name": "Treehouse (Binance Smart Chain)",
+      "network": "bsc"
+    },
+    {
+      "ticker": "tree",
+      "name": "Treehouse (Ethereum)",
+      "network": "eth"
+    },
+    {
+      "ticker": "tru",
+      "name": "TrueFi",
+      "network": "eth"
+    },
+    {
+      "ticker": "trump",
+      "name": "OFFICIAL TRUMP",
+      "network": "sol"
+    },
+    {
+      "ticker": "trvl",
+      "name": "Dtravel",
+      "network": "eth"
+    },
+    {
+      "ticker": "trx",
+      "name": "TRON (Binance Smart Chain) (NEW)",
+      "network": "bsc"
+    },
+    {
+      "ticker": "trx",
+      "name": "TRON",
+      "network": "trx"
+    },
+    {
+      "ticker": "trxold",
+      "name": "TRON (OLD Binance Smart Chain)",
+      "network": "bsc"
+    },
+    {
+      "ticker": "tslaon",
+      "name": "Tesla Tokenized Stock (Ondo)",
+      "network": "eth"
+    },
+    {
+      "ticker": "tslax",
+      "name": "Tesla tokenized stock (xStock)",
+      "network": "sol"
+    },
+    {
+      "ticker": "tst",
+      "name": "Test",
+      "network": "bsc"
+    },
+    {
+      "ticker": "turbo",
+      "name": "Turbo",
+      "network": "eth"
+    },
+    {
+      "ticker": "tusd",
+      "name": "TrueUSD (Binance Smart Chain)",
+      "network": "bsc"
+    },
+    {
+      "ticker": "tusd",
+      "name": "TrueUSD",
+      "network": "eth"
+    },
+    {
+      "ticker": "tut",
+      "name": "Tutorial",
+      "network": "bsc"
+    },
+    {
+      "ticker": "twt",
+      "name": "TWT",
+      "network": "bsc"
+    },
+    {
+      "ticker": "u",
+      "name": "United Stables",
+      "network": "bsc"
+    },
+    {
+      "ticker": "u",
+      "name": "United Stables (Robinhood)",
+      "network": "hood"
+    },
+    {
+      "ticker": "ub",
+      "name": "Unibase",
+      "network": "bsc"
+    },
+    {
+      "ticker": "ubt",
+      "name": "Unibright",
+      "network": "eth"
+    },
+    {
+      "ticker": "ufo",
+      "name": "UFO Gaming",
+      "network": "eth"
+    },
+    {
+      "ticker": "uft",
+      "name": "UniLend",
+      "network": "eth"
+    },
+    {
+      "ticker": "uni",
+      "name": "Uniswap (Arbitrum One)",
+      "network": "arbitrum"
+    },
+    {
+      "ticker": "uni",
+      "name": "Uniswap (Binance Smart Chain)",
+      "network": "bsc"
+    },
+    {
+      "ticker": "uni",
+      "name": "Uniswap",
+      "network": "eth"
+    },
+    {
+      "ticker": "unibot",
+      "name": "UniBot",
+      "network": "eth"
+    },
+    {
+      "ticker": "uos",
+      "name": "Ultra",
+      "network": "eth"
+    },
+    {
+      "ticker": "uqc",
+      "name": "Uquid Coin",
+      "network": "eth"
+    },
+    {
+      "ticker": "us",
+      "name": "Talus",
+      "network": "sui"
+    },
+    {
+      "ticker": "usat",
+      "name": "USAT",
+      "network": "eth"
+    },
+    {
+      "ticker": "usd1",
+      "name": "World Liberty Financial USD (Binance Smart Chain)",
+      "network": "bsc"
+    },
+    {
+      "ticker": "usd1",
+      "name": "World Liberty Financial USD (Ethereum)",
+      "network": "eth"
+    },
+    {
+      "ticker": "usd1",
+      "name": "World Liberty Financial USD (Solana)",
+      "network": "sol"
+    },
+    {
+      "ticker": "usdc",
+      "name": "USD Coin (Aptos)",
+      "network": "apt"
+    },
+    {
+      "ticker": "usdc",
+      "name": "USD Coin (Arbitrum One)",
+      "network": "arbitrum"
+    },
+    {
+      "ticker": "usdc",
+      "name": "USD Coin (ARC)",
+      "network": "arc"
+    },
+    {
+      "ticker": "usdc",
+      "name": "USD Coin (Assethub)",
+      "network": "assethub"
+    },
+    {
+      "ticker": "usdc",
+      "name": "USD Coin (AVAX C-CHAIN)",
+      "network": "avaxc"
+    },
+    {
+      "ticker": "usdc",
+      "name": "USD Coin (Base)",
+      "network": "base"
+    },
+    {
+      "ticker": "usdc",
+      "name": "USD Coin",
+      "network": "bsc"
+    },
+    {
+      "ticker": "usdc",
+      "name": "USD Coin",
+      "network": "eth"
+    },
+    {
+      "ticker": "usdc",
+      "name": "USD Coin (Polygon)",
+      "network": "matic"
+    },
+    {
+      "ticker": "usdc",
+      "name": "USD Coin (Monad)",
+      "network": "mon"
+    },
+    {
+      "ticker": "usdc",
+      "name": "USD Coin (Optimism)",
+      "network": "op"
+    },
+    {
+      "ticker": "usdc",
+      "name": "USD Coin (Sei EVM)",
+      "network": "seievm"
+    },
+    {
+      "ticker": "usdc",
+      "name": "USD Coin (SOL)",
+      "network": "sol"
+    },
+    {
+      "ticker": "usdc",
+      "name": "USDC (Sui)",
+      "network": "sui"
+    },
+    {
+      "ticker": "usdd",
+      "name": "USDD (TRC20)",
+      "network": "trx"
+    },
+    {
+      "ticker": "usde",
+      "name": "Ethena USDe",
+      "network": "eth"
+    },
+    {
+      "ticker": "usde",
+      "name": "Ethena USDe (Robinhood)",
+      "network": "hood"
+    },
+    {
+      "ticker": "usdf",
+      "name": "Falcon USD",
+      "network": "eth"
+    },
+    {
+      "ticker": "usdg",
+      "name": "Global Dollar (Ethereum)",
+      "network": "eth"
+    },
+    {
+      "ticker": "usdg",
+      "name": "Global Dollar (Robinhood)",
+      "network": "hood"
+    },
+    {
+      "ticker": "usdg",
+      "name": "Global Dollar",
+      "network": "sol"
+    },
+    {
+      "ticker": "usdq",
+      "name": "Quantoz USDQ",
+      "network": "eth"
+    },
+    {
+      "ticker": "usds",
+      "name": "USDS (Ethereum)",
+      "network": "eth"
+    },
+    {
+      "ticker": "usds",
+      "name": "USDS (Solana)",
+      "network": "sol"
+    },
+    {
+      "ticker": "usdt",
+      "name": "Tether (Aptos)",
+      "network": "apt"
+    },
+    {
+      "ticker": "usdt",
+      "name": "Tether (Arbitrum One)",
+      "network": "arbitrum"
+    },
+    {
+      "ticker": "usdt",
+      "name": "Tether (Assethub)",
+      "network": "assethub"
+    },
+    {
+      "ticker": "usdt",
+      "name": "Tether (AVAX C-CHAIN)",
+      "network": "avaxc"
+    },
+    {
+      "ticker": "usdt",
+      "name": "Tether (Binance Smart Chain)",
+      "network": "bsc"
+    },
+    {
+      "ticker": "usdt",
+      "name": "Tether (ERC20)",
+      "network": "eth"
+    },
+    {
+      "ticker": "usdt",
+      "name": "Tether (Polygon)",
+      "network": "matic"
+    },
+    {
+      "ticker": "usdt",
+      "name": "Tether (Optimism)",
+      "network": "op"
+    },
+    {
+      "ticker": "usdt",
+      "name": "Tether (SOL)",
+      "network": "sol"
+    },
+    {
+      "ticker": "usdt",
+      "name": "Tether USD (TON)",
+      "network": "ton"
+    },
+    {
+      "ticker": "usdt",
+      "name": "Tether (TRC20)",
+      "network": "trx"
+    },
+    {
+      "ticker": "usdtopold",
+      "name": "Tether (OLD Optimism)",
+      "network": "op"
+    },
+    {
+      "ticker": "useless",
+      "name": "Useless Coin",
+      "network": "sol"
+    },
+    {
+      "ticker": "velo",
+      "name": "Velo",
+      "network": "bsc"
+    },
+    {
+      "ticker": "velvet",
+      "name": "Velvet",
+      "network": "bsc"
+    },
+    {
+      "ticker": "vet",
+      "name": "VeChain",
+      "network": "vet"
+    },
+    {
+      "ticker": "vine",
+      "name": "Vine Coin",
+      "network": "sol"
+    },
+    {
+      "ticker": "vinu",
+      "name": "Vita Inu (Binance Smart Chain)",
+      "network": "bsc"
+    },
+    {
+      "ticker": "virtual",
+      "name": "Virtuals Protocol (Base)",
+      "network": "base"
+    },
+    {
+      "ticker": "virtual",
+      "name": "Virtuals Protocol",
+      "network": "eth"
+    },
+    {
+      "ticker": "virtual",
+      "name": "Virtuals Protocol (Solana)",
+      "network": "sol"
+    },
+    {
+      "ticker": "vlx",
+      "name": "Velas (Binance Smart Chain)",
+      "network": "bsc"
+    },
+    {
+      "ticker": "vr",
+      "name": "Victoria VR",
+      "network": "eth"
+    },
+    {
+      "ticker": "vsn",
+      "name": "Vision",
+      "network": "eth"
+    },
+    {
+      "ticker": "vtho",
+      "name": "VeThor Token",
+      "network": "vet"
+    },
+    {
+      "ticker": "vvv",
+      "name": "Venice Token",
+      "network": "base"
+    },
+    {
+      "ticker": "w",
+      "name": "Wormhole",
+      "network": "sol"
+    },
+    {
+      "ticker": "wai",
+      "name": "World3",
+      "network": "bsc"
+    },
+    {
+      "ticker": "wait",
+      "name": "HOURGLASS",
+      "network": "eth"
+    },
+    {
+      "ticker": "wal",
+      "name": "Walrus (Sui)",
+      "network": "sui"
+    },
+    {
+      "ticker": "waxe",
+      "name": "WAX Economic Token",
+      "network": "eth"
+    },
+    {
+      "ticker": "wbtc",
+      "name": "Wrapped Bitcoin (Arbitrum One)",
+      "network": "arbitrum"
+    },
+    {
+      "ticker": "wbtc",
+      "name": "Wrapped Bitcoin",
+      "network": "eth"
+    },
+    {
+      "ticker": "wbtc",
+      "name": "Wrapped Bitcoin (Polygon)",
+      "network": "matic"
+    },
+    {
+      "ticker": "wbtc",
+      "name": "Wrapped Bitcoin (Optimism)",
+      "network": "op"
+    },
+    {
+      "ticker": "wct",
+      "name": "WalletConnect Token",
+      "network": "op"
+    },
+    {
+      "ticker": "wet",
+      "name": "Humidifi",
+      "network": "sol"
+    },
+    {
+      "ticker": "weth",
+      "name": "WETH",
+      "network": "eth"
+    },
+    {
+      "ticker": "weth",
+      "name": "WETH (Polygon)",
+      "network": "matic"
+    },
+    {
+      "ticker": "wif",
+      "name": "dogwifhat",
+      "network": "sol"
+    },
+    {
+      "ticker": "wild",
+      "name": "Wilder World",
+      "network": "eth"
+    },
+    {
+      "ticker": "win",
+      "name": "WINkLink",
+      "network": "bsc"
+    },
+    {
+      "ticker": "wise",
+      "name": "Wise Token",
+      "network": "eth"
+    },
+    {
+      "ticker": "wld",
+      "name": "Worldcoin",
+      "network": "eth"
+    },
+    {
+      "ticker": "wld",
+      "name": "Worldcoin",
+      "network": "op"
+    },
+    {
+      "ticker": "wlfi",
+      "name": "World Liberty Financial (Ethereum)",
+      "network": "eth"
+    },
+    {
+      "ticker": "wnxm",
+      "name": "Wrapped NXM",
+      "network": "eth"
+    },
+    {
+      "ticker": "wod",
+      "name": "World of Dypians",
+      "network": "bsc"
+    },
+    {
+      "ticker": "wojak",
+      "name": "Wojak",
+      "network": "eth"
+    },
+    {
+      "ticker": "wolf",
+      "name": "Landwolf (Ethereum)",
+      "network": "eth"
+    },
+    {
+      "ticker": "woo",
+      "name": "WOO Network",
+      "network": "bsc"
+    },
+    {
+      "ticker": "xai",
+      "name": "Xai",
+      "network": "arbitrum"
+    },
+    {
+      "ticker": "xan",
+      "name": "Anoma (Ethereum)",
+      "network": "eth"
+    },
+    {
+      "ticker": "xauh",
+      "name": "Herculis Gold Coin",
+      "network": "eth"
+    },
+    {
+      "ticker": "xaut",
+      "name": "Tether Gold (Binance Smart Chain)",
+      "network": "bsc"
+    },
+    {
+      "ticker": "xaut",
+      "name": "Tether Gold",
+      "network": "eth"
+    },
+    {
+      "ticker": "xcn",
+      "name": "Onyxcoin (Base)",
+      "network": "base"
+    },
+    {
+      "ticker": "xcn",
+      "name": "Onyxcoin (Binance Smart Chain)",
+      "network": "bsc"
+    },
+    {
+      "ticker": "xcn",
+      "name": "Onyxcoin (ERC20)",
+      "network": "eth"
+    },
+    {
+      "ticker": "xdc",
+      "name": "XDC Network",
+      "network": "xdc"
+    },
+    {
+      "ticker": "xdp",
+      "name": "Doppler Finance",
+      "network": "base"
+    },
+    {
+      "ticker": "xec",
+      "name": "eCash",
+      "network": "xec"
+    },
+    {
+      "ticker": "xio",
+      "name": "XIO",
+      "network": "eth"
+    },
+    {
+      "ticker": "xlm",
+      "name": "Stellar",
+      "network": "xlm"
+    },
+    {
+      "ticker": "xmr",
+      "name": "Monero",
+      "network": "xmr"
+    },
+    {
+      "ticker": "xny",
+      "name": "Codatta",
+      "network": "bsc"
+    },
+    {
+      "ticker": "xpin",
+      "name": "XPIN Network",
+      "network": "bsc"
+    },
+    {
+      "ticker": "xpl",
+      "name": "Plasma",
+      "network": "xpl"
+    },
+    {
+      "ticker": "xrp",
+      "name": "XRP (Binance Smart Chain)",
+      "network": "bsc"
+    },
+    {
+      "ticker": "xrp",
+      "name": "XRP (Solana)",
+      "network": "sol"
+    },
+    {
+      "ticker": "xrp",
+      "name": "Ripple",
+      "network": "xrp"
+    },
+    {
+      "ticker": "xter",
+      "name": "Xterio",
+      "network": "bsc"
+    },
+    {
+      "ticker": "xtz",
+      "name": "Tezos (Binance Smart Chain)",
+      "network": "bsc"
+    },
+    {
+      "ticker": "xtz",
+      "name": "Tezos",
+      "network": "xtz"
+    },
+    {
+      "ticker": "xvg",
+      "name": "Verge",
+      "network": "xvg"
+    },
+    {
+      "ticker": "xyo",
+      "name": "XYO",
+      "network": "eth"
+    },
+    {
+      "ticker": "yb",
+      "name": "YieldBasis",
+      "network": "eth"
+    },
+    {
+      "ticker": "yfi",
+      "name": "yearn.finance",
+      "network": "eth"
+    },
+    {
+      "ticker": "ygg",
+      "name": "Yield Guild Games",
+      "network": "eth"
+    },
+    {
+      "ticker": "yooshi",
+      "name": "YooShi",
+      "network": "bsc"
+    },
+    {
+      "ticker": "zama",
+      "name": "Zama",
+      "network": "eth"
+    },
+    {
+      "ticker": "zbcn",
+      "name": "Zebec Network",
+      "network": "sol"
+    },
+    {
+      "ticker": "zbt",
+      "name": "ZEROBASE",
+      "network": "bsc"
+    },
+    {
+      "ticker": "zec",
+      "name": "Zcash (Binance Smart Chain)",
+      "network": "bsc"
+    },
+    {
+      "ticker": "zec",
+      "name": "Zcash",
+      "network": "zec"
+    },
+    {
+      "ticker": "zen",
+      "name": "Horizen (Base)",
+      "network": "base"
+    },
+    {
+      "ticker": "zent",
+      "name": "Zentry",
+      "network": "eth"
+    },
+    {
+      "ticker": "zerebro",
+      "name": "Zerebro",
+      "network": "sol"
+    },
+    {
+      "ticker": "zest",
+      "name": "Zest Protocol",
+      "network": "bsc"
+    },
+    {
+      "ticker": "zeta",
+      "name": "ZetaChain (Ethereum)",
+      "network": "eth"
+    },
+    {
+      "ticker": "zil",
+      "name": "Zilliqa (Binance Smart Chain)",
+      "network": "bsc"
+    },
+    {
+      "ticker": "zk",
+      "name": "zkSync",
+      "network": "zksync"
+    },
+    {
+      "ticker": "zkc",
+      "name": "Boundless",
+      "network": "eth"
+    },
+    {
+      "ticker": "zkj",
+      "name": "Polyhedra Network (Ethereum)",
+      "network": "eth"
+    },
+    {
+      "ticker": "zkp",
+      "name": "zkPass",
+      "network": "eth"
+    },
+    {
+      "ticker": "zora",
+      "name": "ZORA",
+      "network": "base"
+    },
+    {
+      "ticker": "zro",
+      "name": "LayerZero (Arbitrum One)",
+      "network": "arbitrum"
+    },
+    {
+      "ticker": "zro",
+      "name": "LayerZero (Ethereum)",
+      "network": "eth"
+    },
+    {
+      "ticker": "zypto",
+      "name": "Zypto",
+      "network": "eth"
+    }
+  ],
+  "counts": {
+    "assets": 774,
+    "symbols": 649,
+    "networks": 69
+  }
+}
