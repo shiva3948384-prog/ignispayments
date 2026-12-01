@@ -61,6 +61,7 @@ const inputs = [
   ["final-cf-build.txt", "cf-build.txt", "npm run cf:build"],
   ["final-browser-e2e.txt", "browser-e2e.txt", "npm run e2e:browser"],
   ["final-npm-audit.json", "npm-audit.json", "npm audit --omit=dev --json"],
+  ["safe-deploy.txt", "deploy-safe.txt", "npm run cf:deploy (production-safe branch)"],
 ];
 
 const manifest = [];

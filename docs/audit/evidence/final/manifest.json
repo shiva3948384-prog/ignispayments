@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-01T15:53:08.156Z",
+  "generatedAt": "2026-12-01T16:09:28.976Z",
   "node": "v24.14.0",
   "platform": "win32",
   "files": [
@@ -56,6 +56,12 @@
       "command": "npm audit --omit=dev --json",
       "bytes": 3623,
       "sha256": "954972456b2d63d7b582a5bf1e981ea96827e892175b90f478c5f469735b6637"
+    },
+    {
+      "file": "deploy-safe.txt",
+      "command": "npm run cf:deploy (production-safe branch)",
+      "bytes": 14190,
+      "sha256": "ea912a02b8d55e4ead00b5a51b2743a05c30458bf8f8da4721b806ad83f32716"
     },
     {
       "file": "postgres-round3-evidence.json",

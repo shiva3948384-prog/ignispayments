@@ -63,8 +63,14 @@ finding is reported rather than hidden.
   worker bootstrap (simulation mode) and in the two money harnesses
   (`postgres-round3.ts`, `mass-payouts-http.ts`), not just its own test.
 * **F-16** remains fixed (no `$0.12` arithmetic fallback).
+* **Production-safe shell deploy**: branch `production-safe` (`009b6d1`) is live
+  at `ignispayments.in` with `SWAP_ENABLED=false`, `AUTO_PAYOUT_ENABLED=false`
+  and `"crons": []`. Worker version `cb25b69b-5e99-44db-84ae-6d0cc5a4fd64`;
+  served `BUILD_ID` matches the local build. This is a website/API shell only —
+  no scheduled or automatic money path is active.
 
 ## Rule
 
 Nothing here authorises production financial execution. The reference
-implementations make invariants reviewable; they are not a deployment.
+implementations make invariants reviewable; they are not the money deployment.
+The live shell runs with every money automation flag OFF and no cron trigger.

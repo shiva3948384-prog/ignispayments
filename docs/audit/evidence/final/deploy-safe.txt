@@ -1,0 +1,229 @@
+
+> ignispayments@0.1.0 cf:deploy
+> node scripts/require-deploy-confirmation.mjs && opennextjs-cloudflare build && opennextjs-cloudflare deploy
+
+[deploy-guard] Confirmation accepted — proceeding to build & deploy.
+
+ΓöîΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÉ
+Γöé OpenNext — Cloudflare build Γöé
+ΓööΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÿ
+
+node.exe : WARN OpenNext is not fully compatible with Windows.
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Users\LENOVO\AppData\Roaming ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (WARN OpenNext i...e with Windows.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+WARN For optimal performance, it is recommended to use Windows Subsystem for Linux (WSL).
+WARN While OpenNext may function on Windows, it could encounter unpredictable failures during runtime.
+App directory: C:\Users\LENOVO\Documents\Default Project\cryptopay
+Next.js version : 15.5.29
+@opennextjs/cloudflare version: 1.20.19
+@opennextjs/aws version: 4.2.1
+WARN workerd compatibility_date: 2025-09-23, consider updating your wrangler config to a more recent date to benefit 
+from the latest features and fixes.
+
+ΓöîΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÉ
+Γöé OpenNext — Building Next.js app Γöé
+ΓööΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÿ
+
+
+> ignispayments@0.1.0 build
+> prisma generate && node --stack-size=8192 ./node_modules/next/dist/bin/next build
+
+Environment variables loaded from .env
+Prisma schema loaded from prisma\schema.prisma
+
+Γ£ö Generated Prisma Client (v6.19.3) to .\node_modules\@prisma\client in 166ms
+
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+Tip: Interested in query caching in just a few lines of code? Try Accelerate today! https://pris.ly/tip-3-accelerate
+
+   Γû▓ Next.js 15.5.29
+   - Environments: .env
+
+   Creating an optimized production build ...
+ ✓ Compiled successfully in 6.2s
+   Linting and checking validity of types ...
+   Collecting page data ...
+   Generating static pages (0/78) ...
+   Generating static pages (19/78) 
+   Generating static pages (38/78) 
+   Generating static pages (58/78) 
+ ✓ Generating static pages (78/78)
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (app)                                 Size  First Load JS
+Γöî Γùï /                                      565 B         107 kB
+Γö£ Γùï /_not-found                            288 B         103 kB
+Γö£ Γùï /about                                 565 B         107 kB
+Γö£ Γùï /acceptable-use-policy                 565 B         107 kB
+Γö£ ╞Æ /admin                               3.31 kB         110 kB
+Γö£ ╞Æ /admin/blog                          1.02 kB         107 kB
+Γö£ ╞Æ /admin/blog/[id]                       128 B         111 kB
+Γö£ ╞Æ /admin/blog/new                        128 B         111 kB
+Γö£ ╞Æ /admin/login                         3.42 kB         110 kB
+Γö£ Γùï /aml-policy                            565 B         107 kB
+Γö£ ╞Æ /api/admin/blog                        288 B         103 kB
+Γö£ ╞Æ /api/admin/blog/[id]                   288 B         103 kB
+Γö£ ╞Æ /api/admin/blog/upload                 288 B         103 kB
+Γö£ ╞Æ /api/admin/login                       288 B         103 kB
+Γö£ ╞Æ /api/admin/logout                      288 B         103 kB
+Γö£ ╞Æ /api/admin/refunds                     288 B         103 kB
+Γö£ ╞Æ /api/admin/settings                    288 B         103 kB
+Γö£ ╞Æ /api/admin/sweep                       288 B         103 kB
+Γö£ ╞Æ /api/admin/withdrawals                 288 B         103 kB
+Γö£ ╞Æ /api/auth/2fa/verify                   288 B         103 kB
+Γö£ ╞Æ /api/auth/login                        288 B         103 kB
+Γö£ ╞Æ /api/auth/logout                       288 B         103 kB
+Γö£ ╞Æ /api/auth/resend-verification          288 B         103 kB
+Γö£ ╞Æ /api/auth/signup                       288 B         103 kB
+Γö£ ╞Æ /api/auth/verify                       288 B         103 kB
+Γö£ ╞Æ /api/captcha/challenge                 288 B         103 kB
+Γö£ ╞Æ /api/captcha/verify                    288 B         103 kB
+Γö£ ╞Æ /api/dashboard/2fa                     288 B         103 kB
+Γö£ ╞Æ /api/dashboard/2fa/enable              288 B         103 kB
+Γö£ ╞Æ /api/dashboard/2fa/recovery            288 B         103 kB
+Γö£ ╞Æ /api/dashboard/2fa/setup               288 B         103 kB
+Γö£ ╞Æ /api/dashboard/password                288 B         103 kB
+Γö£ ╞Æ /api/dashboard/payout                  288 B         103 kB
+Γö£ ╞Æ /api/dashboard/refunds                 288 B         103 kB
+Γö£ ╞Æ /api/dashboard/security                288 B         103 kB
+Γö£ ╞Æ /api/dashboard/sessions                288 B         103 kB
+Γö£ ╞Æ /api/dashboard/sweeps                  288 B         103 kB
+Γö£ ╞Æ /api/dashboard/tolerance               288 B         103 kB
+Γö£ ╞Æ /api/dashboard/wallets                 288 B         103 kB
+Γö£ ╞Æ /api/dashboard/withdrawals             288 B         103 kB
+Γö£ ╞Æ /api/health                            288 B         103 kB
+Γö£ ╞Æ /api/keys                              288 B         103 kB
+Γö£ ╞Æ /api/pay/[id]                          288 B         103 kB
+Γö£ ╞Æ /api/pay/[id]/cancel                   288 B         103 kB
+Γö£ ╞Æ /api/pay/[id]/refund-address           288 B         103 kB
+Γö£ ╞Æ /api/pay/[id]/select                   288 B         103 kB
+Γö£ ╞Æ /api/sweep-destinations                288 B         103 kB
+Γö£ ╞Æ /api/v1/currencies                     288 B         103 kB
+Γö£ ╞Æ /api/v1/estimate                       288 B         103 kB
+Γö£ ╞Æ /api/v1/exchange-rates                 288 B         103 kB
+Γö£ ╞Æ /api/v1/min-amount                     288 B         103 kB
+Γö£ ╞Æ /api/v1/payment                        288 B         103 kB
+Γö£ ╞Æ /api/v1/payment-link                   288 B         103 kB
+Γö£ ╞Æ /api/v1/payment-link/[id]              288 B         103 kB
+Γö£ ╞Æ /api/v1/payment-links                  288 B         103 kB
+Γö£ ╞Æ /api/v1/payment/[id]                   288 B         103 kB
+Γö£ ╞Æ /api/v1/payment/[id]/resend-webhook    288 B         103 kB
+Γö£ ╞Æ /api/v1/payments                       288 B         103 kB
+Γö£ ╞Æ /api/v1/ping                           288 B         103 kB
+Γö£ ╞Æ /api/v1/refund                         288 B         103 kB
+Γö£ ╞Æ /api/v1/refund/[id]                    288 B         103 kB
+Γö£ ╞Æ /api/v1/refunds                        288 B         103 kB
+Γö£ ╞Æ /api/v1/status                         288 B         103 kB
+Γö£ ╞Æ /api/v1/sweep                          288 B         103 kB
+Γö£ ╞Æ /api/v1/sweeps                         288 B         103 kB
+Γö£ ╞Æ /api/webhooks                          288 B         103 kB
+Γö£ ╞Æ /api/webhooks/test                     288 B         103 kB
+Γö£ ╞Æ /blog                                  565 B         107 kB
+Γö£ ╞Æ /blog/[slug]                           565 B         107 kB
+Γö£ Γùï /changelog                             565 B         107 kB
+Γö£ Γùï /contact                               565 B         107 kB
+Γö£ Γùï /cookie-policy                         565 B         107 kB
+Γö£ Γùï /currencies                            565 B         107 kB
+Γö£ ╞Æ /dashboard                           1.13 kB         107 kB
+Γö£ ╞Æ /dashboard/api-keys                  2.66 kB         105 kB
+Γö£ ╞Æ /dashboard/payments                  1.75 kB         108 kB
+Γö£ ╞Æ /dashboard/refunds                    1.6 kB         104 kB
+Γö£ ╞Æ /dashboard/security                  13.2 kB         116 kB
+Γö£ ╞Æ /dashboard/sweep                     4.46 kB         107 kB
+Γö£ ╞Æ /dashboard/wallets                   2.52 kB         105 kB
+Γö£ ╞Æ /dashboard/webhooks                  3.11 kB         106 kB
+Γö£ ╞Æ /demo                                  288 B         103 kB
+Γö£ Γùï /developers                            565 B         107 kB
+Γö£ Γùï /docs                                  565 B         107 kB
+Γö£ Γùï /integrations                          565 B         107 kB
+Γö£ ╞Æ /link/[id]                             288 B         103 kB
+Γö£ ╞Æ /link/[id]/start                       288 B         103 kB
+Γö£ Γùï /login                                3.9 kB         114 kB
+Γö£ Γùï /manifest.webmanifest                  288 B         103 kB
+Γö£ Γùï /merchant-agreement                    565 B         107 kB
+Γö£ ╞Æ /pay/[id]                            6.62 kB         109 kB
+Γö£ Γùï /pricing                               565 B         107 kB
+Γö£ Γùï /privacy-policy                        565 B         107 kB
+Γö£ Γùï /refund-policy                         565 B         107 kB
+Γö£ Γùï /robots.txt                            288 B         103 kB
+Γö£ Γùï /security                              565 B         107 kB
+Γö£ Γùï /signup                              4.27 kB         114 kB
+Γö£ ╞Æ /sitemap.xml                           288 B         103 kB
+Γö£ Γùï /status                              1.59 kB         108 kB
+Γö£ Γùï /support                             2.41 kB         109 kB
+Γö£ Γùï /terms-of-service                      565 B         107 kB
+Γöö ╞Æ /verify                              2.22 kB         108 kB
++ First Load JS shared by all             103 kB
+  Γö£ chunks/1255-b84741b894bb9354.js      46.6 kB
+  Γö£ chunks/4bd1b696-f785427dddbba9fb.js  54.2 kB
+  Γöö other shared chunks (total)          1.99 kB
+
+
+╞Æ Middleware                              305 kB
+
+Γùï  (Static)   prerendered as static content
+╞Æ  (Dynamic)  server-rendered on demand
+
+
+ΓöîΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÉ
+Γöé OpenNext — Generating bundle Γöé
+ΓööΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÿ
+
+Bundling middleware function...
+Bundling static assets...
+Bundling cache assets...
+Building server function: default...
+Applying code patches: 4.346s
+# copyPackageTemplateFiles
+[35mΓÜÖ∩╕Å Bundling the OpenNext server...
+[0m
+[35mWorker saved in `.open-next\worker.js` ≡ƒÜÇ
+[0m
+OpenNext build complete.
+
+ΓöîΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÉ
+Γöé OpenNext — Cloudflare deploy Γöé
+ΓööΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÿ
+
+WARN OpenNext is not fully compatible with Windows.
+WARN For optimal performance, it is recommended to use Windows Subsystem for Linux (WSL).
+WARN While OpenNext may function on Windows, it could encounter unpredictable failures during runtime.
+Using secrets defined in .dev.vars
+Incremental cache does not need populating
+Tag cache does not need populating
+
+ Γ¢à∩╕Å wrangler 4.169.1 (update available 4.170.0)
+ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+≡ƒîÇ Building list of assets...
+Γ£¿ Read 296 files from the assets directory C:\Users\LENOVO\Documents\Default Project\cryptopay\.open-next\assets
+≡ƒîÇ Starting asset upload...
+≡ƒîÇ Found 1 new or modified static asset to upload. Proceeding with upload...
++ /BUILD_ID
+Uploaded 1 of 1 asset
+Γ£¿ Success! Uploaded 1 file (171 already uploaded) (1.22 sec)
+
+Total Upload: 17093.65 KiB / gzip: 3758.83 KiB
+Worker Startup Time: 68 ms
+Your Worker has access to the following bindings:
+Binding                                     Resource                  
+env.ASSETS                                  Assets                    
+env.NEXTJS_ENV ("production")               Environment Variable      
+env.IGNIS_EDGE ("1")                        Environment Variable      
+env.RATE_LIMIT_STORE ("db")                 Environment Variable      
+env.SWAP_ENABLED ("false")                  Environment Variable      
+env.AUTO_PAYOUT_ENABLED ("false")           Environment Variable      
+
+Uploaded cryptopay (23.13 sec)
+Deployed cryptopay triggers (5.27 sec)
+  ignispayments.in (custom domain)
+  www.ignispayments.in (custom domain)
+Current Version ID: cb25b69b-5e99-44db-84ae-6d0cc5a4fd64
+(node:36000) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security 
+vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)

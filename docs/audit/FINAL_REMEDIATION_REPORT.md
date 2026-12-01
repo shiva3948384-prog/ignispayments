@@ -207,8 +207,9 @@ and the 8 previously-untracked `docs/audit/evidence/round3/*.log`.
 
 ## 22. Git branch and commit
 
-Branch `round-4-final` (from `1916b2d`); see the chat report / `git log` for the
-final commit hash after push.
+Branch `round-4-final` (from `1916b2d`, HEAD `7a86222`). A follow-up branch
+`production-safe` (`009b6d1`) adds the safe-mode deploy config. Both branches are
+pushed; `master` is protected and needs a pull request.
 
 ## 23. CI status
 
@@ -241,8 +242,20 @@ XR-12 (withdrawals/payouts/webhooks), XR-13 (contracts) all remain
 
 ## 27. Final deployment status
 
-No deployment occurred. No live financial execution is enabled. The isolated
-reference implementations exist to be reviewed, not to be trusted with funds.
+A **production-safe shell deploy** of branch `production-safe` (commit `009b6d1`)
+was performed on 2026-12-01 at the operator's explicit request. The live Worker
+version is `cb25b69b-5e99-44db-84ae-6d0cc5a4fd64`, and the served `BUILD_ID`
+(`9Af9SL1lQYzGH1ZwR4ZeL`) matches the local build. `/`, `/docs`, `/login`,
+`/signup` and `/api/health` all return HTTP 200.
+
+**Money automation is OFF in the live Worker:** `SWAP_ENABLED=false`,
+`AUTO_PAYOUT_ENABLED=false`, and the cron trigger is disabled (`"crons": []`).
+The live Worker therefore cannot auto-swap, auto-payout, forward operator
+profit, or run the consolidation/sweep tick on a schedule.
+
+**Live financial execution remains blocked.** The racy live withdrawal/refund
+code paths are still unreviewed (F-06/F-07/F-08/F-09), and enabling any money
+flag still requires XR-12 (and XR-01/XR-13) sign-off.
 
 > **ISOLATED DEVELOPMENT AND SIMULATION ONLY — PRODUCTION FINANCIAL EXECUTION
 > BLOCKED PENDING INDEPENDENT SPECIALIST REVIEW AND AUTHORIZED OPERATOR

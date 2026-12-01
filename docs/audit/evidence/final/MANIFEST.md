@@ -1,6 +1,6 @@
 # Final evidence manifest
 
-Generated: 2026-12-01T15:53:08.156Z
+Generated: 2026-12-01T16:09:28.976Z
 Node v24.14.0 on win32
 
 | File | Command | Bytes | SHA-256 |
@@ -14,6 +14,7 @@ Node v24.14.0 on win32
 | `cf-build.txt` | `npm run cf:build` | 11398 | `125cfaafa30835355e8aa265f41bbc0c4ca9e2ddcae4698b9d704cfa1e1d5b2d` |
 | `browser-e2e.txt` | `npm run e2e:browser` | 11323 | `fb3e1a54a2fcb968135c4e9f04872470fa225319e1bb311338b3e9dc650be4f4` |
 | `npm-audit.json` | `npm audit --omit=dev --json` | 3623 | `954972456b2d63d7b582a5bf1e981ea96827e892175b90f478c5f469735b6637` |
+| `deploy-safe.txt` | `npm run cf:deploy (production-safe branch)` | 14190 | `ea912a02b8d55e4ead00b5a51b2743a05c30458bf8f8da4721b806ad83f32716` |
 | `postgres-round3-evidence.json` | `npm run test:postgres:round3 (side-effect)` | 677 | `0de93a161951e72ee56472a5c6acf32e6fcedb83d44fa03f247a77c49cae24fc` |
 
 Verify every entry with `node scripts/audit/verify-evidence.mjs`.
