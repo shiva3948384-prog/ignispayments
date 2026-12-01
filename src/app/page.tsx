@@ -3,6 +3,10 @@ import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { JsonLd } from "@/components/json-ld";
 import { paymentCurrencies } from "@/lib/currencies";
+import {
+  CROSS_CHAIN_SYMBOL_COUNT,
+  CROSS_CHAIN_COUNT,
+} from "@/lib/swap/catalogue";
 import { SITE, SITE_URL } from "@/lib/seo";
 import { pageMetadata } from "@/lib/metadata";
 import { Icon, BrandMark, type IconName } from "@/components/icons";
@@ -11,11 +15,11 @@ import { CoinGlyph, hasCoinGlyph } from "@/components/coin-glyphs";
 // The homepage is the canonical landing URL and keeps the site-wide default
 // title (no ` · Brand` suffix) while getting its own social card.
 export const metadata = pageMetadata({
-  title: "IgnisPayments — Crypto Payment Gateway | USDT & 18 Coins",
+  title: "IgnisPayments — Crypto Payment Gateway | USDT & 18 Native Coins",
   absoluteTitle: true,
   description: SITE.description,
   path: "/",
-  ogTitle: "IgnisPayments — Accept 18 coins, settle in USDT",
+  ogTitle: `IgnisPayments — 18 native coins + ${CROSS_CHAIN_SYMBOL_COUNT} catalogue assets`,
 });
 
 // Visible Q&A copy. The same strings feed the FAQPage structured data below, so
@@ -27,7 +31,7 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "Which cryptocurrencies can my customers pay with?",
-    a: "18 assets across major networks — including BTC, ETH, USDT, USDC, SOL, BNB, TRX, TON, DOGE, LTC, BCH, AVAX, POL, DAI and LINK. Customers choose any of them on the hosted checkout.",
+    a: `18 native assets across major networks — including BTC, ETH, USDT, USDC, SOL, BNB, TRX, TON, DOGE, LTC, BCH, AVAX, POL, DAI and LINK — plus ${CROSS_CHAIN_SYMBOL_COUNT} assets listed in ChangeNOW's active catalogue. Cross-chain checkout for those catalogue assets is being enabled; they are not advertised as accepted until it is live.`,
   },
   {
     q: "What fees does IgnisPayments charge?",
@@ -51,11 +55,11 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "Why choose IgnisPayments as a crypto payment gateway?",
-    a: "IgnisPayments combines one REST API, 18 supported coins, USDT-BEP20 settlement and low, predictable fees — a flat $0.01 network fee plus a 0.5% swap fee — with instant on-chain withdrawals. Merchants integrate in minutes and never run a node or manage wallets.",
+    a: `IgnisPayments combines one REST API, 18 native coins, ${CROSS_CHAIN_SYMBOL_COUNT} catalogue assets via ChangeNOW, USDT-BEP20 settlement and low, predictable fees — a flat $0.01 network fee plus a 0.5% swap fee — with instant on-chain withdrawals. Merchants integrate in minutes and never run a node or manage wallets.`,
   },
   {
     q: "How does IgnisPayments compare with other crypto payment gateways?",
-    a: "Instead of a percentage of every sale, IgnisPayments charges a flat $0.01 network fee per payment and a 0.5% swap fee only when a coin is converted to USDT. It supports 18 assets, settles every invoice in USDT-BEP20, and exposes a single JSON endpoint with HMAC-signed webhooks.",
+    a: `Instead of a percentage of every sale, IgnisPayments charges a flat $0.01 network fee per payment and a 0.5% swap fee only when a coin is converted to USDT. It accepts 18 native assets, lists ${CROSS_CHAIN_SYMBOL_COUNT} more in the ChangeNOW catalogue, settles every native invoice in USDT-BEP20, and exposes a single JSON endpoint with HMAC-signed webhooks.`,
   },
 ];
 
@@ -93,10 +97,10 @@ const FEATURES: { icon: IconName; title: string; body: string }[] = [
 ];
 
 const TRUST = [
-  { icon: "shield" as IconName, label: "18 coins accepted", note: "Settle in USDT" },
+  { icon: "shield" as IconName, label: "18 native assets", note: "Direct settlement" },
+  { icon: "globe" as IconName, label: `${CROSS_CHAIN_SYMBOL_COUNT} catalogue assets`, note: "Via ChangeNOW" },
   { icon: "webhook" as IconName, label: "Signed webhooks", note: "HMAC-SHA256 IPN" },
   { icon: "bolt" as IconName, label: "3s chain checks", note: "Real-time status" },
-  { icon: "globe" as IconName, label: "BNB Smart Chain", note: "Low-cost gas" },
 ];
 
 const PREVIEW_PAYMENTS = [
@@ -258,7 +262,7 @@ export default async function LandingPage() {
         provider: { "@id": `${SITE_URL}/#organization` },
         isPartOf: { "@id": `${SITE_URL}/#website` },
         featureList: [
-          "Accept 18 cryptocurrencies through one REST API",
+          `Accept 18 native cryptocurrencies through one REST API, with ${CROSS_CHAIN_SYMBOL_COUNT} more in the ChangeNOW catalogue`,
           "Settle every payment in USDT-BEP20",
           "Flat $0.01 network fee per payment",
           "0.5% swap fee, 0% for USDT-BEP20",
@@ -328,7 +332,7 @@ export default async function LandingPage() {
           <section className="hero">
             <span className="pill fade-up">
               <span className="live-dot" />
-              Live API · 18 coins accepted
+              Live API · 18 native assets
             </span>
 
             <h1 className="fade-up d1">
@@ -339,7 +343,9 @@ export default async function LandingPage() {
 
             <p className="sub fade-up d2">
               Accept BTC, ETH, USDT, USDC, SOL, BNB and more through a single REST
-              API. Buyers pay in the coin they hold — you settle in USDT-BEP20.
+              API. 18 native assets are accepted today; {CROSS_CHAIN_SYMBOL_COUNT}{" "}
+              more are in the ChangeNOW catalogue for cross-chain checkout. You
+              settle in USDT-BEP20.
             </p>
 
             <div className="hero-cta fade-up d3">
@@ -354,8 +360,8 @@ export default async function LandingPage() {
 
             <div className="stats fade-up d4">
               <div className="stat">
-                <div className="n gradient-text">18</div>
-                <div className="l">coins accepted</div>
+                <div className="n gradient-text">{CROSS_CHAIN_SYMBOL_COUNT}</div>
+                <div className="l">catalogue assets</div>
               </div>
               <div className="stat">
                 <div className="n">1</div>
@@ -507,6 +513,12 @@ export default async function LandingPage() {
               </div>
             ))}
           </div>
+          <p className="muted" style={{ marginTop: 18 }}>
+            Plus <b>{CROSS_CHAIN_SYMBOL_COUNT}</b> assets in the ChangeNOW catalogue
+            ({CROSS_CHAIN_COUNT} asset/network pairs), being enabled for cross-chain
+            checkout.{" "}
+            <Link href="/currencies#cross-chain">See the full catalogue →</Link>
+          </p>
         </section>
 
         {/* FAQ */}

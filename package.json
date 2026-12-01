@@ -42,6 +42,8 @@
     "fee-test": "node --import tsx scripts/fee-engine-test.ts",
     "payouts-test": "node --import tsx scripts/payouts-test.ts",
     "swap-router-test": "node --import tsx scripts/swap-router-test.ts",
+    "catalogue-test": "node --import tsx scripts/catalogue-test.ts",
+    "catalogue:snapshot": "node --import tsx scripts/audit/generate-catalogue-snapshot.ts",
     "postgres-test": "node scripts/postgres-integration.mjs",
     "test:postgres:round3": "node --import tsx scripts/audit/postgres-round3.ts",
     "e2e:browser": "node scripts/e2e-run.mjs",

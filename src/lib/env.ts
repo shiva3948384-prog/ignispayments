@@ -126,7 +126,7 @@ export function checkEnv(
   }
 
   // --- Optional: boolean flags ----------------------------------------------
-  for (const key of ["WATCHER_ENABLED", "SWEEP_ENABLED"] as const) {
+  for (const key of ["WATCHER_ENABLED", "SWEEP_ENABLED", "MULTI_CURRENCY_ENABLED"] as const) {
     const raw = env[key];
     if (raw === undefined || env[key] === "") continue;
     const v = String(raw).trim().toLowerCase();
