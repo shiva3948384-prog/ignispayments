@@ -629,3 +629,215 @@ export function toCsv(rows: CurrencyFixture[]): string {
   }
   return lines.join("\n") + "\n";
 }
+
+/* ========================================================================== */
+/* Round 3 — evidence-labelled capability matrix                              */
+/* ========================================================================== */
+//
+// Round 2 used `LIVE_VERIFIED` for every row present in src/lib/currencies.ts.
+// That was misleading: being declared in a registry is not provider evidence.
+// Round 3 relabels every cell with one of seven evidence categories and adds a
+// separate `external_review_required` gate. Nothing here advertises a live
+// capability, and `advertised_as_live` is hard-coded false.
+
+export type EvidenceCategory =
+  | "REGISTRY_DECLARED"
+  | "PROVIDER_FIXTURE"
+  | "SYNTHETIC_FIXTURE"
+  | "MOCK_TESTED"
+  | "UNSUPPORTED"
+  | "PROVIDER_CAPABILITY_UNVERIFIED"
+  | "EXTERNAL_REVIEW_REQUIRED";
+
+export const EVIDENCE_CATEGORIES: EvidenceCategory[] = [
+  "REGISTRY_DECLARED",
+  "PROVIDER_FIXTURE",
+  "SYNTHETIC_FIXTURE",
+  "MOCK_TESTED",
+  "UNSUPPORTED",
+  "PROVIDER_CAPABILITY_UNVERIFIED",
+  "EXTERNAL_REVIEW_REQUIRED",
+];
+
+/** Capabilities that can only become live after independent review. */
+export const GATED_CAPABILITIES: Capability[] = ["settlement", "withdrawal", "payout"];
+
+export interface CapabilityEvidence {
+  capability: Capability;
+  status: EvidenceCategory;
+  /** True when the isolated simulator exercised this path. */
+  mockTested: boolean;
+  /** True when a live provider/chain confirmation is still required. */
+  externalReviewRequired: boolean;
+  /** Never true for any Round 3 row. */
+  advertisedAsLive: boolean;
+}
+
+export function evidenceCategoryFor(row: CurrencyFixture): EvidenceCategory {
+  if (row.provenance === "LIVE_DECLARED") return "REGISTRY_DECLARED";
+  if (row.provenance === "PROVIDER_FIXTURE") return "PROVIDER_CAPABILITY_UNVERIFIED";
+  return "SYNTHETIC_FIXTURE";
+}
+
+/**
+ * Label one (row, capability) cell.
+ *
+ * Only USDT.BEP20 has an isolated end-to-end mock (settlement/withdrawal/
+ * payout), so it is `MOCK_TESTED` — still gated by external review. No row is
+ * ever labelled `LIVE_VERIFIED`.
+ */
+export function capabilityEvidence(
+  row: CurrencyFixture,
+  capability: Capability,
+): CapabilityEvidence {
+  const externalReviewRequired =
+    GATED_CAPABILITIES.includes(capability) && row.provenance === "LIVE_DECLARED";
+  if (!row.capabilities[capability]) {
+    return {
+      capability,
+      status: "UNSUPPORTED",
+      mockTested: false,
+      externalReviewRequired,
+      advertisedAsLive: false,
+    };
+  }
+  if (row.provenance === "SYNTHETIC_FIXTURE") {
+    return {
+      capability,
+      status: "SYNTHETIC_FIXTURE",
+      mockTested: false,
+      externalReviewRequired: true,
+      advertisedAsLive: false,
+    };
+  }
+  if (row.provenance === "PROVIDER_FIXTURE") {
+    return {
+      capability,
+      status: "PROVIDER_CAPABILITY_UNVERIFIED",
+      mockTested: false,
+      externalReviewRequired: true,
+      advertisedAsLive: false,
+    };
+  }
+  // LIVE_DECLARED: registry evidence only, except the one isolated mock path.
+  const mockTested =
+    row.id === "USDT.BEP20" &&
+    (capability === "settlement" || capability === "withdrawal" || capability === "payout");
+  return {
+    capability,
+    status: mockTested ? "MOCK_TESTED" : "REGISTRY_DECLARED",
+    mockTested,
+    externalReviewRequired,
+    advertisedAsLive: false,
+  };
+}
+
+export interface CapabilityRowSummary {
+  id: string;
+  symbol: string;
+  networkCode: string;
+  provenance: Provenance;
+  evidenceCategory: EvidenceCategory;
+  verification: Verification;
+  liveVerified: boolean;
+  advertisedAsLive: false;
+  externalReviewRequired: boolean;
+  capabilities: Record<Capability, EvidenceCategory>;
+}
+
+export function capabilityRowSummary(row: CurrencyFixture): CapabilityRowSummary {
+  const capabilities = {} as Record<Capability, EvidenceCategory>;
+  let externalReviewRequired = false;
+  for (const capability of CAPABILITIES) {
+    const e = capabilityEvidence(row, capability);
+    capabilities[capability] = e.status;
+    if (e.externalReviewRequired) externalReviewRequired = true;
+  }
+  return {
+    id: row.id,
+    symbol: row.symbol,
+    networkCode: row.networkCode,
+    provenance: row.provenance,
+    evidenceCategory: evidenceCategoryFor(row),
+    verification: row.verification,
+    liveVerified: row.liveVerified,
+    advertisedAsLive: false,
+    externalReviewRequired,
+    capabilities,
+  };
+}
+
+export function toCapabilityCsv(rows: CurrencyFixture[]): string {
+  const header = [
+    "id",
+    "symbol",
+    "name",
+    "network_code",
+    "provenance",
+    "evidence_category",
+    "advertised_as_live",
+    "external_review_required",
+    ...CAPABILITIES.map((c) => `${c}_status`),
+  ];
+  const esc = (v: string | number | boolean) => {
+    const s = String(v);
+    return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+  const lines = [header.join(",")];
+  for (const row of rows) {
+    const summary = capabilityRowSummary(row);
+    lines.push(
+      [
+        summary.id,
+        summary.symbol,
+        row.name,
+        summary.networkCode,
+        summary.provenance,
+        summary.evidenceCategory,
+        summary.advertisedAsLive,
+        summary.externalReviewRequired,
+        ...CAPABILITIES.map((c) => summary.capabilities[c]),
+      ]
+        .map(esc)
+        .join(","),
+    );
+  }
+  return lines.join("\n") + "\n";
+}
+
+/** Counts used by the Round 3 capability report. */
+export function capabilityEvidenceCounts(rows: CurrencyFixture[]): {
+  rows: number;
+  uniqueSymbols: number;
+  evidenceCategories: Record<EvidenceCategory, number>;
+  perCapability: Record<Capability, Record<string, number>>;
+  advertisedAsLiveRows: number;
+  externalReviewRows: number;
+} {
+  const evidenceCategories = Object.fromEntries(
+    EVIDENCE_CATEGORIES.map((c) => [c, 0]),
+  ) as Record<EvidenceCategory, number>;
+  const perCapability = Object.fromEntries(
+    CAPABILITIES.map((c) => [c, {} as Record<string, number>]),
+  ) as Record<Capability, Record<string, number>>;
+  let advertisedAsLiveRows = 0;
+  let externalReviewRows = 0;
+  for (const row of rows) {
+    const summary = capabilityRowSummary(row);
+    evidenceCategories[summary.evidenceCategory]++;
+    if (summary.advertisedAsLive) advertisedAsLiveRows++;
+    if (summary.externalReviewRequired) externalReviewRows++;
+    for (const capability of CAPABILITIES) {
+      const status = summary.capabilities[capability];
+      perCapability[capability][status] = (perCapability[capability][status] ?? 0) + 1;
+    }
+  }
+  return {
+    rows: rows.length,
+    uniqueSymbols: new Set(rows.map((r) => r.symbol)).size,
+    evidenceCategories,
+    perCapability,
+    advertisedAsLiveRows,
+    externalReviewRows,
+  };
+}

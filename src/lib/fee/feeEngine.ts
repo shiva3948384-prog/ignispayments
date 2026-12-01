@@ -175,6 +175,12 @@ export interface FeeRequest {
   usdToInrMicro: bigint;
   /** Optional overrides (defaults below). */
   payoutFlatFeeUsdCents?: bigint;
+  /**
+   * AUDIT FIX (Round 3, F-16): a caller may only override the flat payout fee
+   * when it explicitly opts in. Without this flag an override is rejected and
+   * the estimate is invalid, so an unauthorised caller cannot undercharge.
+   */
+  allowPayoutFlatOverride?: boolean;
   minimumNetUsdCents?: bigint;
   now?: Date;
   /** Quote lifetime; re-quote required after it. */
@@ -192,10 +198,10 @@ export const SWAP_PARTNER_BPS = 30n;
 /** ₹10 in paise (displayed/charged as the flat payout fee). Source of truth. */
 export const PAYOUT_FLAT_FEE_INR_PAISE = 1_000n;
 /**
- * LEGACY display fallback only. AUDIT FIX (Round 2, F-16): the payout fee is
- * ₹10 per recipient and MUST be converted with the quote-time `usdToInrMicro`.
- * This constant is used only when FX is unavailable, and never as the primary
- * rate — see the payout branch in `computeFeeBreakdown`.
+ * @deprecated Legacy display constant. AUDIT FIX (Round 3, F-16): it is no
+ * longer used by any fee calculation. The payout fee is ₹10 per recipient and
+ * MUST be converted with the quote-time `usdToInrMicro`; a missing/zero FX rate
+ * now invalidates the quote instead of silently charging $0.12.
  */
 export const PAYOUT_FLAT_FEE_USD_CENTS = 12n;
 /** Never let a pay-in net the merchant less than this. */
@@ -396,13 +402,23 @@ export async function computeFeeBreakdown(
   if (isPayout) {
     recipients = Math.max(0, Math.floor(req.recipients ?? 0));
     if (recipients <= 0) errors.push("PAYOUT_REQUIRES_RECIPIENTS");
-    // AUDIT FIX (Round 2, F-16): ₹10 per recipient converted at the quote-time
-    // FX (rounded up), not a permanent $0.12. An explicit override still wins.
-    const perRecipient =
-      req.payoutFlatFeeUsdCents ??
-      (req.usdToInrMicro > 0n
-        ? inrPaiseToUsdCents(PAYOUT_FLAT_FEE_INR_PAISE, req.usdToInrMicro)
-        : PAYOUT_FLAT_FEE_USD_CENTS);
+    // AUDIT FIX (Round 3, F-16): ₹10 per recipient, converted at the quote-time
+    // FX and rounded UP. There is NO $0.12 fallback: an invalid FX rate makes
+    // the quote invalid. An override is accepted only with an explicit opt-in.
+    let perRecipient = 0n;
+    if (req.payoutFlatFeeUsdCents !== undefined) {
+      if (req.allowPayoutFlatOverride !== true) {
+        errors.push("PAYOUT_FLAT_OVERRIDE_NOT_AUTHORIZED");
+      } else {
+        perRecipient = req.payoutFlatFeeUsdCents;
+      }
+    } else if (req.usdToInrMicro > 0n) {
+      perRecipient = inrPaiseToUsdCents(PAYOUT_FLAT_FEE_INR_PAISE, req.usdToInrMicro);
+    } else {
+      // `INVALID_FX_RATE` is already pushed above; this marks the fee itself as
+      // unpriceable so no caller can mistake 0 for a real quote.
+      errors.push("PAYOUT_FLAT_FX_REQUIRED");
+    }
     payoutFlatUsd = (perRecipient > 0n ? perRecipient : 0n) * BigInt(Math.max(0, recipients));
     gasUsd = gasUsd * BigInt(Math.max(0, recipients));
   }
@@ -476,7 +492,7 @@ export async function computeFeeBreakdown(
     },
     {
       code: "PAYOUT_FLAT",
-      label: "Mass-payout flat fee (₹10 / $0.12 per recipient)",
+      label: "Mass-payout flat fee (₹10 per recipient, quote-time FX)",
       category: "PAYOUT_FLAT",
       amount: usd(payoutFlatUsd),
       amountInr: inr(PAYOUT_FLAT_FEE_INR_PAISE * BigInt(Math.max(0, recipients))),

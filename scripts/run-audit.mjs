@@ -1,13 +1,14 @@
-// Runs the Round 2 hermetic audit suites in order and prints a reproducible
-// summary: command, exit code, duration, and the per-file "N passed/M failed"
-// line emitted by each harness.
+// Runs the hermetic audit suites in order and prints a reproducible summary:
+// command, exit code, duration, and the per-file "N passed/M failed" line
+// emitted by each harness.
 //
 //   node scripts/run-audit.mjs   (or: npm run test:audit)
 //
 // Every suite here is offline: no network (except 127.0.0.1 loopback in
-// mass-payouts-http), no database, no provider key, no funds. Postgres/Redis
-// integration is NOT part of this command; when a disposable DB is unavailable
-// those suites are reported as NOT RUN in docs/audit/ROUND_2_TEST_EXECUTION.md.
+// mass-payouts-http), no database, no provider key, no funds. The Round 3
+// disposable-PostgreSQL harness is NOT part of this command; run it explicitly
+// with `npm run test:postgres:round3`. Redis/browser integration is reported
+// as NOT RUN in docs/audit/ROUND_3_TEST_EXECUTION.md when unavailable.
 
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -24,6 +25,13 @@ const suites = [
   "scripts/audit/auto-withdrawal-race.ts",
   "scripts/audit/refund-race.ts",
   "scripts/audit/mass-payouts-http.ts",
+  // Round 3 — pure, hermetic reference implementations.
+  "scripts/audit/persistent-accounting-model.ts",
+  "scripts/audit/webhook-replay.ts",
+  "scripts/audit/safety-config.ts",
+  "scripts/audit/pricing-consistency.ts",
+  // Writes docs/audit/ROUND_3_CURRENCY_CAPABILITIES.csv as a side effect.
+  "scripts/audit/currency-capability-r3.ts",
 ];
 
 const results = [];
