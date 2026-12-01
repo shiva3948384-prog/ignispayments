@@ -82,6 +82,14 @@ This includes `worker.ts`, which Round 2 brought back under `tsc` by removing th
 `@ts-nocheck` (F-20). `scripts/` remains excluded by `tsconfig.json` (audit
 scripts run via `tsx`).
 
+**CI-clean-checkout validation:** the generated `./.open-next/worker.js` only
+exists after `cf:build`/`cf:typegen`, so it is absent in CI. The first push
+failed CI on exactly this (`TS2307` on the two generated-module lines). The
+typecheck was re-run **with `.open-next/` temporarily removed** and now exits
+**0**, so CI will pass too. The two generated-module statements carry a scoped
+`// @ts-ignore`; the rest of `worker.ts` is still type-checked. See
+`ROUND_2_WORKER_COVERAGE.md` §2.
+
 ## 4. Smart contracts — `hardhat test`
 
 Command: `npm test` (in `contracts/proposed`)

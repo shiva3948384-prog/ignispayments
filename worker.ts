@@ -30,9 +30,16 @@
  * generated `.open-next/worker.js` has no `.d.ts` until `cf:typegen`. That is
  * gone. The few bindings this entry point touches are typed locally (see
  * `WorkerEnv` / `WorkerContext` / `ScheduledEvent` below), so `tsc` checks the
- * guard and cron paths. Do NOT reintroduce a file-wide exemption here: if a
- * future generated import needs help, add a narrow declaration instead.
+ * guard and cron paths. The only remaining suppression is a one-line
+ * `@ts-ignore` on each import of the generated module (see the imports below),
+ * because `.open-next/` does not exist in a clean checkout. Do NOT reintroduce a
+ * file-wide exemption here.
  */
+// The generated OpenNext handler only exists after `cf:build` / `cf:typegen`
+// (`.open-next/` is gitignored), so a clean `tsc` / `next build` cannot resolve
+// it. Suppress ONLY this import line; every other line in this file stays
+// type-checked (F-20). Do not widen this to a file-wide @ts-nocheck.
+// @ts-ignore -- generated module has no stable declaration until cf:typegen
 import { default as handler } from "./.open-next/worker.js";
 import { restPing } from "./src/lib/rest";
 import { recordCronRun } from "./src/lib/edge-hb";
@@ -413,8 +420,7 @@ export default {
 };
 
 // Re-exported so Wrangler can find OpenNext's Durable Objects (cache/queue).
-export {
-  DOQueueHandler,
-  DOShardedTagCache,
-  BucketCachePurge,
-} from "./.open-next/worker.js";
+// Same generated module as above; the suppression is scoped to this statement
+// only, so a clean checkout still fails on any *other* type error here.
+// @ts-ignore -- generated module has no stable declaration until cf:typegen
+export { DOQueueHandler, DOShardedTagCache, BucketCachePurge } from "./.open-next/worker.js";

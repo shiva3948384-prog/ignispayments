@@ -46,11 +46,22 @@ function errorMessage(err: unknown): string { return err instanceof Error ? err.
 `err?.message ?? String(err)` was normalised to `errorMessage(err)` so the
 unknown-error narrowing is honest. The `@ts-nocheck` line is gone entirely.
 
-**Verification:** `npm run typecheck` → **exit 0, 0 errors** (see
-`ROUND_2_TEST_EXECUTION.md`). The guard and cron paths are now type-checked.
+**Verification:** `npm run typecheck` → **exit 0, 0 errors**, both **with**
+`.open-next/` present and **without** it (a clean-checkout / CI simulation). The
+guard and cron paths are type-checked.
 
-Do **not** reintroduce a file-wide exemption here; if a future generated import
-needs help, add a narrow declaration instead.
+**CI note (first push failed, fixed):** removing the file-wide `@ts-nocheck`
+exposed the two imports of the **generated** `./.open-next/worker.js` (which only
+exists after `cf:build` / `cf:typegen`). Locally the file was present so `tsc`
+passed; in a clean CI checkout it does not exist, so `tsc` failed with
+`TS2307: Cannot find module './.open-next/worker.js'`. The fix keeps the file
+type-checked and scopes a single `// @ts-ignore` to **each** of those two
+statements (the default import and the Durable-Object re-export). Everything else
+in `worker.ts` still fails the build on a real type error.
+
+Do **not** reintroduce a file-wide exemption here. If a future generated import
+needs help, add a narrow per-line suppression on that import only — never a
+`@ts-nocheck` at the top of the file.
 
 ## 3. Worker concurrency is still a live risk
 
