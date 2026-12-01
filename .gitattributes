@@ -1,0 +1,4 @@
+# Evidence must be byte-identical in the working tree, the git blob and a
+# `git archive` export, or its SHA-256 manifest cannot be verified. Do not let
+# core.autocrlf rewrite these files.
+docs/audit/evidence/** -text
