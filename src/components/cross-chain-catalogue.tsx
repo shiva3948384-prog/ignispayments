@@ -29,7 +29,7 @@ export function CrossChainCatalogue({ assets }: { assets: CrossChainAsset[] }) {
         <input
           className="input"
           style={{ maxWidth: 360 }}
-          placeholder={`Search ${assets.length} catalogue assets...`}
+          placeholder={`Search ${assets.length} asset/network pairs...`}
           value={query}
           onChange={(e) => {
             setQuery(e.target.value);
@@ -39,8 +39,8 @@ export function CrossChainCatalogue({ assets }: { assets: CrossChainAsset[] }) {
         />
         <span className="muted small">
           {filtered.length === assets.length
-            ? `${assets.length} assets`
-            : `${filtered.length} of ${assets.length} assets`}
+            ? `${assets.length} pairs`
+            : `${filtered.length} of ${assets.length} pairs`}
         </span>
       </div>
 
