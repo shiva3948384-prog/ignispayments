@@ -52,6 +52,11 @@ coverage/
 
 # ---- Docker / logs --------------------------------------------------------
 *.log
+# ...but committed evidence under docs/audit/evidence MUST survive export. The
+# Round 3 export lost 8/9 files because of the rule above; these negations keep
+# the sanitized evidence tracked. Ordinary logs elsewhere stay ignored.
+!docs/audit/evidence/**
+!docs/audit/evidence/**/*
 
 # ---- editors / OS ---------------------------------------------------------
 .DS_Store

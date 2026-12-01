@@ -1,0 +1,1393 @@
+
+> ignispayments@0.1.0 test
+> node scripts/run-tests.mjs
+
+
+ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ scripts/isolation-test.mjs ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+ignore rules
+  ✓ .gitignore protects .env
+  ✓ .gitignore protects .env.local
+  ✓ .gitignore protects .dev.vars
+  ✓ .gitignore protects .e2e/
+  ✓ .gitignore protects .open-next
+  ✓ .gitignore protects .wrangler
+  ✓ .gitignore protects *.pem
+  ✓ .gitignore protects *.key
+  ✓ .gitignore protects *.dump
+  ✓ .gitignore protects .worker-secrets.json
+  ✓ .env.example is explicitly kept
+deployment workflow safety
+  ✓ deploy workflow is workflow_dispatch
+  ✓ deploy workflow has NO push trigger
+  ✓ deploy requires explicit DEPLOY confirmation
+  ✓ deploy step is gated on the confirmation
+CI workflow safety
+  ✓ CI wrangler deploy (if any) is dry-run only
+  ✓ CI has no CLOUDFLARE_API_TOKEN usage
+release safety
+  ✓ npm run verify contains no deploy command
+  ✓ npm run verify:fast contains no deploy command
+  ✓ npm run test contains no deploy command
+  ✓ npm run build contains no deploy command
+  ✓ npm run build:prod contains no deploy command
+  ✓ verify runs the full PostgreSQL harness
+  ✓ verify runs the real-Postgres rate-limit harness
+  ✓ CI workflow does not invoke the deploy script
+  ✓ cf:deploy requires an explicit confirmation guard
+  ✓ build scripts raise the Node stack for the type-check
+isolation helpers
+  ✓ sqlite file URL is local
+  ✓ loopback Postgres is local
+  ✓ localhost Postgres is local
+  ✓ remote Supabase is NOT local
+  ✓ remote Supabase is remote
+  ✓ empty URL is not remote
+  ✓ strip removes every production key
+  ✓ strip keeps unrelated keys
+  ✓ synthetic env overrides DATABASE_URL
+  ✓ synthetic env has no production mnemonic
+  ✓ synthetic env disables the watcher
+  ✓ synthetic env disables sweep
+  ✓ synthetic env disables auto-payout
+  ✓ assert refuses a remote database
+  ✓ assert allows a local database
+  ✓ describeEnv reports sqlite-file
+  ✓ describeEnv never includes secret values
+harness wiring
+  ✓ e2e-run imports the shared isolation helper
+  ✓ e2e-run uses syntheticE2eEnv
+  ✓ e2e-run passes the stripped env to the seed
+  ✓ scripts/e2e-run.mjs imports the shared isolation helper
+  ✓ scripts/e2e-run.mjs calls assertIsolatedDatabase()
+  ✓ scripts/ratelimit-http-e2e.mjs imports the shared isolation helper
+  ✓ scripts/ratelimit-http-e2e.mjs calls assertIsolatedDatabase()
+  ✓ scripts/ratelimit-postgres-e2e.mjs imports the shared isolation helper
+  ✓ scripts/ratelimit-postgres-e2e.mjs calls assertIsolatedDatabase()
+  ✓ scripts/postgres-integration.mjs imports the shared isolation helper
+  ✓ scripts/postgres-integration.mjs calls assertIsolatedDatabase()
+  ✓ npm test never loads .env
+  ✓ npm test does not import the isolation test twice
+  ✓ next.config does not embed a secret literal
+  ✓ Postgres test binds a loopback port
+  ✓ Postgres test uses an isolated data dir
+
+60 passed, 0 failed.
+
+ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ scripts/env-test.ts ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+  ✓ empty env is not ok
+  ✓ empty env flags all required keys
+  ✓ valid env is ok
+  ✓ valid env has no warnings
+  ✓ bad mnemonic is an error
+  ✓ bad mnemonic fails overall
+  ✓ placeholder secret still ok
+  ✓ placeholder secret warns
+  ✓ localhost APP_URL still ok
+  ✓ localhost APP_URL warns
+  ✓ non-URL APP_URL errors
+  ✓ bad numeric knob still ok
+  ✓ bad numeric knob warns
+  ✓ bad boolean flag warns
+  ✓ short ADMIN_PASSWORD warns
+  ✓ short ADMIN_PASSWORD is not an error
+  ✓ placeholder ADMIN_PASSWORD warns
+  ✓ strong ADMIN_PASSWORD is clean
+  ✓ production throws on invalid env
+  ✓ development does not throw on invalid env
+
+20 passed, 0 failed.
+node.exe : [env] configuration problems (continuing because NODE_ENV != production):
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Users\LENOVO\AppData\Roaming ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([env] configura...!= production)::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  ✗ DATABASE_URL: is required (e.g. a Postgres or SQLite connection string).
+  ✗ APP_URL: is required so checkout links and webhooks point at this server.
+  ✗ APP_SECRET: is required to sign session cookies.
+  ✗ WALLET_MNEMONIC: is required — every deposit address derives from it.
+
+ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ scripts/resilience-test.ts ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+  ✓ overloaded: default retryAfterSec is 2
+  ✓ overloaded: code is OVERLOADED
+  ✓ overloaded: custom retryAfterSec
+  ✓ timeout: resolves a fast promise
+  ✓ timeout: rejects with TimeoutError
+  ✓ timeout: 0 disables the limit
+  ✓ timeout: late rejection is absorbed
+  ✓ semaphore: two slots acquired
+  ✓ semaphore: third caller waits
+  ✓ semaphore: sheds when the queue is full
+  ✓ semaphore: waiter runs after a release
+  ✓ semaphore: fully drained
+  ✓ semaphore: waiting caller times out
+  ✓ semaphore: timeout respected
+  ✓ semaphore: timed-out waiter is removed
+  ✓ breaker: starts closed
+  ✓ breaker: stays closed below threshold
+  ✓ breaker: opens at threshold
+  ✓ breaker: success resets it
+  ✓ breaker: threshold 0 disables it
+
+20 passed, 0 failed.
+
+ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ scripts/admin-test.ts ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+  ✓ disabled when unset
+  ✓ disabled when blank
+  ✓ enabled when set
+  ✓ correct password accepted
+  ✓ wrong password rejected
+  ✓ empty password rejected
+  ✓ surrounding whitespace is ignored on the configured value
+  ✓ default admin email is adminauth@ignispayments.in
+  ✓ default email accepted
+  ✓ email check is case-insensitive
+  ✓ email check trims whitespace
+  ✓ wrong email rejected
+  ✓ configured email is used
+  ✓ configured email accepted
+  ✓ default email rejected when overridden
+  ✓ right email + right password accepted
+  ✓ right email + wrong password rejected
+  ✓ wrong email + right password rejected
+  ✓ no configured password rejects all
+  ✓ no configured password rejects credentials
+
+20 passed, 0 failed.
+
+ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ scripts/captcha-test.ts ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+  ✓ browser request gets the invisible tier
+  ✓ challenge carries a token, salt and difficulty
+  ✓ invisible challenge has no interactive tiles
+  ✓ proof-of-work prefix matches
+  ✓ wrong proof of work is rejected
+  ✓ valid solution yields a result token
+  ✓ tampered challenge token is rejected
+  ✓ result token is accepted for its purpose
+  ✓ result token cannot be reused
+  ✓ token is bound to its purpose
+  ✓ shared store admits only one of two concurrent uses
+  ✓ non-browser user agent gets the interactive tier
+  ✓ attack tooling gets the interactive tier
+  ✓ interactive challenge exposes a 3├ù3 grid
+  ✓ interactive target is present in the grid
+  ✓ wrong icon is rejected
+  ✓ correct icon yields a result token
+  ✓ CAPTCHA_ENABLED=false disables enforcement
+
+18 passed, 0 failed.
+
+ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ scripts/checkout-test.ts ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+  ✓ base units: 1 ETH
+  ✓ base units: 0.5 ETH
+  ✓ base units: 0
+  ✓ base units: 1.23456789 (8dp)
+  ✓ base units: 1 satoshi
+  ✓ base units: 12.5 USDT (6dp)
+  ✓ base units: 10 (6dp)
+  ✓ base units: garbage -> 0
+  ✓ uri: BTC BIP21
+  ✓ uri: BCH strips + re-adds prefix
+  ✓ uri: BCH bare address
+  ✓ uri: LTC
+  ✓ uri: DOGE
+  ✓ uri: ETH native EIP-681
+  ✓ uri: USDT.ERC20 EIP-681 token transfer
+  ✓ uri: TRX native
+  ✓ uri: TRC20 token -> address only
+  ✓ uri: SOL native
+  ✓ uri: USDC.SOL includes spl-token
+  ✓ uri: TON transfer
+  ✓ uri: unknown currency -> bare address
+  ✓ qr: BTC amount supported
+  ✓ qr: BCH amount supported
+  ✓ qr: LTC amount supported
+  ✓ qr: DOGE amount supported
+  ✓ qr: SOL amount supported
+  ✓ qr: TON amount supported
+  ✓ qr: ETH native amount supported
+  ✓ qr: BNB native amount supported
+  ✓ qr: TRX native amount supported
+  ✓ qr: USDT.BEP20 token -> address first
+  ✓ qr: USDT.ERC20 token -> address first
+  ✓ qr: USDC.ERC20 token -> address first
+  ✓ qr: USDC.SOL spl-token amount supported (Solana Pay)
+  ✓ qr: USDT.TRC20 token -> address first
+  ✓ qr: unknown -> not supported
+  ✓ explorer: BTC tx prefix
+  ✓ explorer: BCH tx prefix
+  ✓ explorer: LTC tx prefix
+  ✓ explorer: DOGE tx prefix
+  ✓ explorer: ETH tx prefix
+  ✓ explorer: BEP20 tx prefix
+  ✓ explorer: POLYGON tx prefix
+  ✓ explorer: AVAXC tx prefix
+  ✓ explorer: TRON tx prefix
+  ✓ explorer: SOL tx prefix
+  ✓ explorer: TON tx prefix
+  ✓ explorer: SOL address uses /account/
+  ✓ explorer: TON address is root
+  ✓ explorer: txUrl joins + encodes
+  ✓ checkDue: poll throttle window
+  ✓ checkDue: manual floor window
+  ✓ checkDue: never checked -> due
+  ✓ checkDue: waiting, polled 1s ago -> throttled
+  ✓ checkDue: waiting, polled 3.5s ago -> due
+  ✓ checkDue: manual 1s ago -> due (jumps throttle)
+  ✓ checkDue: manual 0.5s ago -> 1s floor blocks
+  ✓ checkDue: confirming manual -> due
+  ✓ checkDue: finished is never scanned
+  ✓ checkDue: finished manual -> still not scanned
+  ✓ checkDue: expired is never scanned
+
+61 passed, 0 failed.
+
+ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ scripts/pricing-test.ts ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+  ✓ USDT: base coin
+  ✓ USDT: gas fee in coin (== usd)
+  ✓ USDT: settlement coin pays no swap fee
+  ✓ USDT: total = base + gas
+  ✓ USDC: 1% swap fee applies
+  ✓ BTC: base coin
+  ✓ BTC: gas fee in coin
+  ✓ BTC: swap fee in coin
+  ✓ BTC: total
+  ✓ BTC: total usd (approx)
+  ✓ ETH: rounds up (never under-charges)
+  ✓ USDC: stable pegged to 1
+  ✓ LINK: throws when no price is available
+  ✓ flat gas is $0.01
+  ✓ default swap fee is 0.5% (50 bps)
+  ✓ BTC default gas usd (flat)
+  ✓ BTC default swap usd (0.5% of 100)
+  ✓ USDT-BEP20 default gas usd (flat)
+  ✓ USDT-BEP20 settlement coin: no swap
+  ✓ commission is 5%
+  ✓ withdrawal gross
+  ✓ withdrawal fee (5%)
+  ✓ withdrawal net
+  ✓ withdrawal split is exact
+  ✓ approved merchant email is commission-free
+  ✓ approved email is case-insensitive
+  ✓ other merchants keep 5%
+  ✓ missing email keeps 5%
+  ✓ zero-commission fee
+  ✓ zero-commission net is full amount
+
+30 passed, 0 failed.
+
+ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ scripts/features-test.ts ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+isZeroAmount
+  ✓ empty string is zero
+  ✓ null is zero
+  ✓ undefined is zero
+  ✓ plain 0 is zero
+  ✓ 0.000000000000000000 is zero
+  ✓ 1 wei is not zero
+  ✓ 1.5 is not zero
+canCancel
+  ✓ waiting + nothing paid -> allowed
+  ✓ expired + nothing paid -> allowed
+  ✓ waiting + dust paid -> blocked
+  ✓ confirming -> blocked
+  ✓ partially_paid -> blocked
+  ✓ finished -> blocked
+  ✓ cancelled -> blocked (idempotent handled by route)
+  ✓ refunded -> blocked
+refundableUnits
+  ✓ nothing refunded -> full net
+  ✓ partial refund deducted
+  ✓ fully refunded -> 0
+  ✓ over-refunded clamps to 0
+  ✓ legacy zero default
+evaluatePayment status matrix
+  ✓ no funds, open -> waiting
+  ✓ no funds, past TTL -> expired
+  ✓ exact, 1 conf -> confirming
+  ✓ exact, 1 conf reported
+  ✓ exact, >=12 conf -> finished
+  ✓ more than requested -> overpaid
+  ✓ less, open -> partially_paid
+  ✓ less, past TTL -> underpaid
+  ✓ changed=true when status moves
+  ✓ changed=false when state is identical
+webhook signature (HMAC-SHA256)
+  ✓ signPayload matches node crypto HMAC-SHA256
+  ✓ signature is 64 hex chars (32 bytes)
+  ✓ verifySignature accepts sha256=<hex>
+  ✓ verifySignature accepts bare hex
+  ✓ verifySignature rejects a changed body
+  ✓ verifySignature rejects the wrong secret
+  ✓ verifySignature rejects malformed hex
+  ✓ verifySignature rejects an empty header
+
+38 passed, 0 failed.
+
+ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ scripts/security-test.ts ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+isAllowedOutboundUrl (production)
+  ✓ public https allowed
+  ✓ public http allowed
+  ✓ loopback refused
+  ✓ localhost refused
+  ✓ cloud metadata refused
+  ✓ private 10/8 refused
+  ✓ private 172.16/12 refused
+  ✓ private 192.168/16 refused
+  ✓ CGNAT 100.64/10 refused
+  ✓ IPv6 loopback refused
+  ✓ IPv6 ULA refused
+  ✓ decimal IPv4 spelling refused
+  ✓ hex IPv4 spelling refused
+  ✓ file: scheme refused
+  ✓ gopher: scheme refused
+  ✓ malformed URL refused
+  ✓ .internal suffix refused
+request guard
+  ✓ sqlmap UA flagged
+  ✓ normal browser UA not flagged
+  ✓ empty UA not flagged as tool
+  ✓ /.env is a trap
+  ✓ /wp-login.php is a trap
+  ✓ /api/v1/payment is not a trap
+  ✓ GET allowed
+  ✓ POST allowed
+  ✓ TRACE not allowed
+clientIp precedence
+  ✓ cf-connecting-ip wins over spoofable X-Forwarded-For
+  ✓ x-real-ip used when no cf header
+  ✓ right-most X-Forwarded-For entry used as last resort
+  ✓ no headers -> unknown
+rateLimit fixed window
+  ✓ first hit allowed
+  ✓ second hit allowed
+  ✓ third hit blocked
+  ✓ retryAfter is positive
+strike escalation
+  ✓ no block initially
+  ✓ blocked after enough strikes
+maskApiKey
+  ✓ mask keeps prefix and last 4
+  ✓ mask never echoes a full key
+company details
+  ✓ isPlaceholder is false once details are published
+  ✓ legalName is published (no placeholder markers)
+  ✓ registeredAddress is published (no placeholder markers)
+  ✓ governingLaw is published (no placeholder markers)
+  ✓ supportEmail is published (no placeholder markers)
+  ✓ contactEmail is published (no placeholder markers)
+  ✓ phone is published (no placeholder markers)
+  ✓ support and contact emails use the official domain
+
+46 passed, 0 failed.
+
+ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ scripts/auth-test.ts ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+TOTP RFC 6238 test vectors
+  ✓ counter 1 -> 94287082
+  ✓ T=1111111109 -> 07081804
+  ✓ T=1234567890 -> 89005924
+  ✓ T=2000000000 -> 69279037
+  ✓ verifyTotp accepts the vector
+  ✓ verifyTotp rejects a wrong code
+  ✓ generated secret is valid base32
+  ✓ otpauth URL has the secret
+recovery codes
+  ✓ 8 codes generated
+  ✓ 8 hashes generated
+  ✓ codes are unique
+  ✓ codes look like XXXX-XXXX
+  ✓ hash of a code is stored
+  ✓ unknown code is not a member
+signed session and 2FA challenge tokens
+  ✓ valid token decodes
+  ✓ tampered signature rejected
+  ✓ garbage rejected
+  ✓ undefined rejected
+  ✓ expired token rejected
+  ✓ challenge round-trips
+  ✓ challenge tamper rejected
+  ✓ expired challenge rejected
+server-side session revocation
+(node:35656) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓ new merchant defaults 2FA off
+  ✓ new merchant has no secret
+  ✓ two active sessions listed (expired excluded)
+  ✓ revoke one returns 1
+  ✓ revoking again returns 0
+  ✓ revoked session no longer listed
+  ✓ the remaining session is s2
+  ✓ revoke-all revokes every unrevoked session
+  ✓ no active sessions remain
+  ✓ cannot revoke a session you do not own
+  ✓ cannot revoke another merchant's sessions
+security event log
+  ✓ one event recorded
+  ✓ event type stored
+  ✓ IP stored only as a hash
+  ✓ raw IP is not stored
+password change invalidates sessions
+  ✓ two sessions active before the change
+  ✓ password change revokes all sessions
+  ✓ no session survives the password change
+second factor verification
+  ✓ generated 2FA secret decodes
+  ✓ valid TOTP code accepted
+  ✓ a wrong TOTP code is rejected
+  ✓ a one-step-old code is tolerated (┬▒1 window)
+  ✓ recovery code accepted
+  ✓ recovery code flagged as recovery
+  ✓ consumed code leaves seven remaining
+  ✓ a used recovery code is rejected on reuse
+  ✓ consumed hash is no longer stored
+  ✓ 2FA-disabled account rejects any code
+  ✓ unknown merchant rejects any code
+cross-origin (CSRF) guard
+  ✓ same-origin POST allowed
+  ✓ www alias POST allowed
+  ✓ evil-origin POST blocked
+  ✓ evil-origin GET allowed
+  ✓ no origin (non-browser) allowed
+  ✓ evil referer blocked
+cookie and token policy
+  ✓ session cookie is httpOnly
+  ✓ session cookie is SameSite=Lax
+  ✓ session cookie is Secure in production
+  ✓ session cookie path is /
+  ✓ session lookup decodes only the signed cookie
+  ✓ the UI hint cookie is explicitly non-httpOnly
+  ✓ the hint cookie has a distinct name
+  ✓ the hint cookie is never read as a session
+  ✓ recovery codes are stored as 64-hex hashes
+  ✓ the raw recovery code is not stored
+  ✓ security events contain no password material
+  ✓ security events contain no raw IP
+
+69 passed, 0 failed.
+
+ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ scripts/observability-test.ts ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+log sanitisation
+  ✓ password redacted
+  ✓ sessionId redacted
+  ✓ apiKey redacted
+  ✓ authorization redacted
+  ✓ cookie redacted
+  ✓ mnemonic redacted
+  ✓ privateKey redacted
+  ✓ recoveryCode redacted
+  ✓ request_id kept
+  ✓ ip kept in field form
+  ✓ nested token redacted
+  ✓ nested safe value kept
+  ✓ long values truncated
+log field helpers
+  ✓ IPv4 masked
+  ✓ IPv6 masked
+  ✓ missing ip -> unknown
+  ✓ query string stripped
+  ✓ invalid url -> /
+  ✓ valid inbound id reused
+  ✓ id minted when absent
+  ✓ logEvent never throws
+shared rate limiter: decision
+  ✓ within limit allowed
+  ✓ at limit allowed
+  ✓ over limit denied
+  ✓ retry-after positive
+shared rate limiter: multi-instance
+  ✓ shared limit enforced across instances
+  ✓ separate key counted independently
+shared rate limiter: concurrency
+  ✓ 50 concurrent hits counted exactly
+shared rate limiter: store injection and fallback
+  ✓ injected store enforces limit
+  ✓ fallback still enforces a limit
+shared rate limiter: counter expiration
+  ✓ hits inside one window accumulate
+  ✓ counter resets after the window ends
+  ✓ expired window gets a fresh reset time
+  ✓ limit enforced inside the window
+  ✓ a fresh window allows again
+  ✓ a denied decision carries a positive retry-after
+shared rate limiter: recovery after the shared store returns
+  ✓ a transient store failure does not disable the shared limiter
+  ✓ subsequent hits are served by the shared store again
+shared rate limiter: fallback scope limitation
+  ✓ fallback enforces the local per-process limit
+  ✓ fallback deny carries a positive retry-after
+  ✓ fallback state is not shared cluster-wide (known limitation)
+structured log emission and deep redaction
+  ✓ uppercase Password redacted
+  ✓ uppercase API_KEY redacted
+  ✓ Authorization redacted
+  ✓ CamelCase SessionId redacted
+  ✓ a secret inside an array object is redacted
+  ✓ a safe value inside an array object is kept
+  ✓ otp redacted
+  ✓ oneTimeCode redacted
+  ✓ seed redacted
+  ✓ credential redacted
+  ✓ bearer redacted
+  ✓ signature redacted
+  ✓ csrfToken redacted
+  ✓ captchaToken redacted
+  ✓ cardNumber redacted
+  ✓ cvv redacted
+  ✓ iban redacted
+  ✓ ssn redacted
+  ✓ passport redacted
+  ✓ phone redacted
+  ✓ dateOfBirth redacted
+  ✓ email redacted
+  ✓ addressLine1 redacted
+  ✓ a non-sensitive reference is kept
+  ✓ a numeric duration is kept
+  ✓ an oversized free-form value is truncated to 300 chars + ellipsis
+  ✓ two log lines emitted
+  ✓ info line is valid JSON
+  ✓ info line names the event
+  ✓ info line keeps the correlation id
+  ✓ info line redacts the password field
+  ✓ the raw password never appears in the emitted line
+  ✓ the raw password never appears on any stream
+  ✓ error lines go to the error stream
+  ✓ error line is classified as error
+  ✓ a too-short inbound id is not trusted
+  ✓ an oversized inbound id is not trusted
+error tracker adapter seam
+  ✓ no real sink is installed by default
+  ✓ installing a sink flips hasErrorSink
+{"ts":"2026-12-01T15:50:01.922Z","level":"error","service":"ignispayments","event":"app.error","error_name":"TypeError"
+,"error_message":"boom","error_at":"scripts/observability-test.ts:328","stack_depth":1,"request_id":"req_err","password
+":"[redacted]","email":"[redacted]"}
+  ✓ the sink receives exactly one event
+  ✓ the error name is preserved
+  ✓ the sanitized context keeps request_id
+  ✓ the sink context redacts the password
+  ✓ the sink context redacts the email
+  ✓ the raw password never reaches the sink
+{"ts":"2026-12-01T15:50:01.923Z","level":"error","service":"ignispayments","event":"app.error","error_name":"Error","er
+ror_message":"x","error_at":"scripts/observability-test.ts:344","stack_depth":1}
+  ✓ captureError never throws even when the sink does
+  ✓ clearing the sink restores the no-op default
+error tracker Sentry sink
+  ✓ dsn parse rejects empty
+  ✓ dsn parse rejects a non-url
+  ✓ dsn parse extracts the project id
+  ✓ dsn parse extracts the public key
+  ✓ dsn parse keeps the host
+  ✓ no dsn installs nothing
+  ✓ no dsn leaves hasErrorSink false
+  ✓ kill switch disables tracking
+  ✓ kill switch keeps hasErrorSink false
+{"ts":"2026-12-01T15:50:01.924Z","level":"info","service":"ignispayments","event":"error_tracking.enabled","environment":"test","release":"v9"}
+  ✓ a valid dsn installs a real sink
+  ✓ installed sink flips hasErrorSink
+{"ts":"2026-12-01T15:50:01.924Z","level":"error","service":"ignispayments","event":"app.error","error_name":"Error","er
+ror_message":"boom user [redacted-email] token [redacted-hex]","error_at":"scripts/observability-test.ts:394","stack_de
+pth":1,"request_id":"req_sentry","password":"[redacted]"}
+  ✓ sink posts exactly one event
+  ✓ sink posts to the Store endpoint
+  ✓ sink sends the Sentry auth header
+  ✓ event carries the request id tag
+  ✓ event redacts the password in extra
+  ✓ event masks the email in the message
+  ✓ event never leaks the raw password
+  ✓ event is tagged with the release
+  ✓ event is tagged with the environment
+  ✓ stack parser drops the message header
+  ✓ stack parser strips the absolute build path
+  ✓ stack parser keeps the function name
+  ✓ stack parser keeps line and column
+  ✓ stack parser keeps node_modules paths relative
+  ✓ stack frames redact emails
+  ✓ stack parser handles windows paths
+{"ts":"2026-12-01T15:50:01.928Z","level":"error","service":"ignispayments","event":"app.error","error_name":"Error","er
+ror_message":"boom","error_at":".open-next/server-functions/default/.next/server/chunks/1.js:10","stack_depth":2,"reque
+st_id":"req_stack"}
+  ✓ payload carries both stack frames
+  ✓ payload frames are oldest-first (inner last)
+  ✓ payload frames keep the line number
+  ✓ payload marks node_modules frames as not in_app
+{"ts":"2026-12-01T15:50:01.929Z","level":"error","service":"ignispayments","event":"app.error","error_name":"Error","er
+ror_message":"y","error_at":"scripts/observability-test.ts:483","stack_depth":1}
+  ✓ sink swallows network failures
+  ✓ reset restores the no-op sink
+
+121 passed, 0 failed.
+
+ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ scripts/migration-test.ts ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+  ✓ sqlite baseline exists
+  ✓ schema declares models
+clean database initialisation
+  ✓ table for Merchant
+  ✓ table for ApiKey
+  ✓ table for Payment
+  ✓ table for Counter
+  ✓ table for WebhookDelivery
+  ✓ table for SweepDestination
+  ✓ table for Sweep
+  ✓ table for Setting
+  ✓ table for Withdrawal
+  ✓ table for Refund
+  ✓ table for PaymentLink
+  ✓ table for Session
+  ✓ table for SecurityEvent
+  ✓ table for RateLimit
+indexes
+  ✓ indexes were created
+foreign keys
+  ✓ Payment.merchantId -> Merchant
+  ✓ Session.merchantId -> Merchant
+reproducibility
+  ✓ two fresh databases produce identical DDL
+synthetic data preservation and rollback
+  ✓ additive column added
+  ✓ rows preserved after additive migration
+  ✓ rollback removed the column
+  ✓ rollback preserved the row
+postgres baseline (structural)
+  ✓ postgres baseline exists
+  ✓ postgres CREATE TABLE Merchant
+  ✓ postgres CREATE TABLE ApiKey
+  ✓ postgres CREATE TABLE Payment
+  ✓ postgres CREATE TABLE Counter
+  ✓ postgres CREATE TABLE WebhookDelivery
+  ✓ postgres CREATE TABLE SweepDestination
+  ✓ postgres CREATE TABLE Sweep
+  ✓ postgres CREATE TABLE Setting
+  ✓ postgres CREATE TABLE Withdrawal
+  ✓ postgres CREATE TABLE Refund
+  ✓ postgres CREATE TABLE PaymentLink
+  ✓ postgres CREATE TABLE Session
+  ✓ postgres CREATE TABLE SecurityEvent
+  ✓ postgres CREATE TABLE RateLimit
+
+39 passed, 0 failed.
+(node:5888) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ scripts/contract-test.ts ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+OpenAPI contract
+  ✓ openapi.json exists
+  ✓ OpenAPI 3.x
+  ✓ info.version present
+  ✓ ApiKey security scheme declared
+  ✓ no admin endpoint documented
+  ✓ documented: /api/v1/currencies
+  ✓   GET /api/v1/currencies
+  ✓ documented: /api/v1/estimate
+  ✓   GET /api/v1/estimate
+  ✓ documented: /api/v1/exchange-rates
+  ✓   GET /api/v1/exchange-rates
+  ✓ documented: /api/v1/min-amount
+  ✓   GET /api/v1/min-amount
+  ✓ documented: /api/v1/payment
+  ✓   POST /api/v1/payment
+  ✓ documented: /api/v1/payment/{id}/resend-webhook
+  ✓   POST /api/v1/payment/{id}/resend-webhook
+  ✓ documented: /api/v1/payment/{id}
+  ✓   GET /api/v1/payment/{id}
+  ✓ documented: /api/v1/payment-link
+  ✓   POST /api/v1/payment-link
+  ✓ documented: /api/v1/payment-link/{id}
+  ✓   GET /api/v1/payment-link/{id}
+  ✓ documented: /api/v1/payment-links
+  ✓   GET /api/v1/payment-links
+  ✓ documented: /api/v1/payments
+  ✓   GET /api/v1/payments
+  ✓ documented: /api/v1/ping
+  ✓   GET /api/v1/ping
+  ✓ documented: /api/v1/refund
+  ✓   POST /api/v1/refund
+  ✓ documented: /api/v1/refund/{id}
+  ✓   GET /api/v1/refund/{id}
+  ✓ documented: /api/v1/refunds
+  ✓   GET /api/v1/refunds
+  ✓ documented: /api/v1/status
+  ✓   GET /api/v1/status
+  ✓ documented: /api/v1/sweep
+  ✓   POST /api/v1/sweep
+  ✓ documented: /api/v1/sweeps
+  ✓   GET /api/v1/sweeps
+  ✓ documented path exists as a route: /api/v1/status
+  ✓ documented path exists as a route: /api/v1/ping
+  ✓ documented path exists as a route: /api/v1/currencies
+  ✓ documented path exists as a route: /api/v1/exchange-rates
+  ✓ documented path exists as a route: /api/v1/estimate
+  ✓ documented path exists as a route: /api/v1/min-amount
+  ✓ documented path exists as a route: /api/v1/payment
+  ✓ documented path exists as a route: /api/v1/payments
+  ✓ documented path exists as a route: /api/v1/payment/{id}
+  ✓ documented path exists as a route: /api/v1/payment/{id}/resend-webhook
+  ✓ documented path exists as a route: /api/v1/refund
+  ✓ documented path exists as a route: /api/v1/refund/{id}
+  ✓ documented path exists as a route: /api/v1/refunds
+  ✓ documented path exists as a route: /api/v1/payment-link
+  ✓ documented path exists as a route: /api/v1/payment-link/{id}
+  ✓ documented path exists as a route: /api/v1/payment-links
+  ✓ documented path exists as a route: /api/v1/sweeps
+  ✓ documented path exists as a route: /api/v1/sweep
+security headers & CSP
+  ✓ CSP script-src-attr 'none'
+  ✓ CSP frame-ancestors 'none'
+  ✓ CSP object-src 'none'
+  ✓ CSP base-uri 'self'
+  ✓ CSP form-action 'self'
+  ✓ CSP upgrade-insecure-requests
+  ✓ header X-Content-Type-Options
+  ✓ header X-Frame-Options
+  ✓ header Referrer-Policy
+  ✓ header Permissions-Policy
+  ✓ header Strict-Transport-Security
+CSRF middleware
+  ✓ middleware exists
+  ✓ middleware matches the API surface
+  ✓ middleware guards dashboard API
+  ✓ middleware guards auth API
+  ✓ middleware uses the csrf helper
+  ✓ middleware enforces a body-size cap
+
+76 passed, 0 failed.
+
+ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ scripts/seo-test.ts ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+Page metadata
+  ✓ / page exists
+  ✓ / has unique title
+  ✓ / has unique description
+  ✓ / description length 142 (<=170)
+  ✓ / metadata path matches route
+  ✓ / title length 56 (<=65)
+  ✓ /pricing page exists
+  ✓ /pricing has unique title
+  ✓ /pricing has unique description
+  ✓ /pricing description length 122 (<=170)
+  ✓ /pricing metadata path matches route
+  ✓ /pricing title length 36 (<=65)
+  ✓ /docs page exists
+  ✓ /docs has unique title
+  ✓ /docs has unique description
+  ✓ /docs description length 151 (<=170)
+  ✓ /docs metadata path matches route
+  ✓ /docs title length 18 (<=65)
+  ✓ /blog page exists
+  ✓ /blog has unique title
+  ✓ /blog has unique description
+  ✓ /blog description length 134 (<=170)
+  ✓ /blog metadata path matches route
+  ✓ /blog title length 20 (<=65)
+  ✓ /currencies page exists
+  ✓ /currencies has unique title
+  ✓ /currencies has unique description
+  ✓ /currencies description length 142 (<=170)
+  ✓ /currencies metadata path matches route
+  ✓ /currencies title length 26 (<=65)
+  ✓ /developers page exists
+  ✓ /developers has unique title
+  ✓ /developers has unique description
+  ✓ /developers description length 131 (<=170)
+  ✓ /developers metadata path matches route
+  ✓ /developers title length 18 (<=65)
+  ✓ /integrations page exists
+  ✓ /integrations has unique title
+  ✓ /integrations has unique description
+  ✓ /integrations description length 149 (<=170)
+  ✓ /integrations metadata path matches route
+  ✓ /integrations title length 19 (<=65)
+  ✓ /security page exists
+  ✓ /security has unique title
+  ✓ /security has unique description
+  ✓ /security description length 156 (<=170)
+  ✓ /security metadata path matches route
+  ✓ /security title length 30 (<=65)
+  ✓ /support page exists
+  ✓ /support has unique title
+  ✓ /support has unique description
+  ✓ /support description length 142 (<=170)
+  ✓ /support metadata path matches route
+  ✓ /support title length 21 (<=65)
+  ✓ /about page exists
+  ✓ /about has unique title
+  ✓ /about has unique description
+  ✓ /about description length 129 (<=170)
+  ✓ /about metadata path matches route
+  ✓ /about title length 32 (<=65)
+  ✓ /contact page exists
+  ✓ /contact has unique title
+  ✓ /contact has unique description
+  ✓ /contact description length 131 (<=170)
+  ✓ /contact metadata path matches route
+  ✓ /contact title length 15 (<=65)
+  ✓ /changelog page exists
+  ✓ /changelog has unique title
+  ✓ /changelog has unique description
+  ✓ /changelog description length 138 (<=170)
+  ✓ /changelog metadata path matches route
+  ✓ /changelog title length 17 (<=65)
+  ✓ /status page exists
+  ✓ /status has unique title
+  ✓ /status has unique description
+  ✓ /status description length 145 (<=170)
+  ✓ /status metadata path matches route
+  ✓ /status title length 13 (<=65)
+  ✓ pageMetadata canonical is absolute
+  ✓ pageMetadata OG url is absolute URL
+  ✓ pageMetadata OG image is 1200x630
+  ✓ pageMetadata twitter card set
+Canonical URLs
+  ✓ SITE_URL is the official apex
+  ✓ absoluteUrl('/') keeps a trailing slash
+  ✓ absoluteUrl('/pricing')
+  ✓ no canonical ever uses www
+Sitemap
+  ✓ sitemap has no duplicate URLs
+  ✓ sitemap URLs are absolute https
+  ✓ sitemap only uses the official domain
+  ✓ sitemap includes every public route
+  ✓ sitemap excludes private/transactional paths
+  ✓ sitemap excludes noindex routes
+  ✓ static sitemap lastModified is the stable content date
+  ✓ no static entry predates the content date
+  ✓ published blog posts are added to the sitemap
+robots.txt
+  ✓ robots references the sitemap
+  ✓ robots declares the host
+  ✓ robots disallows the API
+  ✓ robots disallows the dashboard
+  ✓ robots disallows the admin console
+  ✓ robots disallows checkout pages
+  ✓ robots disallows payment links
+  ✓ robots disallows the demo invoice endpoint
+  ✓ robots does NOT block /login (noindex needs to be read)
+  ✓ robots does NOT block /signup (noindex needs to be read)
+  ✓ robots does NOT block /verify (noindex needs to be read)
+  ✓ no public informational route is robots-disallowed
+  ✓ AI crawlers are explicitly allowed
+  ✓ staging mode blocks everything
+Indexability of private routes
+  ✓ src/app/login/layout.tsx carries noindex
+  ✓ src/app/signup/layout.tsx carries noindex
+  ✓ src/app/dashboard/layout.tsx carries noindex
+  ✓ src/app/verify/page.tsx carries noindex
+  ✓ src/app/pay/[id]/page.tsx carries noindex
+  ✓ src/app/link/[id]/page.tsx carries noindex
+  ✓ src/app/admin/page.tsx carries noindex
+  ✓ /login (unreviewed) carries noindex
+  ✓ /signup (unreviewed) carries noindex
+  ✓ /verify (unreviewed) carries noindex
+  ✓ /privacy-policy (unreviewed) carries noindex
+  ✓ /terms-of-service (unreviewed) carries noindex
+  ✓ /refund-policy (unreviewed) carries noindex
+  ✓ /aml-policy (unreviewed) carries noindex
+  ✓ /acceptable-use-policy (unreviewed) carries noindex
+  ✓ /cookie-policy (unreviewed) carries noindex
+  ✓ /merchant-agreement (unreviewed) carries noindex
+Structured data
+  ✓ site schema parses as JSON
+  ✓ site schema uses https://schema.org
+  ✓ site schema declares Organization
+  ✓ site schema declares WebSite
+  ✓ site schema has NO fabricated ratings
+  ✓ site schema has NO invented address
+  ✓ breadcrumb schema parses
+  ✓ breadcrumb positions are sequential
+  ✓ breadcrumb items are absolute URLs
+No secrets in public metadata
+  ✓ metadata contains no service-role key
+  ✓ metadata contains no private key material
+  ✓ metadata contains no mnemonic/seed phrase
+  ✓ metadata contains no env references
+  ✓ public pages contain no service-role key
+  ✓ public pages contain no private key material
+Social assets
+  ✓ OG image path is site-relative
+  ✓ OG image file exists
+  ✓ favicon exists
+  ✓ apple touch icon exists
+  ✓ web manifest route exists
+Internal links
+  ✓ all 30 internal links resolve
+  ✓ orphan pages are linked (about, security)
+Brand & minimums
+  ✓ root layout defines the official favicon
+  ✓ root layout defines the apple touch icon
+  ✓ articles do NOT override the favicon with a cover image
+  ✓ articles still use the cover image for social metadata
+  ✓ minimum INVOICE constant is $0.10
+  ✓ minimum PAYOUT/withdrawal constant is $1
+  ✓ pricing page distinguishes invoice ($0.10) from withdrawal ($1)
+Security headers & middleware
+  ✓ CSP default-src is self
+  ✓ CSP blocks inline event handlers
+  ✓ HSTS is configured
+  ✓ X-Frame-Options DENY
+  ✓ Referrer-Policy set
+  ✓ middleware exists
+  ✓ middleware enforces CSRF guard
+  ✓ middleware caps mutating body size
+Regression suite wiring
+  ✓ seo-test is registered in run-tests
+
+164 passed, 0 failed.
+
+ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ scripts/sweep-test.ts ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+  ✓ rlp: single byte < 0x80
+  ✓ rlp: 'dog'
+  ✓ rlp: [] -> 0xc0
+  ✓ rlp: 0 -> empty string (0x80)
+  ✓ rlp: 15 -> 0x0f
+  ✓ rlp: 1024 -> 0x820400
+  ✓ rlp: ['cat','dog']
+  ✓ rlp: toMinimalBytes(0)
+  ✓ rlp: toMinimalBytes(0x0de0b6b3a7640000)
+  ✓ EIP-155 example: signed raw tx matches spec exactly
+  ✓ ERC-20 transfer encoding
+  ✓ signing is deterministic
+  ✓ utxo: u32le(1)
+  ✓ utxo: u64le(1)
+  ✓ utxo: varint(0xfc)
+  ✓ utxo: varint(0xfd)
+  ✓ utxo: pushData 20 bytes
+  ✓ BIP143: P2WPKH sighash matches spec
+  ✓ BIP143: pubkey matches spec
+  ✓ BIP143: DER signature matches spec
+  ✓ BTC sweep: witness marker/flag present
+  ✓ BTC sweep: 2 inputs
+  ✓ BTC sweep: version 2, locktime 0
+  ✓ BTC sweep: fee = vsize * rate
+  ✓ BTC sweep: moved = total - fee
+  ✓ BTC sweep: deterministic
+  ✓ DOGE sweep: legacy (no witness) layout
+  ✓ DOGE sweep: fee = vsize * rate
+  ✓ DOGE sweep: legacy signature verifies
+  ✓ Tron: signature is 65 bytes
+  ✓ Tron: recovery byte is 0/1
+  ✓ Tron: recovery yields the signing key's address
+  ✓ BCH: strip bytea prefix
+  ✓ solana: compactU16(0)
+  ✓ solana: compactU16(127)
+  ✓ solana: compactU16(128)
+  ✓ solana: compactU16(255)
+  ✓ solana: compactU16(16384)
+  ✓ solana: ATA derivation matches mainnet (single-account owner)
+  ✓ solana: ATA derivation matches mainnet (multi-account owner)
+  ✓ solana: one signature prefix
+  ✓ solana: signature is 64 bytes
+  ✓ solana: required signatures = 1
+  ✓ solana: readonly signed = 0
+  ✓ solana: readonly unsigned = 1 (system program)
+  ✓ solana: account key count = 3
+  ✓ solana: signature verifies against the message
+  ✓ solana: deterministic wire bytes
+  ✓ ton: keyPairFromSeed pubkey matches ed25519
+  ✓ ton: secret key is 64 bytes (seed || publicKey)
+  ✓ ton: secret key = seed || publicKey
+  ✓ ton: non-bounceable address starts with UQ
+  ✓ ton: transfer BOC is deterministic
+  ✓ ton: different seqno yields a different signature
+
+54 passed, 0 failed.
+
+ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ scripts/tolerance-test.ts ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+  + under amount but within tolerance -> accepted
+  + below tolerance -> partially paid
+  + exact amount -> finished
+  + over amount -> overpaid
+  + no tolerance, one unit short -> partially paid
+  + expired + below tolerance -> underpaid
+  + expired + within tolerance -> still accepted
+  + exact payment credits the list price
+  + underpayment credits proportionally less
+  + gas + swap are excluded from the credit
+  + received below fees -> zero credit
+
+11 passed, 0 failed.
+
+ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ scripts/autopayout-test.ts ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+  + worth it: value above min and buffer covers cost
+  + below the minimum is held
+  + buffer smaller than cost is held
+  + zero value is held
+  + free conversion only needs the minimum
+  + transfer(address,uint256) selector
+  + ERC-20 transfer encodes to 68 bytes
+  + swapExactETHForTokens encodes to 228 bytes for a 2-token path
+  + decodeUint on empty result is zero
+  + decodeUint on null is zero
+  + decodeUint parses a hex word
+  + decodeUintArray reads a uint256[] return value
+  + 5% of 10 -> fee 0.5
+  + 5% of 10 -> net 9.5
+  + 5% of 1 -> fee 0.05
+  + 5% of 1 -> net 0.95
+  + 0% commission passes the whole amount through
+  + gross is unchanged
+
+18 passed, 0 failed.
+
+ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ scripts/fee-engine-test.ts ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+  ✓ ceilDiv rounds up
+  ✓ ceilDiv exact
+  ✓ ceilDiv zero numerator
+  ✓ applyBps rounds a sub-cent fee up
+  ✓ applyBps 0.999 cent rounds up
+  ✓ applyBps exact
+  ✓ usd->inr paise
+  ✓ inr paise->usd cents (rounds up)
+  ✓ inr paise->usd cents ceil
+  ✓ cap constant is Γé╣5,00,000
+  ✓ free within cap: valid
+  ✓ free within cap: gateway fee is zero
+  ✓ free within cap: gas itemised
+  ✓ free within cap: total fees = gas only
+  ✓ free within cap: net = gross - gas
+  ✓ free within cap: remaining allowance
+  ✓ free within cap: line items sum to total
+  ✓ cap crossed: remaining allowance is Γé╣5
+  ✓ cap crossed: only the excess is chargeable
+  ✓ cap crossed: 0.30% on excess only
+  ✓ cap crossed: still valid
+  ✓ cap crossed: line items sum to total
+  ✓ pro: flat 0.30% gateway fee
+  ✓ pro: total fees = gateway + gas
+  ✓ pro: net = gross - gateway - gas
+  ✓ swap: liquidity is its own line
+  ✓ swap: 0.30% swap-partner fee
+  ✓ swap: provider gas overrides the oracle
+  ✓ swap: gateway fee is zero (within cap)
+  ✓ swap: total = 25 + 30 + 7
+  ✓ swap: net = gross - 62
+  ✓ swap: direction is CREDIT
+  ✓ swap: source names the provider
+  ✓ swap: quote id is carried
+  ✓ swap: line items sum to total
+  ✓ payout: flat fee 13┬ó ├ù 3 recipients (Γé╣10 @ Γé╣83/USD)
+  ✓ payout: gas ├ù 3 recipients
+  ✓ payout: no gateway fee on payouts
+  ✓ payout: total = 39 + 12
+  ✓ payout: direction is DEBIT
+  ✓ payout: recipients get the gross
+  ✓ payout: merchant debit = gross + fees
+  ✓ payout: line items sum to total
+  ✓ payout: Γé╣10 at Γé╣90/USD -> 12┬ó
+  ✓ payout: Γé╣10 at Γé╣80/USD -> 13┬ó
+  ✓ dust: flagged invalid
+  ✓ dust: minimum not applied
+  ✓ dust: gas safety floor = 3├ù gas
+  ✓ dust: warning present
+  ✓ dust: reason set
+  ✓ at minimum: valid
+  ✓ at minimum: applied
+  ✓ swap without toAsset is invalid
+  ✓ swap without provider reports the error
+  ✓ zero gross rejected
+  ✓ invalid fx rate rejected
+  ✓ 1inch: provider id
+  ✓ 1inch: liquidity = in - out
+  ✓ 1inch: impact bps
+  ✓ 1inch: calls the /quote endpoint
+  ✓ 1inch: sends the src amount in base units
+  ✓ jupiter: provider id
+  ✓ jupiter: liquidity = in - out
+  ✓ jupiter: impact from priceImpactPct
+  ✓ jupiter: solana gas priced live
+  ✓ changenow: provider id
+  ✓ changenow: liquidity = in - out
+  ✓ changenow: transaction id becomes quote id
+  ✓ route: same asset -> direct
+  ✓ route: no target -> direct
+  ✓ route: same chain evm -> same-chain dex
+  ✓ route: solana -> same-chain dex
+  ✓ route: different chains -> cross-chain
+  ✓ route: payout short-circuits
+  ✓ router: dispatches in order
+  ✓ gas oracle: rounds up
+  ✓ gas oracle: unknown chain -> zero
+  ✓ monthPeriod format
+  ✓ volume reader: parses the row
+  ✓ volume reader: missing row = 0
+  ✓ volume helper: value of units
+  ✓ volume helper: units for usd
+
+82 passed, 0 failed.
+
+ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ scripts/payouts-test.ts ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+  ✓ estimate: direct batch is valid
+  ✓ estimate: principal = 1475 cents
+  ✓ estimate: flat fee = 13 * recipients (Rs10 at Rs80/USD)
+  ✓ estimate: gas total = 5 * 2
+  ✓ estimate: total required = principal + flat + gas
+  ✓ estimate: recipient 0 route is DIRECT
+  ✓ estimate: line items sum to total
+  ✓ estimate: line items count = 5
+  ✓ estimate: quote expires in 60s
+  ✓ estimate: cross principal = 6000 cents
+  ✓ estimate: cross swap-partner = 0.30% (18)
+  ✓ estimate: cross liquidity from quote (7)
+  ✓ estimate: cross route
+  ✓ estimate: cross total = 6000+13+40+18+7
+  ✓ estimate: missing swap quote invalidates the estimate (under-quote guard)
+  ✓ estimate: gas failure falls back to 0
+  ✓ estimate: gas failure invalidates the estimate (under-quote guard)
+  ✓ estimate: missing address is reported
+  ✓ estimate: unsupported currency reported
+  ✓ estimate: invalid amount reported
+  ✓ estimate: non-positive amount reported
+  ✓ estimate: price unavailable reported
+  ✓ estimate: zero recipients invalid
+  ✓ estimate: over 500 recipients invalid
+  ✓ estimate: exactly 500 is allowed
+  ✓ normalize: non-object throws
+  ✓ normalize: missing fundingCurrency throws
+  ✓ normalize: recipients must be array
+  ✓ normalize: trims + stringifies
+  ✓ normalize: trims currency
+  ✓ service.estimate: total required
+  ✓ service.createBatch: short idempotency key rejected
+  ✓ service.createBatch: invalid body
+  ✓ service.createBatch: not a replay
+  ✓ service.createBatch: batch status pending
+  ✓ service.createBatch: 2 items
+  ✓ service.createBatch: item 0 queued
+  ✓ service.createBatch: receipt saved
+  ✓ service.createBatch: enqueued 2 jobs
+  ✓ service.createBatch: job name
+  ✓ service.createBatch: job id is batch:item
+  ✓ service.createBatch: idempotency completed
+  ✓ service.createBatch: idempotency aborted = 0
+  ✓ service: replay returns the existing batch
+  ✓ service: replay enqueues nothing
+  ✓ service: replay does not re-complete idempotency
+  ✓ service.createBatch: conflict rejected
+  ✓ service.createBatch: in_progress rejected
+  ✓ service.createBatch: insufficient balance
+  ✓ service: idempotency aborted after balance failure
+  ✓ service: nothing enqueued after balance failure
+  ✓ service.createBatch: invalid batch -> 422
+  ✓ service: aborted after invalid batch
+  ✓ service.getBatch: returns own batch
+  ✓ service.getBatch: other merchant -> 404
+  ✓ service.getBatch: unknown -> 404
+  ✓ controller.estimate: 200
+  ✓ controller.estimate: bigint serialised as string
+  ✓ controller.createBatch: missing key -> 400
+  ✓ controller.createBatch: 201
+  ✓ controller.getBatch: 200
+  ✓ controller: unauthenticated -> 401
+  ✓ controller: invalid json -> 400
+  ✓ nonce: first acquire = pending
+  ✓ nonce: second acquire increments
+  ✓ nonce: batch of 3 is consecutive
+  ✓ nonce: peek = next
+  ✓ nonce: chain read once per key
+  ✓ nonce: different address is independent
+  ✓ nonce: different chain is independent
+  ✓ nonce: peek unknown address = null
+  ✓ nonce: concurrent reservations are consecutive
+  ✓ nonce: release latest rewinds
+  ✓ nonce: release of a stale nonce is ignored
+  ✓ nonce: reset forces a re-read
+  ✓ evm: fresh payout is confirming
+  ✓ evm: returns tx hash
+  ✓ evm: returns nonce
+  ✓ evm: signed once
+  ✓ evm: broadcast once
+  ✓ evm: confirmed retry -> completed
+  ✓ evm: retry does not re-sign
+  ✓ evm: retry does not broadcast
+  ✓ evm: pending retry stays confirming
+  ✓ evm: reverted retry -> permanent
+  ✓ evm: transient broadcast throws
+  ✓ evm: transient classified retryable
+  ✓ evm: nonce kept after broadcast attempt
+  ✓ evm: pre-broadcast failure throws
+  ✓ evm: nonce released after pre-broadcast failure
+  ✓ transient: timeout is retryable
+  ✓ transient: 429 is retryable
+  ✓ transient: explicit Permanent is not
+  ✓ transient: explicit Transient is
+  ✓ transient: ordinary error is not
+  ✓ tron: energy+bandwidth shortfall fee = 1 cent
+  ✓ tron: fully covered costs 0
+  ✓ tron: fresh transfer confirms
+  ✓ tron: returns tx hash
+  ✓ cross: fresh creates a ChangeNOW payout
+  ✓ cross: returns provider ref
+  ✓ cross: completed status
+  ✓ cross: does not create a second payout
+  ✓ cross: failed provider -> permanent
+  ✓ router: direct evm
+  ✓ router: tron when funded in TRC20
+  ✓ router: cross-currency
+  ✓ router: same asset, other network is cross
+  ✓ worker: item confirming
+  ✓ worker: attempts incremented
+  ✓ worker: tx hash stored
+  ✓ worker: batch processing
+  ✓ worker: item completed
+  ✓ worker: all-complete batch finalises completed
+  ✓ worker: transient error re-thrown for retry
+  ✓ worker: transient leaves item queued
+  ✓ worker: transient batch stays processing
+  ✓ worker: permanent error fails item
+  ✓ worker: single-failure batch fails
+  ✓ worker: partial completion
+  ✓ worker: completed item skipped (no updates)
+  ✓ worker.confirm: returns completed
+  ✓ worker.confirm: batch finalised
+  ✓ worker.confirm: skips non-confirming items
+  ✓ worker.confirm: transient stays confirming
+  ✓ webhook: HMAC-SHA512 known vector
+  ✓ webhook: canonical JSON sorts keys
+  ✓ webhook: canonical JSON keeps array order
+  ✓ webhook: timingSafeEqualHex equal
+  ✓ webhook: timingSafeEqualHex differs
+  ✓ webhook: timingSafeEqualHex length
+  ✓ webhook: retry on 500
+  ✓ webhook: retry on 429
+  ✓ webhook: retry on 408
+  ✓ webhook: no retry on 400/404
+  ✓ webhook: no retry on 200
+  ✓ webhook: pay-in event name
+  ✓ webhook: created is unix seconds
+  ✓ webhook: failed pay-in event
+  ✓ webhook: payout event name
+  ✓ webhook: verifyRaw accepts a good signature
+  ✓ webhook: verifyRaw rejects a tampered body
+  ✓ webhook: verifyRaw rejects a bad secret
+  ✓ webhook: verifyCanonical accepts a good signature
+  ✓ webhook: verifyCanonical accepts re-ordered JSON
+  ✓ webhook: verifyCanonical rejects a wrong signature
+  ✓ webhook: verifyCanonical rejects invalid JSON
+  ✓ webhook: empty signature rejected
+  ✓ webhook.deliver: 200 -> ok
+  ✓ webhook.deliver: one HTTP call
+  ✓ webhook.deliver: raw signature header present
+  ✓ webhook.deliver: nowpayments signature header present
+  ✓ webhook.deliver: raw header verifies against the sent body
+  ✓ webhook.deliver: canonical header verifies
+  ✓ webhook.deliver: log entry recorded
+  ✓ webhook.deliver: log marked ok
+  ✓ webhook.deliver: 500 -> not ok
+  ✓ webhook.deliver: 500 schedules a retry
+  ✓ webhook.deliver: no retry at max attempts
+  ✓ webhook.deliver: 400 is not retried
+  ✓ webhook.deliver: transport error is retryable
+  ✓ webhook.deliver: transport error recorded
+  ✓ webhook.dispatch: only matching active subs
+  ✓ webhook.dispatch: one HTTP call
+  ✓ webhook.dispatch: hit the right URL
+  ✓ webhook.verifyIncoming: good canonical sig
+  ✓ webhook.verifyIncoming: bad sig
+  ✓ webhook.payoutData: completed count
+  ✓ webhook.payoutData: failed count
+  ✓ webhook.payoutData: total required is a string
+  ✓ webhook.payoutData: item error carried
+
+171 passed, 0 failed.
+
+ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ scripts/swap-router-test.ts ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+  ✓ currencies: count
+  ✓ currencies: ticker
+  ✓ currencies: available defaults true
+  ✓ currencies: contract parsed
+  ✓ currencies: fiat flag
+  ✓ currencies: unavailable flag
+  ✓ currencies: envelope shape parsed
+  ✓ currencies: api key header sent
+  ✓ minAmount: value
+  ✓ minAmount: url has tickers + flow
+  ✓ minAmount: usd cents
+  ✓ cross: route
+  ✓ cross: provider
+  ✓ cross: fromAmount units (100 USDT)
+  ✓ cross: toAmount units (0.0012 BTC)
+  ✓ cross: gross usd
+  ✓ cross: net usd ($72)
+  ✓ cross: network gas line ($1.20)
+  ✓ cross: liquidity line ($26.80)
+  ✓ cross: gateway line ($0.30)
+  ✓ cross: provider cost = gas + liquidity
+  ✓ cross: total fee = provider + gateway
+  ✓ cross: total debit = gross + gateway
+  ✓ cross: partner commission (0.30%)
+  ✓ cross: line items sum to total fee
+  ✓ cross: 3 separated lines
+  ✓ cross: networkGasFee currency
+  ✓ cross: quote id from rateId
+  ✓ cross: expiresAt honors ttl
+  ✓ cross: linkId passed to ChangeNOW
+  ✓ cross: uses estimated-amount endpoint
+  ✓ cross: missing networkFee -> gas 0
+  ✓ cross: liquidity absorbs missing gas
+  ✓ cross: warning surfaced
+  ✓ dex: route
+  ✓ dex: provider
+  ✓ dex: net usd ($99)
+  ✓ dex: network gas line ($0.15)
+  ✓ dex: liquidity line ($0.85)
+  ✓ dex: gateway line ($0.30)
+  ✓ dex: total fee $1.30
+  ✓ dex: gas oracle got provider gas units
+  ✓ dex: uses bsc chain id 56
+  ✓ dex: sends token addresses
+  ✓ dex: sends src amount in base units
+  ✓ solana: routed cross-chain
+  ✓ solana: net usd ($90)
+  ✓ solana: liquidity $10
+  ✓ order: id
+  ✓ order: payinAddress
+  ✓ order: payoutAddress
+  ✓ order: status
+  ✓ order: provider
+  ✓ order: refund address kept
+  ✓ order: body fromCurrency
+  ✓ order: body toCurrency
+  ✓ order: body fromAmount
+  ✓ order: body address
+  ✓ order: body refundAddress
+  ✓ order: body linkId
+  ✓ order: content-type json
+  ✓ status: status
+  ✓ status: toAmount
+  ✓ status: txHash
+  ✓ 1inch swap: dstAmount
+  ✓ 1inch swap: tx.to
+  ✓ 1inch swap: tx.data
+  ✓ 1inch swap: tx.gas
+  ✓ 1inch swap: from + slippage in url
+  ✓ error: same asset rejected
+  ✓ error: 1inch unsupported chain
+  ✓ api: chainId bsc
+  ✓ api: chainId arbitrum
+  ✓ api: chainId base
+  ✓ api: unknown chain throws
+  ✓ api: malformed quote throws
+  ✓ api: malformed swap throws
+  ✓ api: bearer key header
+
+78 passed, 0 failed.
+
+ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ summary ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+✓ scripts/isolation-test.mjs
+✓ scripts/env-test.ts
+✓ scripts/resilience-test.ts
+✓ scripts/admin-test.ts
+✓ scripts/captcha-test.ts
+✓ scripts/checkout-test.ts
+✓ scripts/pricing-test.ts
+✓ scripts/features-test.ts
+✓ scripts/security-test.ts
+✓ scripts/auth-test.ts
+✓ scripts/observability-test.ts
+✓ scripts/migration-test.ts
+✓ scripts/contract-test.ts
+✓ scripts/seo-test.ts
+✓ scripts/sweep-test.ts
+✓ scripts/tolerance-test.ts
+✓ scripts/autopayout-test.ts
+✓ scripts/fee-engine-test.ts
+✓ scripts/payouts-test.ts
+✓ scripts/swap-router-test.ts
+
+All 20 test files passed.

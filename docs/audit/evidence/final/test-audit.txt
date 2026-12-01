@@ -1,0 +1,992 @@
+
+> ignispayments@0.1.0 test:audit
+> node scripts/run-audit.mjs
+
+
+ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ scripts/audit/fee-policy-validation.ts ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+ΓöÇΓöÇ boundary ΓöÇΓöÇ
+  ✓ below cap: invoice Γé╣4,99,999.20
+  ✓ below cap: gateway fee is 0
+  ✓ equal cap: invoice is exactly Γé╣5,00,000
+  ✓ equal cap: gateway fee is 0 (boundary inclusive)
+  ✓ equal cap: allowance before the invoice was untouched
+  ✓ equal cap: allowance after the invoice is 0
+  ✓ above by 1 cent: chargeable = Γé╣0.80
+  ✓ above by 1 cent: 0.30% rounds up to 1 paise
+  ✓ above cap: chargeable = Γé╣60,000
+  ✓ above cap: 0.30% of Γé╣60,000 = Γé╣180
+  ✓ above cap: net = gross - gateway
+  ✓ volume already at cap: all Γé╣8,000 chargeable
+  ✓ volume already at cap: gateway = Γé╣24 -> 30 cents
+  ✓ 1 paise allowance left: free part is 1 paise
+  ✓ 1 paise allowance left: gateway rounds up to 1 cent
+  ✓ PRO: 0.30% on the whole amount
+
+ΓöÇΓöÇ exact rupee boundaries ΓöÇΓöÇ
+  ✓ rupee Γé╣0: chargeable paise
+  ✓ rupee Γé╣0: gateway cents
+  ✓ rupee Γé╣100000: chargeable paise
+  ✓ rupee Γé╣100000: gateway cents
+  ✓ rupee Γé╣499999: chargeable paise
+  ✓ rupee Γé╣499999: gateway cents
+  ✓ rupee Γé╣500000: chargeable paise
+  ✓ rupee Γé╣500000: gateway cents
+  ✓ rupee Γé╣500001: chargeable paise
+  ✓ rupee Γé╣500001: gateway cents
+  ✓ rupee Γé╣600000: chargeable paise
+  ✓ rupee Γé╣600000: gateway cents
+  ✓ rupee Γé╣1000000: chargeable paise
+  ✓ rupee Γé╣1000000: gateway cents
+  ✓ rupee Γé╣10,00,000: only the Γé╣5,00,000 excess is charged (0.30% = Γé╣1,500)
+
+ΓöÇΓöÇ monthly reset ΓöÇΓöÇ
+  ✓ month key (Nov)
+  ✓ month key (Dec)
+  ✓ November reads the November row
+  ✓ December starts at zero
+  ✓ timezone: period is UTC, not local (18:30Z Nov 30 -> 2026-11)
+  ✓ timezone: first UTC instant of the month starts a new period
+
+ΓöÇΓöÇ concurrency ΓöÇΓöÇ
+  ✓ concurrency: final volume matches sequential
+  ✓ concurrency: no fee lost/duplicated
+  ✓ concurrency: 1 free + 19 charged
+  ✓ concurrency: total gateway is Γé╣450 -> 563 cents
+
+ΓöÇΓöÇ rounding ΓöÇΓöÇ
+  ✓ applyBps: 1 cent * 0.30% rounds up to 1
+  ✓ applyBps: 333 cents * 0.30% rounds up to 1
+  ✓ applyBps: 10,000 cents * 0.30% = 30 exact
+  ✓ ceilDiv: 7/3
+  ✓ simulation applyBpsUp matches the engine
+  ✓ INR->USD rounds up (12.04 -> 13)
+  ✓ USD->INR floors (1 cent = Γé╣0.83)
+
+ΓöÇΓöÇ quote expiry ΓöÇΓöÇ
+  ✓ quote: expires 60s after creation
+  ✓ quote: valid at t=0
+  ✓ quote: stale at t=61s
+
+ΓöÇΓöÇ fee separation ΓöÇΓöÇ
+  ✓ separation: gas line
+  ✓ separation: liquidity line
+  ✓ separation: swap partner line
+  ✓ separation: gateway line is zero on a swap
+  ✓ separation: total = 7+25+30
+  ✓ separation: line items sum to total
+
+ΓöÇΓöÇ single swap fee ΓöÇΓöÇ
+  ✓ PRO swap: gateway is 0
+  ✓ PRO swap: partner is 30 (one 0.30%)
+  ✓ PRO swap: total variable is 30, not 60
+  ✓ FREE swap above cap: gateway is 0
+  ✓ FREE swap above cap: only 0.30% partner
+  ✓ FREE swap above cap: total is 3000, not 6000
+  ✓ simulation swap: gateway zero
+  ✓ simulation swap: one 30-cent partner fee
+
+ΓöÇΓöÇ Γé╣10 -> USD FX drift ΓöÇΓöÇ
+  ✓ Γé╣10 at Γé╣80/USD -> 13 cents (ceil)
+  ✓ Γé╣10 at Γé╣83/USD -> 13 cents (ceil)
+  ✓ Γé╣10 at Γé╣90/USD -> 12 cents (ceil)
+  ✓ Γé╣10 at Γé╣100/USD -> 10 cents
+  ✓ Γé╣10 stays Γé╣10 in INR
+  ✓ payout FX: flat INR = Γé╣30
+  ✓ payout FX: USD flat drifts with FX
+  ✓ payout FX: same 39 at Γé╣83
+  ✓ payout FX: total debit includes gas
+
+ΓöÇΓöÇ legacy exclusion ΓöÇΓöÇ
+  ✓ legacy excluded: withdrawal commission is 0 bps
+  ✓ legacy excluded: withdrawal fee is 0
+  ✓ legacy excluded: withdrawal net == gross
+  ✓ legacy excluded: 5% / 0.5% / $0.01 / email exemption are documented
+  ✓ legacy excluded: no email exemption constant in the simulator
+
+ΓöÇΓöÇ integer-only ΓöÇΓöÇ
+  ✓ bigint: 2^53+1 preserved
+  ✓ bigint: no Number cast in the result
+
+81 passed, 0 failed.
+
+ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ scripts/audit/currency-matrix.ts ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+ΓöÇΓöÇ live declarations ΓöÇΓöÇ
+  ✓ live: 18 declared pairs
+  ✓ live: every declared pair has a network
+  ✓ live: every declared pair is verified
+  ✓ live: exactly one settlement asset
+  ✓ live: settlement is USDT.BEP20
+  ✓ live: exactly one withdrawal asset
+  ✓ live: exactly one payout asset
+  ✓ live: USDT.BEP20 is the payout asset
+
+ΓöÇΓöÇ Round 2 symbol requirement ΓöÇΓöÇ
+  ✓ fixtures: at least 350 DISTINCT symbols (got 360)
+  ✓ fixtures: combination count exceeds symbol count
+  ✓ counts: unique symbol count matches set
+  ✓ fixtures: generated rows are not live-verified
+  ✓ fixtures: only LIVE_DECLARED rows are verified
+  ✓ fixtures: every row names a network
+  ✓ fixtures: every row labels provenance
+  ✓ fixtures: synthetic rows have no live capability
+  ✓ fixtures: provider fixtures are unverified (not live)
+
+ΓöÇΓöÇ maintenance / memo / limits ΓöÇΓöÇ
+  ✓ fixtures: some rows are under maintenance
+  ✓ fixtures: some rows require a memo
+  ✓ fixtures: every row has a simulated minimum
+  ✓ fixtures: every row has a simulated maximum
+  ✓ fixtures: live USDT.BEP20 is operational
+
+ΓöÇΓöÇ symbol != network ΓöÇΓöÇ
+  ✓ USDT exists on more than one network
+  ✓ USDC exists on more than one network
+  ✓ at least 5 symbols span multiple networks
+  ✓ row count exceeds distinct symbols
+  ✓ ids are unique (no duplicate currency/network row)
+
+ΓöÇΓöÇ capability separation ΓöÇΓöÇ
+    checkout     18 fixture rows
+    deposit      18 fixture rows
+    exchange    672 fixture rows
+    swap        672 fixture rows
+    settlement    1 fixture rows
+    withdrawal    1 fixture rows
+    payout        1 fixture rows
+  ✓ checkout capability is not implied by exchange/swap
+  ✓ payout capability is not implied by deposit
+  ✓ live: no non-settlement asset is marked exchange
+
+ΓöÇΓöÇ separate counts ΓöÇΓöÇ
+{
+  "uniqueSymbols": 360,
+  "assetNetworkCombinations": 812,
+  "appSupportedPairs": 18,
+  "providerFixtures": 671,
+  "syntheticFixtures": 123,
+  "independentlyVerifiedCapabilities": 41,
+  "unsupportedCapabilities": 4301,
+  "maintenanceRows": 7,
+  "memoRows": 6
+}
+  ✓ counts: app-supported pairs
+  ✓ counts: provider fixtures > 0
+  ✓ counts: synthetic fixtures > 0
+  ✓ counts: unsupported capability flags > 0
+  ✓ counts: provider + synthetic + live == total rows
+
+ΓöÇΓöÇ CSV ΓöÇΓöÇ
+  ✓ csv: header + one row per fixture
+  ✓ csv: header lists all seven capabilities
+  ✓ csv: provenance column present
+  ✓ csv: live_verified column present
+  ✓ csv: verification column present
+  ✓ csv: min_simulated_amount column present
+  ✓ csv: max_simulated_amount column present
+  ✓ csv: requires_memo column present
+  ✓ csv: maintenance column present
+    wrote C:\Users\LENOVO\Documents\Default Project\cryptopay\docs\audit\ROUND_2_CURRENCY_CAPABILITY_MATRIX.csv (812 rows)
+    wrote C:\Users\LENOVO\Documents\Default Project\cryptopay\docs\audit\CURRENCY_CAPABILITY_MATRIX.csv (812 rows)
+
+44 passed, 0 failed.
+
+ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ scripts/audit/changenow-simulation.ts ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+ΓöÇΓöÇ ChangeNOW cross-chain ΓöÇΓöÇ
+  ✓ changenow: quote is valid
+  ✓ changenow: provider recorded
+  ✓ changenow: provider quote id carried
+  ✓ changenow: quote expiry = min(engine TTL, provider validUntil)
+  ✓ changenow: third-party liquidity = $1
+  ✓ changenow: our swap-partner fee = 0.30% ($0.30)
+  ✓ changenow: no separate gas line (folded by provider)
+  ✓ changenow: gateway fee is zero on a swap
+  ✓ changenow: total fees = 100 + 30 (never 60 gateway too)
+  ✓ changenow: merchant net = 10,000 - 130
+  ✓ changenow: line items sum to total
+  ✓ changenow: called the estimated-amount endpoint
+  ✓ changenow: fromCurrency ticker
+  ✓ changenow: toCurrency ticker
+  ✓ changenow: amount sent in base units (USDT.BEP20 has 18 dp)
+  ✓ changenow: standard flow
+  ✓ changenow: direct type
+  ✓ changenow: api key header set
+  ✓ route: USDT.BEP20 -> USDT.TRC20 is cross-chain
+  ✓ route: BTC -> ETH is cross-chain
+
+ΓöÇΓöÇ quote expiry ΓöÇΓöÇ
+  ✓ expiry: never outlives the provider quote
+  ✓ expiry: a short-lived quote is still valid
+  ✓ expiry: an already-stale provider quote is invalid
+  ✓ expiry: SWAP_QUOTE_EXPIRED surfaced
+
+ΓöÇΓöÇ 1inch same-chain ΓöÇΓöÇ
+  ✓ 1inch: quote is valid
+  ✓ 1inch: provider recorded
+  ✓ 1inch: liquidity = $1
+  ✓ 1inch: partner = $0.30
+  ✓ 1inch: total = 130
+  ✓ 1inch: gateway = 0
+  ✓ 1inch: line items sum
+  ✓ 1inch: called the v6 quote endpoint
+  ✓ 1inch: chain id in path
+  ✓ 1inch: src ticker
+  ✓ 1inch: dst ticker
+  ✓ 1inch: amount in base units
+  ✓ 1inch: bearer auth
+
+ΓöÇΓöÇ provider failures ΓöÇΓöÇ
+  ✓ failure: quote invalid
+  ✓ failure: SWAP_QUOTE_FAILED surfaced
+  ✓ failure: no partner fee on an unpriceable swap
+  ✓ failure: no liquidity charged
+  ✓ failure: malformed estimatedAmount invalid
+  ✓ failure: malformed amount surfaced
+
+ΓöÇΓöÇ no api key leak ΓöÇΓöÇ
+  ✓ key: no x-changenow-api-key header when unconfigured
+  ✓ key: no bearer header when unconfigured
+
+45 passed, 0 failed.
+
+ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ scripts/audit/changenow-lifecycle.ts ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+ΓöÇΓöÇ discovery ΓöÇΓöÇ
+  ✓ discovery: returns a currency list
+  ✓ discovery: USDT BSC symbol
+  ✓ discovery: USDT TRC20 symbol
+  ✓ discovery: same symbol, different ticker+network
+  ✓ discovery: XRP advertises a memo/tag
+  ✓ discovery: TON is in maintenance
+  ✓ discovery: maintenance pair rejected
+  ✓ discovery: disabled pair rejected
+  ✓ discovery: same ticker rejected
+  ✓ discovery: same symbol cross-network is allowed (not same currency)
+
+ΓöÇΓöÇ pairs, min/max, quote (standard + fixed) ΓöÇΓöÇ
+  ✓ quote: below min rejected
+  ✓ quote: above max rejected
+  ✓ quote: standard is valid
+  ✓ quote: standard has no rateId
+  ✓ quote: fixed carries a rateId
+  ✓ quote: fixed mode recorded
+
+ΓöÇΓöÇ create ΓöÇΓöÇ
+  ✓ create: fixed without rateId rejected
+  ✓ create: accepted with a rateId
+  ✓ create: starts waiting for deposit
+  ✓ create: deposit address issued
+  ✓ create: memo currency advertises an external id
+
+ΓöÇΓöÇ happy-path lifecycle + idempotent settlement ΓöÇΓöÇ
+  ✓ lifecycle: waiting (deposit awaited) keeps the leg in flight
+  ✓ lifecycle: ends completed
+  ✓ lifecycle: settled exactly once
+  ✓ lifecycle: duplicate finished does not double-settle
+
+ΓöÇΓöÇ terminal failures ΓöÇΓöÇ
+  ✓ failed: leg marked failed
+  ✓ expired: leg abandoned (no funds)
+  ✓ refunded: funds returned, terminal
+  ✓ late: a refund after completion still overrides to refunded
+
+ΓöÇΓöÇ delayed / verifying ΓöÇΓöÇ
+  ✓ delayed: verifying keeps the leg processing
+  ✓ delayed: never marked failed while in flight
+  ✓ delayed: eventually completes
+
+ΓöÇΓöÇ lost response / uncertain ΓöÇΓöÇ
+  ✓ uncertain: classified as uncertain, not transient
+  ✓ uncertain: leg parked as uncertain
+  ✓ uncertain: not retried and not failed
+
+ΓöÇΓöÇ reconciliation ΓöÇΓöÇ
+  ✓ reconcile: provider says finished -> completed
+  ✓ reconcile: settled once
+  ✓ reconcile: idempotent on re-poll
+
+ΓöÇΓöÇ maintenance / schema drift / provider errors ΓöÇΓöÇ
+  ✓ maintenance: quote rejected
+  ✓ maintenance: no amount returned
+  ✓ schema: drift is surfaced, not mis-parsed
+  ✓ provider error: surfaced as an error (no under-quote)
+
+ΓöÇΓöÇ duplicate create / idempotency ΓöÇΓöÇ
+  ✓ duplicate: the provider issues distinct ids (we must dedupe locally)
+  ✓ duplicate: only one settlement despite duplicates
+
+44 passed, 0 failed.
+
+ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ scripts/audit/accounting-integrity.ts ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+ΓöÇΓöÇ pay-in ΓöÇΓöÇ
+  ✓ pay-in: customer funds debited $100
+  ✓ pay-in: merchant payable $99.65
+  ✓ pay-in: operator revenue = gateway fee only
+  ✓ pay-in: gas payable $0.05
+
+ΓöÇΓöÇ swap (single 0.30%) ΓöÇΓöÇ
+  ✓ swap: merchant nets $98.70
+  ✓ swap: partner revenue is separate
+  ✓ swap: liquidity is a pass-through payable
+  ✓ swap: gateway revenue unchanged (0.30% not doubled)
+
+ΓöÇΓöÇ mass payout ΓöÇΓöÇ
+  ✓ payout: principal + fees = debit
+  ✓ payout: merchant liability after payout
+  ✓ payout: recipients are owed principal
+  ✓ payout: flat revenue = 3 ├ù Γé╣10
+  ✓ payout: gas payable accumulates
+  ✓ payout: partner revenue accumulates
+  ✓ payout: liquidity payable accumulates
+
+ΓöÇΓöÇ withdrawal (0% commission) ΓöÇΓöÇ
+  ✓ withdrawal: merchant liability after $50
+  ✓ withdrawal: no operator commission booked
+  ✓ withdrawal: hot wallet credited
+
+ΓöÇΓöÇ refund ΓöÇΓöÇ
+  ✓ refund: merchant liability after $20
+  ✓ refund: refund payable $20
+
+ΓöÇΓöÇ invariants ΓöÇΓöÇ
+  ✓ invariant: every entry balances
+  ✓ invariant: sum of all account balances = 0
+  ✓ invariant: merchant liability = inflows - outflows
+  ✓ invariant: revenue = gateway + partner + flat
+  ✓ invariant: pass-through (gas + liquidity) is not revenue
+  ✓ invariant: assets = liabilities
+
+ΓöÇΓöÇ round 2: pending ΓåÆ confirmed deposit ΓöÇΓöÇ
+  ✓ deposit: pending asset = gross
+  ✓ deposit: unconfirmed liability = gross
+  ✓ deposit: pending is NOT merchant money
+  ✓ deposit: pending does not touch customer funds
+  ✓ deposit: pending cleared after confirmation
+  ✓ deposit: unconfirmed liability cleared
+  ✓ deposit: customer funds recognised
+  ✓ deposit: merchant payable = gross - fees
+  ✓ deposit: gateway revenue booked once
+  ✓ deposit: a duplicate confirmation is detectable (pending goes negative)
+
+ΓöÇΓöÇ round 2: reservation lifecycle ΓöÇΓöÇ
+  ✓ reserve: merchant payable reduced by the hold
+  ✓ reserve: ring-fenced liability = hold
+  ✓ reserve: spendable + reserved = original merchant payable
+  ✓ reserve: withdrawal settles out of the hold
+  ✓ reserve: hot wallet credited
+  ✓ release: hold fully reversed
+  ✓ release: merchant payable restored
+
+ΓöÇΓöÇ round 2: lifecycle invariants ΓöÇΓöÇ
+  ✓ lifecycle: sum of all account balances = 0
+  ✓ lifecycle: every entry balances
+
+ΓöÇΓöÇ guards ΓöÇΓöÇ
+  ✓ guard: an unbalanced entry is rejected
+  ✓ guard: an overdraft is detectable (merchant payable goes debit-positive)
+
+ΓöÇΓöÇ repo gap ΓöÇΓöÇ
+  ✓ schema: live DB has no journal/ledger-entry model
+  ✓ schema: proposed DB has no journal/ledger-entry model
+  ✓ schema: balances are derived (no stored balance column on a ledger table)
+
+50 passed, 0 failed.
+
+ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ scripts/audit/auto-withdrawal-race.ts ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+ΓöÇΓöÇ live sequence: two concurrent instant withdrawals ΓöÇΓöÇ
+  ✓ current: two broadcasts for one withdrawal row
+  ✓ current: row ends paid (both saw pending)
+
+ΓöÇΓöÇ claim-first: two concurrent instant withdrawals ΓöÇΓöÇ
+  ✓ fixed: exactly one broadcast
+  ✓ fixed: exactly one caller reports paid
+  ✓ fixed: row ends paid
+
+ΓöÇΓöÇ live sequence: broadcast succeeds, DB write fails ΓöÇΓöÇ
+  ✓ current: first attempt broadcast once
+  ✓ current: row is still pending after the failed write
+  ✓ current: a retry will broadcast again (double-pay)
+  ✓ current: retry broadcasts a second time
+
+ΓöÇΓöÇ claim-first: broadcast succeeds, DB write fails ΓöÇΓöÇ
+  ✓ fixed: first attempt broadcast once
+  ✓ fixed: row is processing, not payable again
+  ✓ fixed: retry cannot claim processing
+  ✓ fixed: retry broadcasts zero extra times
+
+ΓöÇΓöÇ auto-payout tick: check-then-create race ΓöÇΓöÇ
+  ✓ current: two ticks create two payouts for one balance
+  ✓ fixed: unique claim serialises the tick
+
+ΓöÇΓöÇ operator profit: two concurrent forwards ΓöÇΓöÇ
+  ✓ current: each forward sends the full surplus
+  ✓ current: hot wallet now 8,000 vs 9,000 liability
+  ✓ current: operator sent merchant money (shortfall 1,000)
+  ✓ fixed: only one surplus is ever sent
+  ✓ fixed: hot wallet lands exactly on liability
+
+ΓöÇΓöÇ claim-first: three concurrent requests ΓöÇΓöÇ
+  ✓ fixed x3: exactly one broadcast
+  ✓ fixed x3: exactly one paid
+
+ΓöÇΓöÇ auto-payout tick: many merchants at once ΓöÇΓöÇ
+  ✓ multi-merchant: one payout per merchant
+  ✓ multi-merchant: exactly three broadcasts
+
+ΓöÇΓöÇ restart/recovery: stuck in processing ΓöÇΓöÇ
+  ✓ restart: row persisted as processing
+  ✓ restart: retry cannot re-claim
+  ✓ restart: no second broadcast
+  ✓ restart: reconciled to paid
+
+ΓöÇΓöÇ db outage: claim fails before broadcast ΓöÇΓöÇ
+  ✓ db outage: claim error surfaces
+  ✓ db outage: nothing broadcast
+  ✓ db outage: row untouched
+
+ΓöÇΓöÇ live controls observed in the repo (evidence, not a test) ΓöÇΓöÇ
+    wrangler.jsonc: AUTO_PAYOUT_ENABLED=true, SWAP_ENABLED=true
+    settlement.ts: COMMISSION_BPS=500 (5%), ZERO_COMMISSION_EMAILS allowlist
+    payout/index.ts: payWithdrawalNow / runPayoutTick / forwardOperatorProfit
+    => disabling these is a release gate, NOT applied by this audit.
+
+31 passed, 0 failed.
+
+ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ scripts/audit/refund-race.ts ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+ΓöÇΓöÇ F-09: two concurrent full refunds ΓöÇΓöÇ
+  ✓ current: both requests report success
+  ✓ current: two Refund rows created
+  ✓ current: refunded total is 200% of the payment
+  ✓ current: over-refund confirmed (reserved > remaining)
+
+ΓöÇΓöÇ fix: two concurrent full refunds ΓöÇΓöÇ
+  ✓ fixed: exactly one request succeeds
+  ✓ fixed: exactly one Refund row
+  ✓ fixed: never refunds more than the payment
+  ✓ fixed: the loser reports REFUND_EXCEEDS_AVAILABLE
+
+ΓöÇΓöÇ fix: three concurrent partial refunds (4k each, 10k total) ΓöÇΓöÇ
+  ✓ partial: exactly two succeed
+  ✓ partial: reserved = 8,000 (<= 10,000)
+  ✓ partial: available = 2,000
+
+ΓöÇΓöÇ fix: idempotent replay ΓöÇΓöÇ
+  ✓ replay: both calls return a refund
+  ✓ replay: the same row is returned
+  ✓ replay: only one Refund row exists
+  ✓ replay: reserved once
+
+ΓöÇΓöÇ fix: sequential lifecycle ΓöÇΓöÇ
+  ✓ lifecycle: full refund accepted
+  ✓ lifecycle: further refund rejected while outstanding
+  ✓ lifecycle: further refund rejected after paid (nothing left)
+  ✓ lifecycle: total refunded never exceeds the payment
+
+ΓöÇΓöÇ live evidence observed in the repo (not executed) ΓöÇΓöÇ
+    refunds.ts: remaining -> outstanding -> available -> create
+    no SELECT ... FOR UPDATE / conditional insert around that sequence
+    => the live fix must be an atomic reservation, not this audit model.
+
+19 passed, 0 failed.
+
+ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ scripts/audit/mass-payouts-http.ts ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+ΓöÇΓöÇ auth + estimate ΓöÇΓöÇ
+  ✓ auth: missing key -> 401
+  ✓ auth: error code
+  ✓ auth: unknown key -> 401
+  ✓ estimate: 200
+  ✓ estimate: valid
+  ✓ estimate: principal is a string (bigint-safe)
+  ✓ estimate: flat fee Rs10 at Rs80/USD -> 13 cents
+  ✓ estimate: gas itemised
+  ✓ estimate: total = principal+flat+gas
+  ✓ estimate: quote expiry
+  ✓ estimate: line items = 5
+  ✓ estimate: line items sum to total
+  ✓ estimate: unknown network -> 200 with valid=false
+  ✓ estimate: unknown network invalid
+  ✓ estimate: network error surfaced
+  ✓ estimate: id/network mismatch rejected
+  ✓ estimate: bad address rejected
+  ✓ route: USDT.TRC20 vs USDT.BEP20 is CROSS_CHAIN
+  ✓ estimate: gas oracle down -> invalid (no zero under-quote)
+  ✓ estimate: gas error surfaced
+
+ΓöÇΓöÇ idempotency + balance ΓöÇΓöÇ
+  ✓ batch: missing Idempotency-Key -> 400
+  ✓ batch: error code
+  ✓ batch: short key -> 400
+  ✓ batch: first create -> 201
+  ✓ batch: status pending
+  ✓ batch: two items
+  ✓ batch: item queued
+  ✓ batch: not a replay
+  ✓ batch: enqueued two jobs
+  ✓ batch: balance reserved
+  ✓ batch: replay -> 200
+  ✓ batch: replay flag
+  ✓ batch: replay returns the same batch
+  ✓ batch: replay enqueues nothing
+  ✓ batch: store has one batch
+  ✓ batch: same key, different body -> 409
+  ✓ batch: conflict code
+  ✓ status: other merchant -> 404
+  ✓ status: other merchant code
+  ✓ status: owner -> 200
+  ✓ status: owner sees the batch
+  ✓ status: unknown -> 404
+  ✓ balance: insufficient -> 402
+  ✓ balance: error code
+  ✓ balance: nothing enqueued
+  ✓ balance: nothing reserved
+  ✓ concurrency: one 201 and one 402
+  ✓ concurrency: only one batch persisted
+  ✓ concurrency: the loser reports INSUFFICIENT_BALANCE
+  ✓ same-key concurrency: exactly one 201
+  ✓ same-key concurrency: exactly one 409
+  ✓ same-key concurrency: loser is IDEMPOTENCY_IN_PROGRESS
+  ✓ same-key concurrency: one batch
+  ✓ same-key concurrency: one job per recipient
+
+ΓöÇΓöÇ partial enqueue ΓöÇΓöÇ
+  ✓ partial enqueue: 503
+  ✓ partial enqueue: error code
+  ✓ partial enqueue: detail counts enqueued=3/10
+  ✓ partial enqueue: compensation removed exactly 3
+  ✓ partial enqueue: queue is empty (nothing live)
+  ✓ partial enqueue: reservation released
+  ✓ partial enqueue: batch marked rejected
+
+ΓöÇΓöÇ safety fail-safe ΓöÇΓöÇ
+  ✓ safety: missing reserve -> SAFETY_DEPENDENCY_UNAVAILABLE
+  ✓ safety: missing reserve is a 500
+  ✓ safety: response names balance.reserveUsdCents
+  ✓ safety: no batch persisted
+  ✓ safety: missing queue.remove -> SAFETY_DEPENDENCY_UNAVAILABLE
+  ✓ safety: response names queue.remove
+  ✓ safety: best_effort read-check path still works
+  ✓ safety: worker without claimItem fails closed
+  ✓ safety: worker did not execute
+
+ΓöÇΓöÇ compensation failure ΓöÇΓöÇ
+  ✓ compensation failure: still 503
+  ✓ compensation failure: error code
+  ✓ compensation failure: removed = 0
+  ✓ compensation failure: all 3 live jobs reported
+  ✓ compensation failure: orphan jobs still queued
+  ✓ compensation failure: reservation released
+  ✓ compensation failure: batch marked rejected
+  ✓ compensation failure: orphan job did not execute
+
+ΓöÇΓöÇ lost provider response ΓöÇΓöÇ
+  ✓ uncertain: worker does not rethrow (no auto-retry)
+  ✓ uncertain: item parked as uncertain
+  ✓ uncertain: batch not finalised (stays processing)
+  ✓ uncertain: redelivery does not re-execute
+  ✓ uncertain: providerRef preserved for reconciliation
+
+ΓöÇΓöÇ recipient limits ΓöÇΓöÇ
+  ✓ limit 1: 201
+  ✓ limit 1: item count
+  ✓ limit 1: one job per recipient
+  ✓ limit 1: flat fee = 13 ├ù n
+  ✓ limit 1: reservation = 118 ├ù n
+  ✓ limit 10: 201
+  ✓ limit 10: item count
+  ✓ limit 10: one job per recipient
+  ✓ limit 10: flat fee = 13 ├ù n
+  ✓ limit 10: reservation = 118 ├ù n
+  ✓ limit 50: 201
+  ✓ limit 50: item count
+  ✓ limit 50: one job per recipient
+  ✓ limit 50: flat fee = 13 ├ù n
+  ✓ limit 50: reservation = 118 ├ù n
+  ✓ limit 100: 201
+  ✓ limit 100: item count
+  ✓ limit 100: one job per recipient
+  ✓ limit 100: flat fee = 13 ├ù n
+  ✓ limit 100: reservation = 118 ├ù n
+  ✓ limit 250: 201
+  ✓ limit 250: item count
+  ✓ limit 250: one job per recipient
+  ✓ limit 250: flat fee = 13 ├ù n
+  ✓ limit 250: reservation = 118 ├ù n
+  ✓ limit 500: 201
+  ✓ limit 500: item count
+  ✓ limit 500: one job per recipient
+  ✓ limit 500: flat fee = 13 ├ù n
+  ✓ limit 500: reservation = 118 ├ù n
+  ✓ limit 501: rejected 422
+  ✓ limit 501: TOO_MANY_RECIPIENTS
+  ✓ limit 501: nothing enqueued
+  ✓ limit 1000: rejected 422
+  ✓ limit 1000: TOO_MANY_RECIPIENTS
+  ✓ limit 1000: nothing enqueued
+
+ΓöÇΓöÇ fingerprint ΓöÇΓöÇ
+  ✓ fingerprint: SHA-256 is 64 hex chars (256-bit)
+  ✓ fingerprint: 32-bit FNV-1a collision reproduced
+  ✓ fingerprint: the colliding payloads are different
+  ✓ fingerprint: SHA-256 does not collide
+
+ΓöÇΓöÇ worker races ΓöÇΓöÇ
+  ✓ worker race: executor called exactly once
+  ✓ worker race: item confirming
+  ✓ worker race: attempts incremented once
+  ✓ worker race: batch processing
+  ✓ worker race: duplicate after broadcast is a no-op
+
+ΓöÇΓöÇ confirmation ΓöÇΓöÇ
+  ✓ confirm: returns completed
+  ✓ confirm: item completed
+  ✓ confirm: batch completed
+  ✓ transient: re-thrown for the queue
+  ✓ transient: item back to queued
+  ✓ transient: no tx hash persisted
+  ✓ transient: lost-response double-send risk is real (documented)
+
+135 passed, 0 failed.
+
+ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ scripts/audit/persistent-accounting-model.ts ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+==== chart of accounts ====
+  ✓ 14 required account categories
+  ✓ one or more accounts per category
+  ✓ account codes are unique
+  ✓ merchant-owned accounts are credit-normal
+  ✓ revenue accounts are credit-normal
+  ✓ expense accounts are debit-normal
+  ✓ no account is both revenue and expense
+  ✓ operator revenue control exists
+
+==== every event balances ====
+  ✓ deposit pending
+  ✓ deposit confirmed
+  ✓ gateway fee
+  ✓ settlement
+  ✓ exchange settled
+  ✓ exchange failed
+  ✓ withdrawal reserved
+  ✓ withdrawal paid
+  ✓ withdrawal failed
+  ✓ payout reserved
+  ✓ payout item paid
+  ✓ payout batch released
+  ✓ refund reserved
+  ✓ refund paid
+  ✓ refund failed
+  ✓ network cost
+  ✓ liquidity cost
+
+==== merchant protection ====
+  ✓ payout revenue = fee + swap only
+  ✓ principal never reaches revenue
+  ✓ payout debit = total debit
+  ✓ GATEWAY_FEE: revenue is fee-only
+  ✓ EXCHANGE_SETTLED: revenue is fee-only
+  ✓ confirmed deposit credits merchant, not revenue
+  ✓ merchant liability credit is the deposit amount
+
+==== reversal & precision ====
+  ✓ reversal balances
+  ✓ reversal flips the debit side
+  ✓ reversal flips the credit side
+  ✓ bigint precision preserved (10^30 + 1)
+
+==== rejections ====
+  ✓ zero amount rejected
+  ✓ negative amount rejected
+  ✓ unknown account rejected
+  ✓ both sides on one line rejected
+  ✓ zero line rejected
+  ✓ unbalanced entry rejected
+  ✓ single-line entry rejected
+
+==== idempotency keys ====
+  ✓ idempotency key is deterministic
+  ✓ different events have different keys
+  ✓ blank reference rejected
+  ✓ entryBalance exposes the exact totals
+
+47 passed, 0 failed.
+
+ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ scripts/audit/webhook-replay.ts ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+==== digest primitives ====
+  ✓ SHA-256 known vector
+  ✓ HMAC-SHA256 known vector
+  ✓ HMAC-SHA512 is 128 hex chars
+  ✓ SHA-256 and SHA-512 differ
+
+==== constant-time comparison ====
+  ✓ equal digests match
+  ✓ different digests do not match
+  ✓ different lengths do not match
+  ✓ prefix is normalised
+  ✓ normaliseHex strips prefix/space
+
+==== timestamp freshness ====
+  ✓ current timestamp accepted
+  ✓ timestamp inside tolerance accepted
+  ✓ stale timestamp rejected
+  ✓ future timestamp rejected
+  ✓ missing timestamp rejected
+  ✓ non-integer timestamp rejected
+  ✓ empty timestamp rejected
+  ✓ tolerance zero accepts exactly now
+
+==== signature verification ====
+  ✓ valid timestamp-bound signature accepted
+  ✓ payload hash is a 64-hex digest
+  ✓ tampered body rejected
+  ✓ stale signature rejected before HMAC
+  ✓ missing signature rejected
+  ✓ SHA-256 accepted when explicitly configured
+  ✓ SHA-256 does not verify as SHA-512
+  ✓ legacy raw-body scope still supported
+
+==== full ingest pipeline ====
+  ✓ first delivery accepted
+  ✓ second delivery is a duplicate
+  ✓ merchant mismatch forbidden
+  ✓ invalid JSON rejected
+  ✓ stale delivery rejected
+  ✓ future delivery rejected
+  ✓ unknown merchant forbidden
+  ✓ replay store holds exactly the one accepted event
+
+==== log redaction ====
+  ✓ top-level signature redacted
+  ✓ ipHash redacted
+  ✓ merchant email retained
+  ✓ api key redacted
+  ✓ token redacted
+  ✓ long strings truncated
+  ✓ no secret reaches the log string
+  ✓ non-sensitive arrays preserved
+
+41 passed, 0 failed.
+
+ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ scripts/audit/safety-config.ts ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+==== fail-closed defaults ====
+  ✓ empty environment is unsafe
+  ✓ missing AUDIT_SIMULATION blocks
+  ✓ missing MOCK_PROVIDERS blocks
+  ✓ no live flags detected in empty env
+  ✓ simulation env is safe
+  ✓ production NODE_ENV blocks
+  ✓ reason names production
+
+==== live flags ====
+  ✓ SWAP_ENABLED=true blocks
+  ✓ SWAP_ENABLED is reported
+  ✓ AUTO_PAYOUT_ENABLED=true blocks
+  ✓ AUTO_PAYOUT_ENABLED is reported
+  ✓ ENABLE_LIVE_WITHDRAWALS=true blocks
+  ✓ ENABLE_LIVE_WITHDRAWALS is reported
+  ✓ ENABLE_LIVE_PAYOUTS=true blocks
+  ✓ ENABLE_LIVE_PAYOUTS is reported
+  ✓ ENABLE_LIVE_REFUNDS=true blocks
+  ✓ ENABLE_LIVE_REFUNDS is reported
+  ✓ alternate truthy spelling still blocks
+  ✓ explicit false flags are safe
+
+==== shipped wrangler config ====
+  ✓ wrangler.jsonc ships SWAP_ENABLED=true
+  ✓ wrangler.jsonc ships AUTO_PAYOUT_ENABLED=true
+  ✓ an audit run with the shipped live flags is blocked
+  ✓ both live flags are named
+
+==== database locality ====
+  ✓ loopback postgres accepted
+  ✓ localhost accepted
+  ✓ IPv6 loopback accepted
+  ✓ sqlite file accepted
+  ✓ remote postgres rejected
+  ✓ https URL rejected
+  ✓ garbage rejected
+  ✓ non-loopback DATABASE_URL blocks
+  ✓ reason names the database
+
+==== credentials are warnings, not approval ====
+  ✓ simulation with credentials present is still safe
+  ✓ credential presence produces 2 warnings
+  ✓ warnings name the credentials
+
+==== assertSimulationOnly throws ====
+  ✓ throws UnsafeEnvironmentError
+  ✓ error carries every reason
+  ✓ error message starts with the fail-safe prefix
+  ✓ returns a safe report for simulation env
+  ✓ mock providers acknowledged
+
+40 passed, 0 failed.
+
+ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ scripts/audit/pricing-consistency.ts ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+==== selected policy constants ====
+  ✓ Free monthly cap Γé╣5,00,000
+  ✓ gateway 0.30%
+  ✓ swap partner 0.30%
+  ✓ simulation swap == engine swap
+  ✓ payout flat Γé╣10
+  ✓ simulation payout flat == engine
+  ✓ payouts module flat == engine
+  ✓ Pro monthly Γé╣699
+  ✓ Pro Γé╣699 marked provisional
+  ✓ GST unverified
+  ✓ TDS unverified
+  ✓ VAT unverified
+
+==== Free monthly boundary ====
+  ✓ volume under the cap is free
+  ✓ invoice that lands exactly on the cap is free
+  ✓ 0.30% applies only to the excess
+  ✓ one excess paise costs one paise (ceil)
+  ✓ Pro charges 0.30% on the whole amount
+
+==== swap and withdrawal ====
+  ✓ swap partner fee 0.30%
+  ✓ no gateway fee on swap (no double charge)
+  ✓ swap total is one 0.30% mechanism
+  ✓ withdrawal commission 0 bps
+  ✓ withdrawal fee 0
+  ✓ withdrawal net equals gross
+
+==== Γé╣10 payout fee: quote-time FX, round up ====
+  ✓ Γé╣10 at Γé╣80/USD -> 13┬ó
+  ✓ Γé╣10 at Γé╣83/USD -> 13┬ó
+  ✓ Γé╣10 at Γé╣90/USD -> 12┬ó
+  ✓ Γé╣10 at Γé╣100/USD -> 10┬ó
+  ✓ zero FX rejected
+  ✓ negative FX rejected
+  ✓ INR flat fee is invariant at 3 recipients
+  ✓ USD flat fee at 83 for 3 recipients
+  ✓ cross-currency swap fee charged once
+  ✓ liquidity is separate and itemised
+
+==== F-16: no $0.12 fallback in the engine ====
+  ✓ missing FX invalidates the quote
+  ✓ missing FX marks the payout fee unpriceable
+  ✓ no silent 12┬ó per recipient fallback
+  ✓ negative FX invalidates the quote
+  ✓ unauthorised override rejected
+  ✓ rejected override does not change the fee
+  ✓ authorised override is applied
+  ✓ 1 recipients: flat fee is 13┬ó each
+  ✓ 10 recipients: flat fee is 13┬ó each
+  ✓ 100 recipients: flat fee is 13┬ó each
+  ✓ 500 recipients: flat fee is 13┬ó each
+  ✓ valid FX produces a valid quote
+  ✓ valid quote charges 13┬ó
+
+==== source scan: live legacy values still present ====
+  ✓ live 5% withdrawal commission still present
+  ✓ live email allowlist exemption still present
+  ✓ live 0.50% swap fee still present
+  ✓ live fixed $0.01 gas still present
+  ✓ no arithmetic use of the legacy 12┬ó constant
+  ✓ legacy 12┬ó constant appears only in its deprecated declaration
+  ✓ payout estimate uses the INR source of truth
+  ✓ payout estimate has no hardcoded $0.12 charge
+
+==== legacy conflict registry ====
+  ✓ five legacy conflicts catalogued
+  ✓ every legacy conflict names a source
+
+56 passed, 0 failed.
+
+ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ scripts/audit/currency-capability-r3.ts ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+==== fixture counts unchanged from Round 2 ====
+  ✓ 360 distinct symbols
+  ✓ 812 asset-network combinations
+  ✓ 18 app-declared pairs
+  ✓ 15 distinct symbols in the checkout registry
+  ✓ fixture rows equal 812
+  ✓ unique symbol set matches count
+
+==== evidence categories ====
+  ✓ seven evidence categories
+  ✓ 18 rows are REGISTRY_DECLARED (not LIVE_VERIFIED)
+  ✓ 671 rows are PROVIDER_CAPABILITY_UNVERIFIED
+  ✓ 123 rows are SYNTHETIC_FIXTURE
+  ✓ zero rows advertised as live
+  ✓ some capabilities require external review
+
+==== USDT.BEP20 is the only gated live path ====
+  ✓ USDT.BEP20 exists
+  ✓ USDT.BEP20 settlement is MOCK_TESTED
+  ✓ USDT.BEP20 settlement still needs external review
+  ✓ USDT.BEP20 settlement is not advertised live
+  ✓ USDT.BEP20 withdrawal is MOCK_TESTED
+  ✓ USDT.BEP20 withdrawal still needs external review
+  ✓ USDT.BEP20 withdrawal is not advertised live
+  ✓ USDT.BEP20 payout is MOCK_TESTED
+  ✓ USDT.BEP20 payout still needs external review
+  ✓ USDT.BEP20 payout is not advertised live
+  ✓ USDT.BEP20 checkout is REGISTRY_DECLARED
+  ✓ exactly one withdrawal-capable declared pair
+  ✓ it is USDT.BEP20
+
+==== no registry row claims provider evidence ====
+  ✓ no LIVE_VERIFIED evidence category exists
+  ✓ no row advertises a live capability
+  ✓ no provider fixture is labelled REGISTRY_DECLARED
+  ✓ every capability cell uses a valid evidence category
+  ✓ unsupported capabilities are labelled UNSUPPORTED
+
+==== capability separation ====
+    checkout    {"REGISTRY_DECLARED":18,"UNSUPPORTED":794}
+    deposit     {"REGISTRY_DECLARED":18,"UNSUPPORTED":794}
+    exchange    {"UNSUPPORTED":140,"REGISTRY_DECLARED":1,"PROVIDER_CAPABILITY_UNVERIFIED":671}
+    swap        {"UNSUPPORTED":140,"REGISTRY_DECLARED":1,"PROVIDER_CAPABILITY_UNVERIFIED":671}
+    settlement  {"UNSUPPORTED":811,"MOCK_TESTED":1}
+    withdrawal  {"UNSUPPORTED":811,"MOCK_TESTED":1}
+    payout      {"UNSUPPORTED":811,"MOCK_TESTED":1}
+  ✓ checkout evidence is not implied by exchange/swap
+  ✓ payout evidence is not implied by deposit
+  ✓ only 18 rows are checkout-capable
+  ✓ only one row is settlement-capable
+
+==== CSV ====
+  ✓ header + one row per fixture
+  ✓ CSV column evidence_category
+  ✓ CSV column advertised_as_live
+  ✓ CSV column external_review_required
+  ✓ CSV column checkout_status
+  ✓ CSV column deposit_status
+  ✓ CSV column exchange_status
+  ✓ CSV column swap_status
+  ✓ CSV column settlement_status
+  ✓ CSV column withdrawal_status
+  ✓ CSV column payout_status
+  ✓ every CSV row says advertised_as_live=false
+  ✓ CSV contains no LIVE_VERIFIED literal
+    wrote C:\Users\LENOVO\Documents\Default Project\cryptopay\docs\audit\ROUND_3_CURRENCY_CAPABILITIES.csv (812 rows)
+
+47 passed, 0 failed.
+
+ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ audit summary ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+✓ scripts/audit/fee-policy-validation.ts  exit=0  0.5s
+✓ scripts/audit/currency-matrix.ts  exit=0  0.2s
+✓ scripts/audit/changenow-simulation.ts  exit=0  0.3s
+✓ scripts/audit/changenow-lifecycle.ts  exit=0  0.2s
+✓ scripts/audit/accounting-integrity.ts  exit=0  0.2s
+✓ scripts/audit/auto-withdrawal-race.ts  exit=0  0.3s
+✓ scripts/audit/refund-race.ts  exit=0  0.2s
+✓ scripts/audit/mass-payouts-http.ts  exit=0  0.9s
+✓ scripts/audit/persistent-accounting-model.ts  exit=0  0.2s
+✓ scripts/audit/webhook-replay.ts  exit=0  0.2s
+✓ scripts/audit/safety-config.ts  exit=0  0.2s
+✓ scripts/audit/pricing-consistency.ts  exit=0  0.2s
+✓ scripts/audit/currency-capability-r3.ts  exit=0  0.2s
+
+13/13 audit suites passed in 3.7s.

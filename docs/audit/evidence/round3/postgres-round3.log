@@ -1,0 +1,181 @@
+[pg-r3] initialising throw-away cluster...
+[pg-r3] starting PostgreSQL...
+  ✓ connected to isolated PostgreSQL
+  ✓ database URL is loopback-only
+  ✓ production baseline applied
+  ✓ Round 3 audit schema applied
+
+==== chart of accounts ====
+  ✓ 14 accounts seeded
+  ✓ 14 distinct categories
+  ✓ money is NUMERIC (integer minor units)
+  ✓ synthetic merchants + payments seeded
+  ✓ operator profit surplus seeded
+
+==== journal: balanced, immutable, idempotent ====
+  ✓ balanced entry committed
+  ✓ entry has two lines
+  ✓ duplicate idempotency key returns duplicate
+  ✓ duplicate posts no extra line
+  ✓ unbalanced entry rejected at commit (23514)
+  ✓ both sides on one line rejected (23514)
+  ✓ negative money rejected (23514)
+  ✓ unknown account rejected (23503)
+  ✓ posted history cannot be updated (23514)
+  ✓ posted history cannot be deleted (23514)
+
+==== restart / reconnect persistence ====
+  ✓ journal survives a client restart
+  ✓ posted entry still readable after restart
+
+==== F-06 duplicate withdrawal ====
+  ✓ withdrawal created and reserved
+  ✓ reservation moved available -> reserved
+  ✓ withdrawal reserved journal posted once
+  ✓ duplicate API request returns the same withdrawal
+  ✓ only one withdrawal row exists
+  ✓ 2 concurrent claims: exactly one winner
+  ✓ 10 concurrent claims: exactly one winner
+  ✓ attempts counter recorded the winning claim
+  ✓ stale processing lease is reclaimable after a worker crash
+  ✓ lost provider response parks the withdrawal
+  ✓ uncertain withdrawal is not paid
+  ✓ uncertain withdrawal has no payout journal entry
+  ✓ uncertain withdrawal cannot be re-claimed
+  ✓ uncertain withdrawal cannot be re-settled as paid
+  ✓ manual reconciliation can resolve uncertainty
+  ✓ payout journal posted exactly once after reconciliation
+  ✓ second withdrawal created
+  ✓ second withdrawal claimed
+  ✓ provider confirms pending broadcast
+  ✓ confirming withdrawal is not paid
+  ✓ delayed confirmation completes later
+  ✓ third withdrawal created
+  ✓ third withdrawal claimed
+  ✓ failed withdrawal recorded
+  ✓ failed withdrawal returns funds to available
+  ✓ failed withdrawal posted one reversal
+  ✓ duplicate tx hash rejected (23505)
+
+==== F-07 automatic payout allocation ====
+  ✓ 2 concurrent schedulers: one allocation
+  ✓ the loser sees the duplicate run
+  ✓ no over-deduction from the duplicate scheduler
+  ✓ 10 concurrent debits on 5x balance: exactly 5 succeed
+  ✓ balance never goes negative
+  ✓ multiple merchants allocate independently
+  ✓ merchant m6 isolation preserved
+  ✓ merchant m7 isolation preserved
+  ✓ auto-payout run ids are unique (23505)
+
+==== F-08 operator profit forwarding ====
+  ✓ 2 concurrent forwards: one succeeds
+  ✓ the loser sees the duplicate key
+  ✓ surplus deducted exactly once
+  ✓ exactly one forward row persisted
+  ✓ 10 concurrent forwards on 2.5x surplus: exactly 2 succeed
+  ✓ operator surplus never goes negative
+  ✓ three forward rows persisted in total
+  ✓ a forward above the surplus is rejected
+
+==== F-09 refund concurrency ====
+  ✓ two concurrent full refunds: one succeeds
+  ✓ the loser is rejected as over-refund
+  ✓ refunded never exceeds captured
+  ✓ partial refund accepted
+  ✓ remaining full refund accepted
+  ✓ refund beyond principal rejected
+  ✓ duplicate refund idempotency key rejected
+  ✓ refund paid
+  ✓ duplicate refund settlement is a no-op
+  ✓ duplicate notification created no extra journal entry
+  ✓ refund failed path
+  ✓ insufficient synthetic balance rejected
+  ✓ refund larger than the original rejected
+
+==== mass payouts: sizes, persistence, fee snapshot ====
+  ✓ batch of 1 recipients accepted
+  ✓ batch of 10 recipients accepted
+  ✓ batch of 50 recipients accepted
+  ✓ batch of 100 recipients accepted
+  ✓ batch of 250 recipients accepted
+  ✓ batch of 500 recipients accepted
+  ✓ 500 recipient rows persisted
+  ✓ fee snapshot round-trips as JSON
+  ✓ fee snapshot keeps the total debit
+  ✓ 501 recipients rejected by the schema (23514)
+  ✓ 1000 recipients rejected by the schema (23514)
+  ✓ items are unique per (batch, index) (23505)
+  ✓ recipient amount must be positive (23514)
+  ✓ merchant ownership predicate matches
+  ✓ a foreign merchant cannot read the batch
+
+==== NEW-01 mass-payout queue compensation ====
+  ✓ queue batch created and reserved
+  ✓ partial enqueue fails at the injected point
+  ✓ 6 jobs enqueued before the failure
+  ✓ compensation released the reservation
+  ✓ queue.remove counted 5 of 6 jobs
+  ✓ one orphan job remains after a remove failure
+  ✓ reservation fully released exactly once
+  ✓ reserved balance returns to its prior value
+  ✓ batch is rejected
+  ✓ orphan job on a rejected batch is a no-op
+  ✓ orphan job was marked, not executed
+  ✓ no-op left the merchant balance unchanged
+  ✓ second compensation is idempotent (no double release)
+  ✓ second compensation released no extra funds
+  ✓ reservation-release failure surfaces
+  ✓ failed release rolls the batch status back
+  ✓ failed release leaves the balance untouched
+  ✓ re-enqueue inserts no duplicate jobs
+  ✓ worker claims a fresh job
+  ✓ a live lease blocks a second worker
+  ✓ an expired lease is reclaimable
+
+==== provider uncertainty reconciliation ====
+  ✓ uncertainty recorded after a lost response
+  ✓ uncertain operation is not retried
+  ✓ reconciliation resolves to completed
+  ✓ a second reconciliation is a no-op
+  ✓ reconciled operation keeps one tx hash
+  ✓ reconciliation can resolve to failed
+  ✓ failed reconciliation stays failed
+  ✓ duplicate provider operation key rejected (23505)
+
+==== NEW-02 webhook replay protection ====
+  ✓ valid signature verifies
+  ✓ first webhook accepted
+  ✓ replayed webhook rejected by the unique key
+  ✓ only one webhook row exists
+  ✓ same event id for another merchant is isolated
+  ✓ stale timestamp is rejected before storage
+  ✓ future timestamp is rejected before storage
+  ✓ payload hash must be 64 chars (23514)
+  ✓ webhook event id uniqueness is per merchant
+
+==== reconciliation ====
+  ✓ trial balance balances per currency
+  ✓ exactly one currency in the journal
+  ✓ m1: available matches the liability
+  ✓ m1: reserved matches withdrawal+refund liabilities
+  ✓ m2: available matches the liability
+  ✓ m2: reserved matches withdrawal+refund liabilities
+  ✓ m3: available matches the liability
+  ✓ m3: reserved matches withdrawal+refund liabilities
+  ✓ m4: available matches the liability
+  ✓ m4: reserved matches withdrawal+refund liabilities
+  ✓ m5: available matches the liability
+  ✓ m5: reserved matches withdrawal+refund liabilities
+  ✓ m6: available matches the liability
+  ✓ m6: reserved matches withdrawal+refund liabilities
+  ✓ m7: available matches the liability
+  ✓ m7: reserved matches withdrawal+refund liabilities
+  ✓ all seeded merchants reconcile
+  ✓ operator revenue is positive
+  ✓ network/liquidity expense is non-negative
+  ✓ no principal is ever debited from a revenue account
+  ✓ no uncertain item is silently counted as settled
+    wrote C:\Users\LENOVO\Documents\Default Project\cryptopay\.e2e\round3-postgres-evidence.json
+
+152 passed, 0 failed.
