@@ -1,5 +1,5 @@
 // =============================================================================
-// Multi-asset payout client — ChangeNOW API v2 (NOT WIRED YET).
+// Multi-asset payout client — Payout provider API v2 (NOT WIRED YET).
 // =============================================================================
 //
 // Purpose: let a merchant withdraw their USDT balance in the currency they
@@ -7,7 +7,7 @@
 //
 // Flow:
 //   1. quote()      -> minimum + estimated output for `fromAmount` USDT.
-//   2. createOrder()-> ChangeNOW returns a BEP20 pay-in address.
+//   2. createOrder()-> Payout provider returns a BEP20 pay-in address.
 //   3. caller sends exactly `fromAmount` USDT to that address (hot wallet).
 //   4. status()     -> poll until `finished`; the merchant's asset is sent to
 //                      the address supplied at create time.
@@ -41,7 +41,7 @@ export type PayoutHttp = (
 
 export interface MultiAssetPayoutConfig {
   apiKey?: string;
-  /** ChangeNOW partner link id (applies the partner commission). */
+  /** Payout provider partner link id (applies the partner commission). */
   linkId?: string;
   baseUrl?: string;
   /** Funding leg. Fixed to the gateway's settlement asset. */
@@ -51,9 +51,9 @@ export interface MultiAssetPayoutConfig {
 }
 
 export type PayoutAssetRef = {
-  /** ChangeNOW ticker, lowercase (e.g. "btc", "usdt"). */
+  /** Payout provider ticker, lowercase (e.g. "btc", "usdt"). */
   currency: string;
-  /** ChangeNOW network, lowercase (e.g. "btc", "bsc", "trx"). */
+  /** Payout provider network, lowercase (e.g. "btc", "bsc", "trx"). */
   network: string;
 };
 
@@ -142,7 +142,7 @@ const DEFAULT_FUNDING_CURRENCY = "usdt";
 const DEFAULT_FUNDING_NETWORK = "bsc";
 const MAX_DECIMALS = 18;
 
-/** ChangeNOW networks whose addresses are 0x-prefixed EVM addresses. */
+/** Payout provider networks whose addresses are 0x-prefixed EVM addresses. */
 const EVM_NETWORKS = new Set([
   "bsc",
   "eth",
@@ -210,7 +210,7 @@ function pickString(o: Record<string, unknown>, ...keys: string[]): string | und
 function normalizeTicker(value: string, field: string): string {
   const v = value.trim().toLowerCase();
   if (!/^[a-z0-9]{2,20}$/.test(v)) {
-    throw new PayoutError("PAYOUT_INVALID", `${field} is not a valid ChangeNOW ticker.`);
+    throw new PayoutError("PAYOUT_INVALID", `${field} is not a valid Payout provider ticker.`);
   }
   return v;
 }
@@ -339,7 +339,7 @@ export class ChangeNowPayoutClient {
       });
     } catch (err) {
       const message = err instanceof Error ? err.message : "network error";
-      throw new PayoutError("PAYOUT_NETWORK", `ChangeNOW request failed: ${message}`, undefined, true);
+      throw new PayoutError("PAYOUT_NETWORK", `Payout provider request failed: ${message}`, undefined, true);
     }
 
     if (res.status < 200 || res.status >= 300) {
@@ -349,7 +349,7 @@ export class ChangeNowPayoutClient {
           : {};
       const providerCode = pickString(body, "error", "code") ?? `HTTP_${res.status}`;
       const providerMessage =
-        pickString(body, "message", "error") ?? `ChangeNOW returned HTTP ${res.status}.`;
+        pickString(body, "message", "error") ?? `Payout provider returned HTTP ${res.status}.`;
       const transient = res.status === 429 || res.status >= 500;
       throw new PayoutError(
         "PAYOUT_PROVIDER",
@@ -362,7 +362,7 @@ export class ChangeNowPayoutClient {
     if (!res.body || typeof res.body !== "object") {
       throw new PayoutError(
         "PAYOUT_BAD_RESPONSE",
-        "ChangeNOW returned a non-JSON response.",
+        "Payout provider returned a non-JSON response.",
         res.status,
       );
     }
@@ -386,7 +386,7 @@ export class ChangeNowPayoutClient {
     if (!min || !positiveDecimal(min)) {
       throw new PayoutError(
         "PAYOUT_BAD_RESPONSE",
-        "ChangeNOW did not return a positive minimum amount.",
+        "Payout provider did not return a positive minimum amount.",
       );
     }
     return min;
@@ -432,7 +432,7 @@ export class ChangeNowPayoutClient {
     if (!toAmount || !positiveDecimal(toAmount)) {
       throw new PayoutError(
         "PAYOUT_BAD_RESPONSE",
-        "ChangeNOW did not return a positive estimated output.",
+        "Payout provider did not return a positive estimated output.",
       );
     }
 
@@ -498,12 +498,12 @@ export class ChangeNowPayoutClient {
     const id = pickString(data, "id");
     const payinAddress = pickString(data, "payinAddress");
     if (!id) {
-      throw new PayoutError("PAYOUT_BAD_RESPONSE", "ChangeNOW did not return an order id.");
+      throw new PayoutError("PAYOUT_BAD_RESPONSE", "Payout provider did not return an order id.");
     }
     if (!payinAddress || !isBep20Address(payinAddress)) {
       throw new PayoutError(
         "PAYOUT_BAD_RESPONSE",
-        "ChangeNOW did not return a valid BEP20 pay-in address.",
+        "Payout provider did not return a valid BEP20 pay-in address.",
       );
     }
 

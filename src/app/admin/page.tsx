@@ -777,7 +777,7 @@ export default async function AdminPage() {
           <p className="muted small" style={{ margin: "6px 0 0" }}>
             {pendingWithdrawals.length} pending · instant USDT payouts are broadcast
             automatically when the hot wallet can cover them; cross-asset requests
-            are converted through ChangeNOW and reconciled on the payout tick.
+            are converted through cross-chain routing and reconciled on the payout tick.
             Anything left here can be paid manually, then marked paid.
           </p>
         </div>

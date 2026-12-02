@@ -60,7 +60,7 @@ export function WithdrawalActions({
             onClick={() => act("pay")}
             disabled={busy}
           >
-            Pay via ChangeNOW
+            Pay cross-chain
           </button>
         )}
         <button

@@ -205,7 +205,7 @@ export default function InstantWithdrawalsPage() {
         <h1 className="page-title">Instant Withdrawals</h1>
         <p className="muted small" style={{ margin: "6px 0 0" }}>
           Your balance settles in <b>USDT (BEP20)</b>. Withdraw instantly to a
-          BEP20 wallet, or choose any asset from the ChangeNOW catalogue and the
+          BEP20 wallet, or choose any asset from the cross-chain catalogue and the
           gateway converts your USDT at quote time.
         </p>
       </div>
@@ -267,7 +267,7 @@ export default function InstantWithdrawalsPage() {
               rest is sent to your payout address.
             </>
           )}{" "}
-          Cross-asset withdrawals also carry ChangeNOW&apos;s network and liquidity
+          Cross-asset withdrawals also carry the provider&apos;s network and liquidity
           cost, shown in the quote before the order is funded.
         </p>
       </div>
@@ -372,7 +372,7 @@ export default function InstantWithdrawalsPage() {
           </select>
           <div className="muted small" style={{ marginTop: 6 }}>
             USDT-BEP20 is sent instantly. Other assets are converted through
-            ChangeNOW; the exact received amount is confirmed at quote time.
+            cross-chain routing; the exact received amount is confirmed at quote time.
           </div>
         </div>
 

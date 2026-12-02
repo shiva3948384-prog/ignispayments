@@ -40,7 +40,7 @@ function serialize(w: {
     address: w.address,
     currency_id: w.currencyId,
     network: w.network,
-    provider: w.provider,
+    provider: w.provider ? "cross-chain" : null,
     provider_ref: w.providerRef,
     quoted_amount: w.quotedAmount,
     status: w.status,
@@ -115,7 +115,7 @@ export async function POST(req: NextRequest) {
     : CROSS_CHAIN_ASSETS.find((a) => a.id.toLowerCase() === requested.toLowerCase());
   if (!isUsdt && !asset) {
     return NextResponse.json(
-      { error: "That payout asset is not in the ChangeNOW catalogue." },
+      { error: "That payout asset is not in our cross-chain catalogue." },
       { status: 400 },
     );
   }
@@ -179,7 +179,7 @@ export async function POST(req: NextRequest) {
     bps === 0 ? "No gateway commission" : `${pct}% gateway commission: ${split.fee} USDT`;
   const note = isUsdt
     ? `${commissionNote} · payout ${split.net} USDT`
-    : `${commissionNote} · convert ${split.net} USDT to ${currencyId} via ChangeNOW`;
+    : `${commissionNote} · convert ${split.net} USDT to ${currencyId} via cross-chain routing`;
   const created = await prisma.withdrawal.create({
     data: {
       merchantId: merchant.id,
@@ -189,7 +189,7 @@ export async function POST(req: NextRequest) {
       network,
       provider,
       status: "pending",
-      // Operator pays out `net` (USDT), or ChangeNOW converts it to `currencyId`.
+      // Operator pays out `net` (USDT), or cross-chain routing converts it to `currencyId`.
       note,
     },
   });

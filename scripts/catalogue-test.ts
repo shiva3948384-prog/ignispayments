@@ -46,6 +46,7 @@ const raw = JSON.parse(
   settlement: string;
   totalRows: number;
   fiatRows: number;
+  excludedBrandRows: number;
   assets: Array<{ ticker: string; name: string; network: string }>;
   counts: { assets: number; symbols: number; networks: number };
 };
@@ -55,9 +56,9 @@ console.log("cross-chain catalogue snapshot");
 /* ------------------------------ shape ---------------------------------- */
 check("assets is a non-empty array", raw.assets.length > 0);
 check(
-  "totalRows equals non-fiat assets plus fiat rows",
-  raw.totalRows === raw.assets.length + raw.fiatRows,
-  `${raw.totalRows} != ${raw.assets.length} + ${raw.fiatRows}`,
+  "totalRows equals assets plus fiat and excluded-brand rows",
+  raw.totalRows === raw.assets.length + raw.fiatRows + raw.excludedBrandRows,
+  `${raw.totalRows} != ${raw.assets.length} + ${raw.fiatRows} + ${raw.excludedBrandRows}`,
 );
 eq("settlement asset", raw.settlement, "USDT.BEP20");
 check(
@@ -97,6 +98,10 @@ for (const a of raw.assets) {
 }
 eq("no empty ticker/name/network", emptyField, 0);
 eq("no duplicate ticker+network ids", duplicateId, 0);
+check(
+  "no third-party provider branding in asset names",
+  raw.assets.every((a) => !/changenow/i.test(a.name)),
+);
 
 /* ------------------------------ counts --------------------------------- */
 eq("counts.assets matches array length", raw.counts.assets, raw.assets.length);

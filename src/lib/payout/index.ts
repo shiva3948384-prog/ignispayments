@@ -490,7 +490,7 @@ async function payCrossAssetNow(w: WithdrawalForPayout): Promise<InstantPayout> 
   }
   const config = multiAssetPayoutConfigFromEnv();
   if (!config.apiKey) {
-    return { paid: false, reason: "ChangeNOW is not configured." };
+    return { paid: false, reason: "Cross-asset payout provider is not configured." };
   }
 
   const client = new ChangeNowPayoutClient(defaultPayoutHttp(), config);
@@ -533,7 +533,7 @@ async function payCrossAssetNow(w: WithdrawalForPayout): Promise<InstantPayout> 
   if (result.state === "processing") {
     return {
       paid: false,
-      reason: `ChangeNOW payout ${result.providerRef || "order"} is processing.`,
+      reason: `Cross-asset payout ${result.providerRef || "order"} is processing.`,
     };
   }
   return { paid: false, reason: result.reason };

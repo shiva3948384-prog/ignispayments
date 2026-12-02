@@ -3,7 +3,7 @@
 // Pure orchestration over injected ports so every branch is testable offline:
 //   * load/update the persisted withdrawal
 //   * compute the net USDT payout after the gateway commission
-//   * quote + create the ChangeNOW order
+//   * quote + create the Cross-chain order
 //   * send the USDT deposit from the hot wallet (separate port)
 //   * reconcile an existing order without ever creating/sending a second time
 //
@@ -108,7 +108,7 @@ export async function payCrossAssetWithdrawal(
         status: "paid",
         txid: txHash || null,
         processedAt: deps.now?.() ?? new Date(),
-        note: `ChangeNOW ${w.providerRef} finished; paid ${st.toAmount ?? w.quotedAmount ?? ""} ${
+        note: `Cross-chain ${w.providerRef} finished; paid ${st.toAmount ?? w.quotedAmount ?? ""} ${
           w.currencyId
         }.`,
       });
@@ -118,9 +118,9 @@ export async function payCrossAssetWithdrawal(
       await deps.update(w.id, {
         status: "failed",
         processedAt: deps.now?.() ?? new Date(),
-        note: `ChangeNOW ${w.providerRef} ${st.status}; no payout.`,
+        note: `Cross-chain ${w.providerRef} ${st.status}; no payout.`,
       });
-      return { state: "failed", reason: `ChangeNOW order ${st.status}.` };
+      return { state: "failed", reason: `Cross-chain order ${st.status}.` };
     }
     return {
       state: "processing",
@@ -161,7 +161,7 @@ export async function payCrossAssetWithdrawal(
     await deps.update(w.id, {
       status: "failed",
       processedAt: deps.now?.() ?? new Date(),
-      note: `ChangeNOW quote failed${code ? ` (${code})` : ""}: ${reason}`,
+      note: `Cross-chain quote failed${code ? ` (${code})` : ""}: ${reason}`,
     });
     return { state: "failed", reason };
   }
@@ -179,7 +179,7 @@ export async function payCrossAssetWithdrawal(
     await deps.update(w.id, {
       status: "failed",
       processedAt: deps.now?.() ?? new Date(),
-      note: `ChangeNOW order creation failed: ${reason}`,
+      note: `Cross-chain order creation failed: ${reason}`,
     });
     return { state: "failed", reason };
   }
@@ -195,7 +195,7 @@ export async function payCrossAssetWithdrawal(
     quotedAmount: order.toAmount ?? quote.toAmount,
     quoteExpiresAt: quote.validUntil ? new Date(quote.validUntil) : null,
     status: "sending",
-    note: `ChangeNOW ${order.id}: send exactly ${order.fromAmount} USDT to ${order.payinAddress}.`,
+    note: `Cross-chain ${order.id}: send exactly ${order.fromAmount} USDT to ${order.payinAddress}.`,
   });
 
   let depositTxid: string;
@@ -205,7 +205,7 @@ export async function payCrossAssetWithdrawal(
     // The transfer may or may not have reached the chain. Never auto-retry.
     await deps.update(w.id, {
       status: "processing",
-      note: `ChangeNOW ${order.id} created; USDT deposit was not confirmed: ${message(
+      note: `Cross-chain ${order.id} created; USDT deposit was not confirmed: ${message(
         err,
       )}. Operator review required.`,
     });
@@ -215,7 +215,7 @@ export async function payCrossAssetWithdrawal(
   await deps.update(w.id, {
     depositTxid,
     status: "processing",
-    note: `ChangeNOW ${order.id} funded with ${order.fromAmount} USDT (tx ${depositTxid}); waiting for ${
+    note: `Cross-chain ${order.id} funded with ${order.fromAmount} USDT (tx ${depositTxid}); waiting for ${
       order.toAmount ?? quote.toAmount
     } ${w.currencyId}.`,
   });

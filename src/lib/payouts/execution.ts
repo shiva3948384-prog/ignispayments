@@ -318,7 +318,7 @@ export class CrossCurrencyExecutor implements PayoutExecutor {
         return { status: "completed", providerRef: existing.providerRef, txHash: st.txHash };
       }
       if (st.status === "failed") {
-        throw new PermanentPayoutError("PROVIDER_FAILED", "ChangeNOW payout failed.");
+        throw new PermanentPayoutError("PROVIDER_FAILED", "Cross-chain payout failed.");
       }
       return { status: "confirming", providerRef: existing.providerRef, txHash: st.txHash };
     }
@@ -330,7 +330,7 @@ export class CrossCurrencyExecutor implements PayoutExecutor {
       amount: req.recipient.amount,
     });
     if (res.status === "failed") {
-      throw new PermanentPayoutError("PROVIDER_FAILED", "ChangeNOW rejected the payout.");
+      throw new PermanentPayoutError("PROVIDER_FAILED", "Cross-chain payout was rejected.");
     }
     if (res.status === "completed") {
       return { status: "completed", providerRef: res.id, txHash: res.txHash };

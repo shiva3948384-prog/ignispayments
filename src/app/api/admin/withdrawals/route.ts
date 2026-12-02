@@ -37,7 +37,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Withdrawal not found" }, { status: 404 });
   }
 
-  // Explicit operator action: create/fund the ChangeNOW order (or reconcile an
+  // Explicit operator action: create/fund the cross-chain order (or reconcile an
   // existing one). Still gated by AUTO_PAYOUT_ENABLED inside payWithdrawalNow.
   if (parsed.data.action === "pay") {
     const result = await payWithdrawalNow(existing.id);
