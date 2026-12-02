@@ -58,11 +58,13 @@ export async function GET(
     // merchant name is merged back in instead of costing another round-trip.
     let current = payment;
     let checked = false;
+    let payinReceived: string | null = null;
     if (payment.provider === "changenow") {
       // Cross-chain orders settle at the provider; poll the order instead of a
       // local deposit address.
       const synced = await syncPayinPayment(payment, { force });
       current = synced.payment;
+      payinReceived = synced.payinReceived ?? null;
       checked = true;
       if (synced.webhookId) {
         const deliveryId = synced.webhookId;
@@ -113,7 +115,8 @@ export async function GET(
         success_url: current.successUrl,
         // The buyer's own USDT-BEP20 refund address, if they supplied one.
         refund_address: current.refundAddress,
-        merchant: merchant?.name ?? null,
+        merchant:
+          merchant?.name && !/demo/i.test(merchant.name) ? merchant.name : null,
         expires_at: current.expiresAt.toISOString(),
         provider: current.provider ?? null,
         provider_status: current.providerStatus ?? null,
@@ -123,6 +126,8 @@ export async function GET(
         payin_amount: current.payinAmount ?? null,
         payin_extra_id: current.payinExtraId ?? null,
         payin_address: current.payinAddress ?? null,
+        payin_received: payinReceived,
+        provider_ref: current.providerRef ?? null,
         expected_usdt: current.provider ? current.amount : null,
         /** True when this response walked the chain (vs. a cached status read). */
         checked,

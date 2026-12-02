@@ -201,7 +201,7 @@ function main(): void {
   check("robots disallows the admin console", disallow.includes("/admin"));
   check("robots disallows checkout pages", disallow.includes("/pay/"));
   check("robots disallows payment links", disallow.includes("/link/"));
-  check("robots disallows the demo invoice endpoint", disallow.includes("/demo"));
+  check("robots does NOT reference the removed demo endpoint", !disallow.includes("/demo"));
   // Login/signup are de-indexed with a noindex tag, so they must stay crawlable.
   check("robots does NOT block /login (noindex needs to be read)", !disallow.includes("/login"));
   check("robots does NOT block /signup (noindex needs to be read)", !disallow.includes("/signup"));

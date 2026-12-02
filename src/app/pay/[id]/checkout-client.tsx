@@ -43,6 +43,12 @@ export type CoinOption = {
   logo: string;
 };
 
+export type NetworkOption = {
+  code: string;
+  label: string;
+  currencies: CoinOption[];
+};
+
 type Props = {
   id: string;
   merchant: string;
@@ -55,8 +61,7 @@ type Props = {
   description: string | null;
   orderId: string | null;
   initial: CheckoutView;
-  currencies: CoinOption[];
-  crossChainCurrencies: CoinOption[];
+  networks: NetworkOption[];
 };
 
 type Live = {
@@ -65,6 +70,8 @@ type Live = {
   amount_received: string;
   txid: string | null;
   refund_address: string | null;
+  /** Actual amount received in the buyer's asset (cross-chain only). */
+  payin_received: string | null;
 };
 
 /** How often the checkout asks the server for fresh on-chain state. */
@@ -117,6 +124,36 @@ function statusClass(status: string): string {
 function trimZeros(v: string): string {
   if (!v.includes(".")) return v;
   return v.replace(/\.?0+$/, "");
+}
+
+/** Round a decimal string UP to at most `dp` places (so the shown amount is payable). */
+function roundUpDecimal(v: string, dp: number): string {
+  if (!/^\d+(\.\d+)?$/.test(v)) return v;
+  const [whole, frac = ""] = v.split(".");
+  if (frac.length <= dp) return trimZeros(v);
+  const keep = frac.slice(0, dp);
+  const rest = frac.slice(dp);
+  let digits = BigInt(`${whole}${keep}` || "0");
+  if (/[1-9]/.test(rest)) digits += 1n;
+  const s = digits.toString().padStart(dp + 1, "0");
+  const w = s.slice(0, s.length - dp);
+  const f = s.slice(s.length - dp).replace(/0+$/, "");
+  return f ? `${w}.${f}` : w;
+}
+
+/** Human, payable crypto amount (XRP has 6 decimals; others 8). */
+function formatCrypto(v: string, currency: string): string {
+  const dp = currency.trim().toUpperCase() === "XRP" ? 6 : 8;
+  return roundUpDecimal(v, dp);
+}
+
+function formatUsd(v: string): string {
+  const n = Number(v);
+  return Number.isFinite(n) ? n.toFixed(2) : v;
+}
+
+function formatUsdt(v: string): string {
+  return roundUpDecimal(v, 6);
 }
 
 function fmt(n: number): string {
@@ -197,6 +234,7 @@ export function CheckoutClient(p: Props) {
     amount_received: "0",
     txid: null,
     refund_address: null,
+    payin_received: null,
   });
   const [copied, setCopied] = useState<"address" | "amount" | "ref" | "extra" | null>(null);
   const [qrMode, setQrMode] = useState<"address" | "amount">(
@@ -207,9 +245,15 @@ export function CheckoutClient(p: Props) {
   const [checking, setChecking] = useState(false);
   const [checkedAt, setCheckedAt] = useState<number | null>(null);
   const [manualHit, setManualHit] = useState<"idle" | "found" | "none">("idle");
-  const [switching, setSwitching] = useState(false);
-  const [switchError, setSwitchError] = useState<string | null>(null);
-  const [assetQuery, setAssetQuery] = useState("");
+  const [ready, setReady] = useState(
+    p.initial.cross_chain ||
+      p.initial.currency_id !== "USDT.BEP20" ||
+      p.initial.status !== "waiting",
+  );
+  const [selectedNetwork, setSelectedNetwork] = useState<string | null>(null);
+  const [selectedCurrency, setSelectedCurrency] = useState<string | null>(null);
+  const [creating, setCreating] = useState(false);
+  const [createError, setCreateError] = useState<string | null>(null);
   const [cancelling, setCancelling] = useState(false);
   const [cancelError, setCancelError] = useState<string | null>(null);
   const [refundInput, setRefundInput] = useState("");
@@ -227,13 +271,14 @@ export function CheckoutClient(p: Props) {
         if (!res.ok) return;
         const data = await res.json();
         if (!active) return;
-        setLive({
+        setLive((prev) => ({
           status: data.status,
           confirmations: data.confirmations,
           amount_received: data.amount_received,
           txid: data.txid ?? null,
           refund_address: data.refund_address ?? null,
-          });
+          payin_received: data.payin_received ?? prev.payin_received,
+        }));
         setCheckedAt(Date.now());
         if (TERMINAL.has(data.status) && timer) clearInterval(timer);
       } catch {
@@ -295,7 +340,7 @@ export function CheckoutClient(p: Props) {
       what === "address"
         ? view.address
         : what === "amount"
-          ? view.amount
+          ? formatCrypto(view.amount, view.currency)
           : what === "extra"
             ? view.extra_id ?? ""
             : p.id;
@@ -308,21 +353,68 @@ export function CheckoutClient(p: Props) {
     setTimeout(() => setCopied(null), 1500);
   }
 
-  // Switch the coin the buyer pays with. Re-quotes live on the server and
-  // re-derives the deposit address; only possible before any funds arrive.
-  async function pickCurrency(currencyId: string) {
-    if (currencyId === view.currency_id || switching) return;
-    setSwitching(true);
-    setSwitchError(null);
+  // Restore the "payment created" state for this tab. The URL marker also
+  // survives a reload/share when the buyer chose the default USDT option.
+  useEffect(() => {
     try {
+      const url = new URL(window.location.href);
+      if (url.searchParams.get("ready") === "1") {
+        setReady(true);
+        return;
+      }
+      if (sessionStorage.getItem(`pay-ready-${p.id}`) === "1") setReady(true);
+    } catch {
+      /* ignore */
+    }
+  }, [p.id]);
+
+  // A network with only one currency selects it automatically.
+  useEffect(() => {
+    if (!selectedNetwork) {
+      setSelectedCurrency(null);
+      return;
+    }
+    const net = p.networks.find((n) => n.code === selectedNetwork);
+    setSelectedCurrency(
+      net && net.currencies.length === 1 ? net.currencies[0].id : null,
+    );
+  }, [selectedNetwork, p.networks]);
+
+  function markReady() {
+    setReady(true);
+    try {
+      sessionStorage.setItem(`pay-ready-${p.id}`, "1");
+    } catch {
+      /* ignore */
+    }
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.set("ready", "1");
+      window.history.replaceState(null, "", url.toString());
+    } catch {
+      /* ignore */
+    }
+  }
+
+  // Create the payment for the network/currency the buyer chose. Nothing is
+  // shown or payable until this succeeds.
+  async function createSelectedPayment() {
+    if (!selectedCurrency || creating) return;
+    setCreating(true);
+    setCreateError(null);
+    try {
+      if (selectedCurrency === view.currency_id) {
+        markReady();
+        return;
+      }
       const res = await fetch(`/api/pay/${p.id}/select`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ currency_id: currencyId }),
+        body: JSON.stringify({ currency_id: selectedCurrency }),
       });
       const data = await res.json();
       if (!res.ok) {
-        setSwitchError(data.error ?? "Could not switch coin.");
+        setCreateError(data.error ?? "Could not create this payment.");
         return;
       }
       const next = viewFromJson(data);
@@ -330,10 +422,11 @@ export function CheckoutClient(p: Props) {
       setQrMode(next.qr_uri && next.qr_amount_supported ? "amount" : "address");
       setCopied(null);
       setManualHit("idle");
+      markReady();
     } catch {
-      setSwitchError("Network error — please try again.");
+      setCreateError("Network error — please try again.");
     } finally {
-      setSwitching(false);
+      setCreating(false);
     }
   }
 
@@ -402,13 +495,14 @@ export function CheckoutClient(p: Props) {
       const res = await fetch(`/api/pay/${p.id}?force=1`, { cache: "no-store" });
       if (!res.ok) return;
       const data = await res.json();
-      setLive({
+      setLive((prev) => ({
         status: data.status,
         confirmations: data.confirmations,
         amount_received: data.amount_received,
         txid: data.txid ?? null,
         refund_address: data.refund_address ?? null,
-      });
+        payin_received: data.payin_received ?? prev.payin_received,
+      }));
       setCheckedAt(Date.now());
       setManualHit(
         data.status === "waiting" || data.status === "expired" ? "none" : "found",
@@ -422,7 +516,13 @@ export function CheckoutClient(p: Props) {
 
   const displayStatus = expired ? "expired" : live.status;
   const requiredNum = Number(view.amount) || 0;
-  const receivedNum = Number(live.amount_received) || 0;
+  // Cross-chain: the provider reports the actual received amount in the
+  // buyer's asset. Native: the watcher reports it directly.
+  const receivedRaw = view.cross_chain
+    ? live.payin_received ?? ""
+    : live.amount_received;
+  const receivedNum = Number(receivedRaw) || 0;
+  const payinKnown = !view.cross_chain || live.payin_received != null;
   const pct = requiredNum > 0 ? Math.min(100, (receivedNum / requiredNum) * 100) : 0;
   const txUrl =
     live.txid && view.explorer_tx_prefix
@@ -431,9 +531,9 @@ export function CheckoutClient(p: Props) {
 
   const shortRef = p.id.length > 14 ? `${p.id.slice(0, 8)}...${p.id.slice(-4)}` : p.id;
   const orderCode = p.orderId ?? shortRef;
-  const received = trimZeros(live.amount_received);
-  const shortBy = trimZeros(subDecimal(view.amount, live.amount_received || "0"));
-  const extraBy = trimZeros(subDecimal(live.amount_received || "0", view.amount));
+  const received = formatCrypto(receivedRaw || "0", view.currency);
+  const shortBy = formatCrypto(subDecimal(view.amount, receivedRaw || "0"), view.currency);
+  const extraBy = formatCrypto(subDecimal(receivedRaw || "0", view.amount), view.currency);
   const awaitingTopUp = live.status === "partially_paid" && receivedNum > 0;
   const processing = live.status === "confirming";
   // The "check now" bar shows only while a re-check could still change things.
@@ -441,21 +541,132 @@ export function CheckoutClient(p: Props) {
   const showStayNotice = canManualCheck && !overpaid && !underpaid;
   const checkedAgo =
     checkedAt == null ? null : Math.max(0, Math.round((now - checkedAt) / 1000));
-  // Switch is only possible before any funds arrive on an open invoice.
-  const canSwitch =
-    !done && !dead && !expired && !stopped && !overpaid && !underpaid && receivedNum === 0 && !view.cross_chain;
-  const showPicker = canSwitch && (p.currencies.length > 1 || p.crossChainCurrencies.length > 0);
-  const q = assetQuery.trim().toLowerCase();
-  const crossMatches = q
-    ? p.crossChainCurrencies
-        .filter(
-          (c) =>
-            c.symbol.toLowerCase().includes(q) ||
-            c.name.toLowerCase().includes(q) ||
-            c.network.toLowerCase().includes(q),
-        )
-        .slice(0, 24)
-    : [];
+  const selectedNetworkGroup = p.networks.find(
+    (n) => n.code === selectedNetwork,
+  );
+
+  if (!ready) {
+    const wizardExpired =
+      expired || new Date(p.expiresAt).getTime() - now <= 0;
+    return (
+      <div className="checkout-card">
+        <div className="checkout-top">
+          <div className="checkout-coin">
+            <div>
+              <div style={{ fontWeight: 700 }}>{p.merchant}</div>
+              <div className="muted small">
+                Invoice {formatUsd(p.initial.base_usd)} USD
+              </div>
+            </div>
+          </div>
+          <span
+            className={`status-pill ${wizardExpired ? "status-dead" : "status-waiting"}`}
+            role="status"
+          >
+            <span className="sd" />
+            {wizardExpired ? "Expired" : "Choose payment"}
+          </span>
+        </div>
+
+        <div className="checkout-refs">
+          <div>
+            <span className="k">Order code</span>
+            <span className="v mono">{orderCode}</span>
+          </div>
+          <div>
+            <span className="k">Reference</span>
+            <span className="v mono">{p.id}</span>
+          </div>
+        </div>
+
+        <p className="muted small" style={{ margin: "4px 0 0" }}>
+          Choose the network you will pay on, then the currency. If a network has
+          only one currency it is selected automatically. Nothing is payable
+          until you press Create payment.
+        </p>
+
+        <div className="stack" style={{ gap: 14, marginTop: 16 }}>
+          <div>
+            <div className="muted small" style={{ marginBottom: 6 }}>
+              Network
+            </div>
+            <select
+              className="input"
+              value={selectedNetwork ?? ""}
+              onChange={(e) => setSelectedNetwork(e.target.value || null)}
+              disabled={creating || wizardExpired}
+              aria-label="Payment network"
+            >
+              <option value="">Select a network</option>
+              {p.networks.map((n) => (
+                <option key={n.code} value={n.code}>
+                  {n.label} ({n.currencies.length})
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <div className="muted small" style={{ marginBottom: 6 }}>
+              Currency
+            </div>
+            <select
+              className="input"
+              value={selectedCurrency ?? ""}
+              onChange={(e) => setSelectedCurrency(e.target.value || null)}
+              disabled={!selectedNetwork || creating || wizardExpired}
+              aria-label="Payment currency"
+            >
+              <option value="">
+                {selectedNetwork ? "Select a currency" : "Select a network first"}
+              </option>
+              {selectedNetworkGroup?.currencies.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.symbol} — {c.name}
+                </option>
+              ))}
+            </select>
+            {selectedNetworkGroup &&
+              selectedNetworkGroup.currencies.length === 1 && (
+                <div className="muted small" style={{ marginTop: 6 }}>
+                  This network has only one currency; it is selected
+                  automatically.
+                </div>
+              )}
+          </div>
+        </div>
+
+        {createError && (
+          <div className="alert alert-error" style={{ marginTop: 12 }}>
+            {createError}
+          </div>
+        )}
+
+        <div style={{ marginTop: 18 }}>
+          <button
+            type="button"
+            className="btn btn-primary btn-lg"
+            style={{ width: "100%" }}
+            onClick={createSelectedPayment}
+            disabled={!selectedCurrency || creating || wizardExpired}
+          >
+            {wizardExpired
+              ? "Invoice expired"
+              : creating
+                ? "Creating payment..."
+                : "Create payment"}
+          </button>
+        </div>
+
+        <p
+          className="muted small"
+          style={{ marginTop: 12, textAlign: "center" }}
+        >
+          Powered &amp; secured by IgnisPayments
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="checkout-card">
@@ -509,100 +720,6 @@ export function CheckoutClient(p: Props) {
         </p>
       )}
 
-      {showPicker && (
-        <div className="coin-picker">
-          <div className="coin-picker-head">
-            <span className="muted small">Choose how you want to pay</span>
-            {switching && <span className="spinner" aria-hidden />}
-          </div>
-          <div className="coin-chips" role="listbox" aria-label="Payment currency">
-            {p.currencies.map((c) => (
-              <button
-                type="button"
-                key={c.id}
-                role="option"
-                aria-selected={c.id === view.currency_id}
-                className={`coin-chip ${c.id === view.currency_id ? "on" : ""}`}
-                onClick={() => pickCurrency(c.id)}
-                disabled={switching}
-                title={`${c.name} · ${c.network}`}
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={c.logo} alt={`${c.symbol} logo`} width={16} height={16} />
-                <span>{c.symbol}</span>
-                <em>{c.network}</em>
-              </button>
-            ))}
-          </div>
-          {switchError && (
-            <div className="muted small" style={{ color: "var(--danger, #f0616d)", marginTop: 6 }}>
-              {switchError}
-            </div>
-          )}
-          <details style={{ marginTop: 10 }}>
-            <summary className="muted small" style={{ cursor: "pointer" }}>
-              More assets ({p.crossChainCurrencies.length})
-            </summary>
-            <input
-              className="input"
-              style={{ width: "100%", marginTop: 8, fontSize: 13 }}
-              placeholder="Search ticker or name"
-              value={assetQuery}
-              onChange={(e) => {
-                setAssetQuery(e.target.value);
-                setSwitchError(null);
-              }}
-              aria-label="Search cross-chain assets"
-              autoComplete="off"
-              spellCheck={false}
-            />
-            {q ? (
-              <div className="coin-chips" role="listbox" aria-label="Cross-chain assets" style={{ marginTop: 8 }}>
-                {crossMatches.map((c) => (
-                  <button
-                    type="button"
-                    key={c.id}
-                    role="option"
-                    aria-selected={c.id === view.currency_id}
-                    className={`coin-chip ${c.id === view.currency_id ? "on" : ""}`}
-                    onClick={() => pickCurrency(c.id)}
-                    disabled={switching}
-                    title={`${c.name} · ${c.network}`}
-                  >
-                    <span
-                      aria-hidden
-                      style={{
-                        width: 16,
-                        height: 16,
-                        borderRadius: "50%",
-                        background: "#e9e5f6",
-                        display: "inline-flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        fontSize: 9,
-                        fontWeight: 700,
-                      }}
-                    >
-                      {c.symbol.slice(0, 1)}
-                    </span>
-                    <span>{c.symbol}</span>
-                    <em>{c.network}</em>
-                  </button>
-                ))}
-                {crossMatches.length === 0 && (
-                  <span className="muted small">No asset matches “{assetQuery}”.</span>
-                )}
-              </div>
-            ) : (
-              <div className="muted small" style={{ marginTop: 6 }}>
-                Type a ticker or name. The provider converts it to USDT-BEP20 for
-                the merchant; the exact amount is shown before you pay.
-              </div>
-            )}
-          </details>
-        </div>
-      )}
-
       {canManualCheck && (
         <div className="check-now">
           <button
@@ -635,9 +752,18 @@ export function CheckoutClient(p: Props) {
       )}
 
       <div className="pay-amount">
-        <div className="big">{trimZeros(view.amount)}</div>
+        <div
+          className="big"
+          style={
+            formatCrypto(view.amount, view.currency).length > 14
+              ? { fontSize: 30, wordBreak: "break-all" }
+              : undefined
+          }
+        >
+          {formatCrypto(view.amount, view.currency)}
+        </div>
         <div className="unit">
-          pay exactly this amount in {view.currency} ({view.network})
+          send exactly this amount on {view.network || view.currency}
         </div>
       </div>
 
@@ -645,9 +771,9 @@ export function CheckoutClient(p: Props) {
         <div className="alert alert-info" style={{ display: "flex", gap: 10 }}>
           <Icon name="globe" size={15} />
           <span>
-            Send exactly <b>{trimZeros(view.amount)} {view.currency}</b>. The
+            Send exactly <b>{formatCrypto(view.amount, view.currency)} {view.currency}</b>. The
             provider converts it to{" "}
-            <b>~{trimZeros(view.expected_usdt ?? "0")} USDT-BEP20</b> for the
+            <b>~{formatUsdt(view.expected_usdt ?? "0")} USDT-BEP20</b> for the
             merchant. Provider network and liquidity fees are included in the
             amount shown.
           </span>
@@ -661,7 +787,7 @@ export function CheckoutClient(p: Props) {
         <div className="fee-lines">
           <div>
             <span>Price</span>
-            <span>${trimZeros(view.base_usd)}</span>
+            <span>${formatUsd(view.base_usd)}</span>
           </div>
           <div>
             <span>Provider fee</span>
@@ -672,12 +798,12 @@ export function CheckoutClient(p: Props) {
         <div className="fee-lines">
           <div>
             <span>Price</span>
-            <span>${trimZeros(view.base_usd)}</span>
+            <span>${formatUsd(view.base_usd)}</span>
           </div>
           <div>
             <span>Network gas fee</span>
             <span>
-              {trimZeros(view.gas_fee)} {view.currency}
+              {formatCrypto(view.gas_fee, view.currency)} {view.currency}
               {view.gas_fee_usd ? (
                 <em className="muted"> (${view.gas_fee_usd})</em>
               ) : null}
@@ -686,7 +812,7 @@ export function CheckoutClient(p: Props) {
           <div>
             <span>Swap fee</span>
             <span>
-              {trimZeros(view.swap_fee)} {view.currency}
+              {formatCrypto(view.swap_fee, view.currency)} {view.currency}
               {view.swap_fee_usd ? (
                 <em className="muted"> (${view.swap_fee_usd})</em>
               ) : null}
@@ -711,13 +837,22 @@ export function CheckoutClient(p: Props) {
         <div className="alert alert-info" style={{ display: "flex", gap: 10 }}>
           <span className="spinner" aria-hidden />
           <span>
-            <b>Processing your transaction.</b> We can see it on-chain and are
-            waiting for {view.min_confirmations - live.confirmations > 0
-              ? `${view.min_confirmations - live.confirmations} more confirmation${
-                  view.min_confirmations - live.confirmations === 1 ? "" : "s"
-                }`
-              : "confirmations"}
-            . Please keep this page open.
+            {view.cross_chain ? (
+              <>
+                <b>Processing your deposit.</b> The provider is converting it to
+                USDT-BEP20. This page will update automatically.
+              </>
+            ) : (
+              <>
+                <b>Processing your transaction.</b> We can see it on-chain and are
+                waiting for {view.min_confirmations - live.confirmations > 0
+                  ? `${view.min_confirmations - live.confirmations} more confirmation${
+                      view.min_confirmations - live.confirmations === 1 ? "" : "s"
+                    }`
+                  : "confirmations"}
+                . Please keep this page open.
+              </>
+            )}
           </span>
         </div>
       )}
@@ -727,7 +862,7 @@ export function CheckoutClient(p: Props) {
           <div className="between">
             <span className="muted small">Received so far</span>
             <span className="small" style={{ fontWeight: 700 }}>
-              {received} / {trimZeros(view.amount)} {view.currency}
+              {received} / {formatCrypto(view.amount, view.currency)} {view.currency}
             </span>
           </div>
           <div className="bar">
@@ -750,7 +885,7 @@ export function CheckoutClient(p: Props) {
           <b>You have paid over the requested amount.</b>
           <div style={{ marginTop: 6 }}>
             Received {received} {view.currency}, but this order was for{" "}
-            {trimZeros(view.amount)} {view.currency} ({extraBy} {view.currency} extra).
+            {formatCrypto(view.amount, view.currency)} {view.currency} ({extraBy} {view.currency} extra).
           </div>
           <div style={{ marginTop: 6 }}>
             Please contact the merchant with your order code{" "}
@@ -763,10 +898,18 @@ export function CheckoutClient(p: Props) {
       {underpaid && (
         <div className="alert alert-error">
           <b>You have not paid the full amount.</b>
-          <div style={{ marginTop: 6 }}>
-            Received {received} {view.currency} of the required{" "}
-            {trimZeros(view.amount)} {view.currency} ({shortBy} {view.currency} short).
-          </div>
+          {view.cross_chain && !payinKnown ? (
+            <div style={{ marginTop: 6 }}>
+              The provider reported an underpayment. Refreshing the detected
+              deposit amount…
+            </div>
+          ) : (
+            <div style={{ marginTop: 6 }}>
+              Received {received} {view.currency} of the required{" "}
+              {formatCrypto(view.amount, view.currency)} {view.currency} ({shortBy}{" "}
+              {view.currency} short).
+            </div>
+          )}
           <div style={{ marginTop: 6 }}>
             Please contact the merchant with your order code{" "}
             <b className="mono">{orderCode}</b> and reference{" "}
@@ -824,7 +967,7 @@ export function CheckoutClient(p: Props) {
           <div className="addr-label">Exact amount</div>
           <div className="addr-row">
             <div className="code">
-              {trimZeros(view.amount)} {view.currency}
+              {formatCrypto(view.amount, view.currency)} {view.currency}
             </div>
             <button className="btn btn-sm" onClick={() => copy("amount")}>
               {copied === "amount" ? <Icon name="check" size={14} /> : "Copy"}
@@ -896,7 +1039,7 @@ export function CheckoutClient(p: Props) {
           )}
 
           <div className="checkout-foot">
-            Send <b>exactly {trimZeros(view.amount)} {view.currency}</b> on the{" "}
+            Send <b>exactly {formatCrypto(view.amount, view.currency)} {view.currency}</b> on the{" "}
             <b>{view.network}</b> network. Paying more or less than this exact
             amount is flagged as overpaid/underpaid and has to be settled with
             the merchant. Sending any other coin or network may result in loss

@@ -20,6 +20,8 @@ export type PayinSyncResult = {
   payment: Payment;
   changed: boolean;
   webhookId: string | null;
+  /** Actual amount received in the buyer's asset, when the provider reports it. */
+  payinReceived?: string;
 };
 
 export type PayinEvaluation = {
@@ -184,7 +186,7 @@ export async function syncPayinPayment(
     } catch {
       /* best-effort diagnostics only */
     }
-    return unchanged;
+    return { ...unchanged, payinReceived: provider.payinReceived };
   }
 
   let updated: Payment;
@@ -215,7 +217,7 @@ export async function syncPayinPayment(
       to: updated.status,
     });
   }
-  return { payment: updated, changed: true, webhookId };
+  return { payment: updated, changed: true, webhookId, payinReceived: provider.payinReceived };
 }
 
 /** Poll a small batch of open cross-chain payments. */

@@ -102,9 +102,6 @@ export const DISALLOW = [
   "/admin",
   "/pay/",
   "/link/",
-  // /demo mints a real (nominal) invoice and 302-redirects into /pay/, so it is a
-  // transactional endpoint, not a content page — keep crawlers out of it.
-  "/demo",
 ];
 
 /** Absolute URL for a site-relative path. `/` maps to the apex with a slash. */

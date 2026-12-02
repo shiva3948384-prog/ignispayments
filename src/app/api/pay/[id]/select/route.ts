@@ -9,7 +9,6 @@ import { resolveCurrency, crossChainPaymentAddress } from "@/lib/payments";
 import { deriveAddress } from "@/lib/wallet";
 import { quotePayment } from "@/lib/pricing";
 import { getSwapFeeBps } from "@/lib/settlement";
-import { isDemoMerchantEmail } from "@/lib/demo";
 import { paymentUri, paymentUriSupportsAmount } from "@/lib/payment-uri";
 import { txUrlPrefix } from "@/lib/explorer";
 import { parseUnits } from "@/lib/units";
@@ -215,12 +214,7 @@ export async function POST(
 
   let quote;
   try {
-    // The demo checkout is gas-waived so its total stays at the $0.10 list price.
-    const merchant = await prisma.merchant.findUnique({
-      where: { id: payment.merchantId },
-      select: { email: true },
-    });
-    const quoteOptions = isDemoMerchantEmail(merchant?.email) ? { gasUsd: 0 } : {};
+    const quoteOptions = {};
     quote = await quotePayment(
       currency,
       payment.baseAmount,

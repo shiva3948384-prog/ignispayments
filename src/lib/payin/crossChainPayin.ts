@@ -93,6 +93,8 @@ export interface PayinStatusResult {
   id: string;
   status: PayinStatus;
   toAmount?: string;
+  /** Actual amount received in the buyer's asset, when the provider reports it. */
+  payinReceived?: string;
   txHash?: string;
   payinHash?: string;
   raw: Record<string, unknown>;
@@ -532,6 +534,7 @@ export class ChangeNowPayinClient {
       id: pickString(data, "id") ?? orderId,
       status: mapStatus(pickString(data, "status")),
       toAmount: asDecimal(data.toAmount),
+      payinReceived: asDecimal(data.amount) ?? asDecimal(data.fromAmount),
       txHash: pickString(data, "payoutHash", "txHash"),
       payinHash: pickString(data, "payinHash"),
       raw: data,
