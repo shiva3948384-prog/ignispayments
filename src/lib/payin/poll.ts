@@ -125,8 +125,6 @@ export function evaluatePayin(args: {
   // waiting / unknown: no state change, but keep the provider status for ops.
   return {
     ...unchanged(),
-    providerStatus,
-    changed: false,
   };
 }
 
