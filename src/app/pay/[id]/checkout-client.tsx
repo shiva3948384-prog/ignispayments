@@ -46,7 +46,7 @@ export type CoinOption = {
 export type NetworkOption = {
   code: string;
   label: string;
-  currencies: CoinOption[];
+  count: number;
 };
 
 type Props = {
@@ -252,6 +252,8 @@ export function CheckoutClient(p: Props) {
   );
   const [selectedNetwork, setSelectedNetwork] = useState<string | null>(null);
   const [selectedCurrency, setSelectedCurrency] = useState<string | null>(null);
+  const [networkCurrencies, setNetworkCurrencies] = useState<CoinOption[]>([]);
+  const [loadingCurrencies, setLoadingCurrencies] = useState(false);
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState<string | null>(null);
   const [cancelling, setCancelling] = useState(false);
@@ -368,17 +370,41 @@ export function CheckoutClient(p: Props) {
     }
   }, [p.id]);
 
-  // A network with only one currency selects it automatically.
+  // Load the currencies for the selected network on demand. The page only
+  // ships the network list, which keeps the initial edge render small.
   useEffect(() => {
     if (!selectedNetwork) {
+      setNetworkCurrencies([]);
       setSelectedCurrency(null);
+      setLoadingCurrencies(false);
       return;
     }
-    const net = p.networks.find((n) => n.code === selectedNetwork);
-    setSelectedCurrency(
-      net && net.currencies.length === 1 ? net.currencies[0].id : null,
-    );
-  }, [selectedNetwork, p.networks]);
+    let cancelled = false;
+    setLoadingCurrencies(true);
+    setSelectedCurrency(null);
+    fetch(
+      `/api/pay/${p.id}/currencies?network=${encodeURIComponent(selectedNetwork)}`,
+      { cache: "no-store" },
+    )
+      .then((res) => (res.ok ? res.json() : { currencies: [] }))
+      .then((data) => {
+        if (cancelled) return;
+        const list: CoinOption[] = Array.isArray(data.currencies)
+          ? data.currencies
+          : [];
+        setNetworkCurrencies(list);
+        if (list.length === 1) setSelectedCurrency(list[0].id);
+      })
+      .catch(() => {
+        if (!cancelled) setNetworkCurrencies([]);
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingCurrencies(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedNetwork, p.id]);
 
   function markReady() {
     setReady(true);
@@ -541,10 +567,6 @@ export function CheckoutClient(p: Props) {
   const showStayNotice = canManualCheck && !overpaid && !underpaid;
   const checkedAgo =
     checkedAt == null ? null : Math.max(0, Math.round((now - checkedAt) / 1000));
-  const selectedNetworkGroup = p.networks.find(
-    (n) => n.code === selectedNetwork,
-  );
-
   if (!ready) {
     const wizardExpired =
       expired || new Date(p.expiresAt).getTime() - now <= 0;
@@ -600,7 +622,7 @@ export function CheckoutClient(p: Props) {
               <option value="">Select a network</option>
               {p.networks.map((n) => (
                 <option key={n.code} value={n.code}>
-                  {n.label} ({n.currencies.length})
+                  {n.label} ({n.count})
                 </option>
               ))}
             </select>
@@ -614,20 +636,23 @@ export function CheckoutClient(p: Props) {
               className="input"
               value={selectedCurrency ?? ""}
               onChange={(e) => setSelectedCurrency(e.target.value || null)}
-              disabled={!selectedNetwork || creating || wizardExpired}
+              disabled={!selectedNetwork || loadingCurrencies || creating || wizardExpired}
               aria-label="Payment currency"
             >
               <option value="">
-                {selectedNetwork ? "Select a currency" : "Select a network first"}
+                {loadingCurrencies
+                  ? "Loading currencies..."
+                  : selectedNetwork
+                    ? "Select a currency"
+                    : "Select a network first"}
               </option>
-              {selectedNetworkGroup?.currencies.map((c) => (
+              {networkCurrencies.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.symbol} — {c.name}
                 </option>
               ))}
             </select>
-            {selectedNetworkGroup &&
-              selectedNetworkGroup.currencies.length === 1 && (
+            {networkCurrencies.length === 1 && (
                 <div className="muted small" style={{ marginTop: 6 }}>
                   This network has only one currency; it is selected
                   automatically.
