@@ -775,9 +775,10 @@ export default async function AdminPage() {
         <div style={{ padding: "16px 18px 0" }}>
           <h2 className="card-title">Merchant withdrawals</h2>
           <p className="muted small" style={{ margin: "6px 0 0" }}>
-            {pendingWithdrawals.length} pending · instant payouts are broadcast
-            automatically when the hot wallet can cover them; anything left here
-            can be paid manually in USDT BEP20, then marked paid.
+            {pendingWithdrawals.length} pending · instant USDT payouts are broadcast
+            automatically when the hot wallet can cover them; cross-asset requests
+            are converted through ChangeNOW and reconciled on the payout tick.
+            Anything left here can be paid manually, then marked paid.
           </p>
         </div>
         <table className="table">
@@ -816,7 +817,9 @@ export default async function AdminPage() {
                       {trimZeros(w.amount)} USDT
                     </td>
                     <td style={{ whiteSpace: "nowrap" }}>
-                      {trimZeros(split.net)} USDT
+                      {w.quotedAmount
+                        ? `${trimZeros(w.quotedAmount)} ${w.currencyId.split(".")[0].toUpperCase()}`
+                        : `${trimZeros(split.net)} USDT`}
                       <div className="muted small" style={{ marginTop: 2 }}>
                         {bps === 0
                           ? "no fee"
@@ -828,6 +831,9 @@ export default async function AdminPage() {
                       style={{ wordBreak: "break-all", maxWidth: 170 }}
                     >
                       {w.address}
+                      <div className="muted small" style={{ marginTop: 2 }}>
+                        {w.currencyId} · {w.network}
+                      </div>
                     </td>
                     <td>
                       <span className={badge(w.status)}>{w.status}</span>
@@ -842,8 +848,16 @@ export default async function AdminPage() {
                       {w.createdAt.toLocaleDateString()}
                     </td>
                     <td>
-                      {w.status === "pending" ? (
-                        <WithdrawalActions id={w.id} />
+                      {w.status === "pending" ||
+                      (w.currencyId !== "USDT.BEP20" &&
+                        (w.status === "sending" || w.status === "processing")) ? (
+                        <WithdrawalActions
+                          id={w.id}
+                          canPay={
+                            w.currencyId !== "USDT.BEP20" &&
+                            !["paid", "rejected", "failed"].includes(w.status)
+                          }
+                        />
                       ) : (
                         <span className="muted small">—</span>
                       )}

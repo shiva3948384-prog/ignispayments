@@ -221,7 +221,10 @@ async function readLedger(merchantId: string): Promise<MerchantLedger> {
       },
     }),
     prisma.withdrawal.findMany({
-      where: { merchantId, status: { in: ["pending", "paid"] } },
+      // `sending`/`processing` are cross-asset rows whose USDT has left the hot
+      // wallet but whose target-asset payout is not final yet. They must stay
+      // reserved so the merchant cannot withdraw the same balance twice.
+      where: { merchantId, status: { in: ["pending", "sending", "processing", "paid"] } },
       select: { amount: true },
     }),
     prisma.refund.findMany({
@@ -355,7 +358,7 @@ export async function getTotalMerchantLiability(): Promise<bigint | null> {
 
     const withdrawals = await collectAll((take, skip) =>
       prisma.withdrawal.findMany({
-        where: { status: { in: ["pending", "paid"] } },
+        where: { status: { in: ["pending", "sending", "processing", "paid"] } },
         select: { merchantId: true, amount: true },
         take,
         skip,

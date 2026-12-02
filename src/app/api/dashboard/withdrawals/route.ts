@@ -12,11 +12,18 @@ import {
   splitWithdrawal,
 } from "@/lib/settlement";
 import { payWithdrawalNow } from "@/lib/payout";
+import { CROSS_CHAIN_ASSETS } from "@/lib/swap/catalogue";
+import { validatePayoutAddress } from "@/lib/payout/multiAssetPayout";
 
 function serialize(w: {
   id: string;
   amount: string;
   address: string;
+  currencyId: string;
+  network: string;
+  provider: string | null;
+  providerRef: string | null;
+  quotedAmount: string | null;
   status: string;
   txid: string | null;
   note: string | null;
@@ -31,6 +38,11 @@ function serialize(w: {
     fee: split.fee,
     net: split.net,
     address: w.address,
+    currency_id: w.currencyId,
+    network: w.network,
+    provider: w.provider,
+    provider_ref: w.providerRef,
+    quoted_amount: w.quotedAmount,
     status: w.status,
     txid: w.txid,
     note: w.note,
@@ -64,6 +76,8 @@ export async function GET() {
 const CreateBody = z.object({
   amount: z.union([z.string(), z.number()]),
   address: z.string().min(1).max(200),
+  /** Catalogue id (`ticker.network`); defaults to USDT.BEP20. */
+  currencyId: z.string().min(1).max(80).optional(),
 });
 
 // POST /api/dashboard/withdrawals -> request a USDT-BEP20 payout.
@@ -94,10 +108,33 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const address = parsed.data.address.trim();
-  if (!isBep20Address(address)) {
+  const requested = (parsed.data.currencyId ?? "USDT.BEP20").trim();
+  const isUsdt = requested.toUpperCase() === "USDT.BEP20";
+  const asset = isUsdt
+    ? null
+    : CROSS_CHAIN_ASSETS.find((a) => a.id.toLowerCase() === requested.toLowerCase());
+  if (!isUsdt && !asset) {
     return NextResponse.json(
-      { error: "Enter a valid USDT BEP20 address (0x + 40 hex)." },
+      { error: "That payout asset is not in the ChangeNOW catalogue." },
+      { status: 400 },
+    );
+  }
+  const currencyId = isUsdt ? "USDT.BEP20" : asset!.id;
+  const network = isUsdt ? "BEP20" : asset!.network;
+  const provider = isUsdt ? null : "changenow";
+
+  const address = parsed.data.address.trim();
+  try {
+    if (isUsdt) {
+      if (!isBep20Address(address)) {
+        throw new Error("Enter a valid USDT BEP20 address (0x + 40 hex).");
+      }
+    } else {
+      validatePayoutAddress(address, network);
+    }
+  } catch (err) {
+    return NextResponse.json(
+      { error: (err as Error).message || "Enter a valid payout address." },
       { status: 400 },
     );
   }
@@ -138,17 +175,21 @@ export async function POST(req: NextRequest) {
   const bps = settlement.commissionBps;
   const split = splitWithdrawal(gross, decimals, bps);
   const pct = (bps / 100).toFixed(bps % 100 === 0 ? 0 : 2);
-  const note =
-    bps === 0
-      ? `No gateway commission · payout ${split.net} USDT`
-      : `${pct}% gateway commission: ${split.fee} USDT · payout ${split.net} USDT`;
+  const commissionNote =
+    bps === 0 ? "No gateway commission" : `${pct}% gateway commission: ${split.fee} USDT`;
+  const note = isUsdt
+    ? `${commissionNote} · payout ${split.net} USDT`
+    : `${commissionNote} · convert ${split.net} USDT to ${currencyId} via ChangeNOW`;
   const created = await prisma.withdrawal.create({
     data: {
       merchantId: merchant.id,
       amount: gross,
       address,
+      currencyId,
+      network,
+      provider,
       status: "pending",
-      // Operator pays out `net`; the rest is the gateway commission.
+      // Operator pays out `net` (USDT), or ChangeNOW converts it to `currencyId`.
       note,
     },
   });
@@ -205,6 +246,8 @@ export async function POST(req: NextRequest) {
     txid: instant.paid ? instant.txid ?? null : null,
     message: instant.paid
       ? "Sent instantly."
-      : "Withdrawal queued — it will be sent automatically and the transaction id will appear below.",
+      : isUsdt
+        ? "Withdrawal queued — it will be sent automatically and the transaction id will appear below."
+        : "Cross-asset payout queued — the operator will confirm the quote and the transaction id will appear below.",
   });
 }

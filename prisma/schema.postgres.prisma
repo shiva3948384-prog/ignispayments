@@ -244,10 +244,20 @@ model Withdrawal {
   merchantId String
   merchant   Merchant @relation(fields: [merchantId], references: [id], onDelete: Cascade)
 
-  amount     String // USDT amount requested
-  address    String // USDT BEP20 payout address
-  status     String @default("pending") // pending | paid | rejected
-  txid       String?
+  amount     String // USDT amount requested (gross, before gateway commission)
+  address    String // recipient address on the payout asset's network
+  // Payout asset. Defaults preserve every existing USDT-BEP20 row.
+  currencyId   String   @default("USDT.BEP20")
+  network      String   @default("BEP20") // ChangeNOW network for cross-asset rows
+  provider     String? // "changenow" for non-USDT payouts
+  providerRef  String? // ChangeNOW order id
+  payinAddress String? // BEP20 address the gateway must fund
+  payinAmount  String? // exact USDT the provider expects
+  quotedAmount String? // estimated target-asset amount at quote time
+  quoteExpiresAt DateTime?
+  depositTxid  String? // USDT transfer that funded the ChangeNOW order
+  status     String @default("pending") // pending | sending | processing | paid | rejected | failed
+  txid       String? // final payout transaction hash on the target chain
   note       String?
 
   createdAt   DateTime  @default(now())
@@ -255,6 +265,7 @@ model Withdrawal {
 
   @@index([merchantId, createdAt])
   @@index([status])
+  @@index([providerRef])
 }
 
 // A merchant asking to send USDT back to a buyer. Like withdrawals, the actual

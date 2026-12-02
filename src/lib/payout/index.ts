@@ -37,6 +37,13 @@ import {
 import { formatUnits, parseUnits } from "@/lib/units";
 import { deriveKey } from "@/lib/wallet";
 import { broadcastEvm, planEvmTransfer } from "@/lib/sweep/evm";
+import type { Prisma } from "@prisma/client";
+import {
+  ChangeNowPayoutClient,
+  defaultPayoutHttp,
+  multiAssetPayoutConfigFromEnv,
+} from "./multiAssetPayout";
+import { isCrossAsset, payCrossAssetWithdrawal } from "./crossAssetPayout";
 
 const NETWORK = "BEP20";
 
@@ -184,6 +191,28 @@ export type PayoutTick = {
 export async function runPayoutTick(limit = 5): Promise<PayoutTick> {
   const result: PayoutTick = { paid: 0, skipped: 0, errors: 0, paidUsd: "0" };
   if (process.env.AUTO_PAYOUT_ENABLED !== "true") return result;
+
+  // Reconcile cross-asset orders first. Their USDT already left the hot wallet,
+  // so a finished order must be marked paid and a failed one released.
+  try {
+    const inFlight = await prisma.withdrawal.findMany({
+      where: {
+        provider: "changenow",
+        status: { in: ["sending", "processing"] },
+        providerRef: { not: null },
+      },
+      orderBy: { createdAt: "asc" },
+      take: limit,
+      select: { id: true },
+    });
+    for (const row of inFlight) {
+      const r = await payWithdrawalNow(row.id);
+      if (r.paid) result.paid++;
+      else result.skipped++;
+    }
+  } catch {
+    result.errors++;
+  }
 
   const decimals = settlementDecimals();
   const minUnits = parseUnits(String(MIN_PAYOUT_USD), decimals);
@@ -359,27 +388,38 @@ export type InstantPayout = {
   reason?: string;
 };
 
+type WithdrawalForPayout = {
+  id: string;
+  merchantId: string;
+  amount: string;
+  address: string;
+  currencyId: string;
+  network: string;
+  provider: string | null;
+  providerRef: string | null;
+  payinAddress: string | null;
+  payinAmount: string | null;
+  quotedAmount: string | null;
+  depositTxid: string | null;
+  status: string;
+};
+
 /**
  * Pay one specific pending withdrawal right now, from the hot wallet.
  *
- * Backs the merchant "Instant Withdrawals" flow: the request is broadcast on the
- * spot when the hot wallet can cover it, and the txid is returned immediately.
- * If it cannot (no float, no gas, or an RPC hiccup) the row is left `pending` —
- * the balance stays committed, so the merchant cannot double-spend, and the next
- * cron tick or the operator pays it without risking a re-payment.
+ * USDT-BEP20 rows are broadcast directly. Rows for any other asset are routed
+ * through ChangeNOW: the provider converts the net USDT and sends the chosen
+ * asset to the merchant's address. Cross-asset execution is additionally gated
+ * by `AUTO_PAYOUT_ENABLED`, so safe-mode deployments never move funds.
+ *
+ * Backs the merchant "Instant Withdrawals" flow. If the payout cannot be sent
+ * (no float, no gas, provider error) the row stays committed and the operator
+ * can reconcile it; nothing is retried blindly.
  */
 export async function payWithdrawalNow(
   withdrawalId: string,
 ): Promise<InstantPayout> {
-  let w:
-    | {
-        id: string;
-        merchantId: string;
-        amount: string;
-        address: string;
-        status: string;
-      }
-    | null;
+  let w: WithdrawalForPayout | null;
   try {
     w = await prisma.withdrawal.findUnique({
       where: { id: withdrawalId },
@@ -388,6 +428,14 @@ export async function payWithdrawalNow(
         merchantId: true,
         amount: true,
         address: true,
+        currencyId: true,
+        network: true,
+        provider: true,
+        providerRef: true,
+        payinAddress: true,
+        payinAmount: true,
+        quotedAmount: true,
+        depositTxid: true,
         status: true,
       },
     });
@@ -395,6 +443,9 @@ export async function payWithdrawalNow(
     return { paid: false, reason: "Withdrawal lookup failed." };
   }
   if (!w) return { paid: false, reason: "Withdrawal not found." };
+
+  if (isCrossAsset(w)) return payCrossAssetNow(w);
+
   if (w.status !== "pending") return { paid: false, reason: "Already settled." };
   if (!isBep20Address(w.address)) {
     return { paid: false, reason: "Payout address is invalid." };
@@ -425,6 +476,67 @@ export async function payWithdrawalNow(
     // pay it without risking a double-spend.
     return { paid: false, reason: (err as Error).message };
   }
+}
+
+/**
+ * Execute/reconcile a non-USDT withdrawal through ChangeNOW.
+ *
+ * Fail-closed: requires the existing global payout switch and a configured API
+ * key. An existing providerRef is only polled, never re-created or re-funded.
+ */
+async function payCrossAssetNow(w: WithdrawalForPayout): Promise<InstantPayout> {
+  if (process.env.AUTO_PAYOUT_ENABLED !== "true") {
+    return { paid: false, reason: "Cross-asset payouts are disabled in safe mode." };
+  }
+  const config = multiAssetPayoutConfigFromEnv();
+  if (!config.apiKey) {
+    return { paid: false, reason: "ChangeNOW is not configured." };
+  }
+
+  const client = new ChangeNowPayoutClient(defaultPayoutHttp(), config);
+  const result = await payCrossAssetWithdrawal(w.id, {
+    client,
+    load: async (id) => {
+      const row = await prisma.withdrawal.findUnique({ where: { id } });
+      return row ? { ...row } : null;
+    },
+    update: async (id, patch) => {
+      const data: Prisma.WithdrawalUpdateInput = {};
+      if (typeof patch.status === "string") data.status = patch.status;
+      if (typeof patch.note === "string") data.note = patch.note;
+      if (typeof patch.provider === "string") data.provider = patch.provider;
+      if (typeof patch.providerRef === "string") data.providerRef = patch.providerRef;
+      if (typeof patch.payinAddress === "string") data.payinAddress = patch.payinAddress;
+      if (typeof patch.payinAmount === "string") data.payinAmount = patch.payinAmount;
+      if (typeof patch.quotedAmount === "string") data.quotedAmount = patch.quotedAmount;
+      if (typeof patch.depositTxid === "string") data.depositTxid = patch.depositTxid;
+      if (typeof patch.txid === "string") data.txid = patch.txid;
+      if (patch.quoteExpiresAt instanceof Date) data.quoteExpiresAt = patch.quoteExpiresAt;
+      if (patch.processedAt instanceof Date) data.processedAt = patch.processedAt;
+      await prisma.withdrawal.update({ where: { id }, data });
+    },
+    netAmount: async (row) => {
+      const decimals = settlementDecimals();
+      const bps = (await getMerchantSettlement(row.merchantId)).commissionBps;
+      const split = splitWithdrawal(row.amount, decimals, bps);
+      if (parseUnits(split.net, decimals) <= 0n) {
+        throw new Error("Payout amount is too small.");
+      }
+      return split.net;
+    },
+    sendDeposit: (payinAddress, amountUsdt) =>
+      payUsdtFromHotWallet(payinAddress, amountUsdt),
+    hotWalletAddress: () => getHotWalletAddress(),
+  });
+
+  if (result.state === "paid") return { paid: true, txid: result.txHash };
+  if (result.state === "processing") {
+    return {
+      paid: false,
+      reason: `ChangeNOW payout ${result.providerRef || "order"} is processing.`,
+    };
+  }
+  return { paid: false, reason: result.reason };
 }
 
 export type OperatorForward = {

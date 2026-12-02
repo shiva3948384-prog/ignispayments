@@ -215,7 +215,7 @@ function normalizeTicker(value: string, field: string): string {
   return v;
 }
 
-function validateAddress(address: string, network: string): string {
+export function validatePayoutAddress(address: string, network: string): string {
   const a = address.trim();
   if (!a || /\s/.test(a) || a.length < 20 || a.length > 128) {
     throw new PayoutError("PAYOUT_INVALID", "Recipient address is empty or malformed.");
@@ -471,7 +471,7 @@ export class ChangeNowPayoutClient {
     }
     const toCurrency = normalizeTicker(args.target.currency, "toCurrency");
     const toNetwork = normalizeTicker(args.target.network, "toNetwork");
-    const recipientAddress = validateAddress(args.recipientAddress, toNetwork);
+    const recipientAddress = validatePayoutAddress(args.recipientAddress, toNetwork);
     const refundAddress = args.refundAddress
       ? validateRefundAddress(args.refundAddress)
       : undefined;
