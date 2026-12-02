@@ -104,9 +104,10 @@ const TRUST = [
 ];
 
 const PREVIEW_PAYMENTS = [
+  { sym: "btc", net: "Bitcoin", amount: "0.00042", status: "finished", cls: "badge badge-live" },
   { sym: "usdt", net: "BEP20", amount: "49.99", status: "finished", cls: "badge badge-live" },
-  { sym: "usdt", net: "BEP20", amount: "12.50", status: "confirming", cls: "badge" },
-  { sym: "usdt", net: "BEP20", amount: "99.00", status: "overpaid", cls: "badge badge-warn" },
+  { sym: "eth", net: "Ethereum", amount: "0.0184", status: "confirming", cls: "badge" },
+  { sym: "sol", net: "Solana", amount: "0.352", status: "overpaid", cls: "badge badge-warn" },
 ];
 
 const PREVIEW_NAV: { icon: IconName; label: string; active?: boolean }[] = [
