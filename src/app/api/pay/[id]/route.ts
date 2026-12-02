@@ -38,7 +38,6 @@ export async function GET(
 
     const payment = await prisma.payment.findUnique({
       where: { id },
-      include: { merchant: { select: { name: true } } },
     });
 
     if (!payment) {
@@ -47,6 +46,12 @@ export async function GET(
         { status: 404, headers: { "Cache-Control": "no-store" } },
       );
     }
+
+    // Separate lookup: the edge PostgREST shim handles a plain merchant read
+    // better than a relation include on the hot checkout path.
+    const merchant = await prisma.merchant
+      .findUnique({ where: { id: payment.merchantId }, select: { name: true } })
+      .catch(() => null);
 
     // Pull the latest on-chain state while the buyer is watching. The include
     // above is kept separately: `syncPayment` returns a bare row, so the
@@ -57,7 +62,7 @@ export async function GET(
       // Cross-chain orders settle at the provider; poll the order instead of a
       // local deposit address.
       const synced = await syncPayinPayment(payment, { force });
-      current = { ...synced.payment, merchant: payment.merchant };
+      current = synced.payment;
       checked = true;
       if (synced.webhookId) {
         const deliveryId = synced.webhookId;
@@ -69,7 +74,7 @@ export async function GET(
       }
     } else if (isCheckDue(payment, Date.now(), force)) {
       const synced = await syncPayment(payment);
-      current = { ...synced.payment, merchant: payment.merchant };
+      current = synced.payment;
       checked = true;
       if (synced.webhookId) {
         const deliveryId = synced.webhookId;
@@ -108,7 +113,7 @@ export async function GET(
         success_url: current.successUrl,
         // The buyer's own USDT-BEP20 refund address, if they supplied one.
         refund_address: current.refundAddress,
-        merchant: current.merchant?.name ?? null,
+        merchant: merchant?.name ?? null,
         expires_at: current.expiresAt.toISOString(),
         provider: current.provider ?? null,
         provider_status: current.providerStatus ?? null,

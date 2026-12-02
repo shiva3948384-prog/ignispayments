@@ -30,7 +30,6 @@ export default async function PayPage({
   try {
     payment = await prisma.payment.findUnique({
       where: { id },
-      include: { merchant: { select: { name: true } } },
     });
   } catch (err) {
     console.error("checkout: database unavailable", err);
@@ -59,6 +58,13 @@ export default async function PayPage({
   }
 
   if (!payment) notFound();
+
+  // Fetch the merchant name separately: the edge PostgREST shim is much more
+  // reliable for a plain lookup than a relation `include` on the hot checkout
+  // path.
+  const merchant = await prisma.merchant
+    .findUnique({ where: { id: payment.merchantId }, select: { name: true } })
+    .catch(() => null);
 
   const isCross = payment.provider === "changenow";
   const currency = isCross ? null : findCurrency(payment.currencyId);
@@ -111,7 +117,7 @@ export default async function PayPage({
     <div className="checkout-page">
       <CheckoutClient
         id={payment.id}
-        merchant={payment.merchant?.name ?? "IgnisPayments"}
+        merchant={merchant?.name ?? "IgnisPayments"}
         expiresAt={payment.expiresAt.toISOString()}
         serverNow={new Date().toISOString()}
         successUrl={payment.successUrl}
