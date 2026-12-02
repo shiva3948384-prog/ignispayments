@@ -27,6 +27,10 @@ export type CheckoutView = {
   gas_fee_usd: string | null;
   swap_fee_usd: string | null;
   total_usd: string | null;
+  /** True when the buyer pays a catalogue asset converted by the provider. */
+  cross_chain?: boolean;
+  /** Expected USDT-BEP20 settlement for a cross-chain order. */
+  expected_usdt?: string;
 };
 
 export type CoinOption = {
@@ -50,6 +54,7 @@ type Props = {
   orderId: string | null;
   initial: CheckoutView;
   currencies: CoinOption[];
+  crossChainCurrencies: CoinOption[];
 };
 
 type Live = {
@@ -151,6 +156,8 @@ function viewFromJson(d: {
   gas_fee_usd?: string | null;
   swap_fee_usd?: string | null;
   total_usd?: string | null;
+  cross_chain?: boolean;
+  expected_usdt?: string;
 }): CheckoutView {
   return {
     status: d.status ?? "waiting",
@@ -173,6 +180,8 @@ function viewFromJson(d: {
     gas_fee_usd: d.gas_fee_usd ?? null,
     swap_fee_usd: d.swap_fee_usd ?? null,
     total_usd: d.total_usd ?? null,
+    cross_chain: d.cross_chain ?? false,
+    expected_usdt: d.expected_usdt,
   };
 }
 
@@ -196,6 +205,7 @@ export function CheckoutClient(p: Props) {
   const [manualHit, setManualHit] = useState<"idle" | "found" | "none">("idle");
   const [switching, setSwitching] = useState(false);
   const [switchError, setSwitchError] = useState<string | null>(null);
+  const [assetQuery, setAssetQuery] = useState("");
   const [cancelling, setCancelling] = useState(false);
   const [cancelError, setCancelError] = useState<string | null>(null);
   const [refundInput, setRefundInput] = useState("");
@@ -423,8 +433,19 @@ export function CheckoutClient(p: Props) {
     checkedAt == null ? null : Math.max(0, Math.round((now - checkedAt) / 1000));
   // Switch is only possible before any funds arrive on an open invoice.
   const canSwitch =
-    !done && !dead && !expired && !stopped && !overpaid && !underpaid && receivedNum === 0;
-  const showPicker = canSwitch && p.currencies.length > 1;
+    !done && !dead && !expired && !stopped && !overpaid && !underpaid && receivedNum === 0 && !view.cross_chain;
+  const showPicker = canSwitch && (p.currencies.length > 1 || p.crossChainCurrencies.length > 0);
+  const q = assetQuery.trim().toLowerCase();
+  const crossMatches = q
+    ? p.crossChainCurrencies
+        .filter(
+          (c) =>
+            c.symbol.toLowerCase().includes(q) ||
+            c.name.toLowerCase().includes(q) ||
+            c.network.toLowerCase().includes(q),
+        )
+        .slice(0, 24)
+    : [];
 
   return (
     <div className="checkout-card">
@@ -508,6 +529,67 @@ export function CheckoutClient(p: Props) {
               {switchError}
             </div>
           )}
+          <details style={{ marginTop: 10 }}>
+            <summary className="muted small" style={{ cursor: "pointer" }}>
+              More assets ({p.crossChainCurrencies.length})
+            </summary>
+            <input
+              className="input"
+              style={{ width: "100%", marginTop: 8, fontSize: 13 }}
+              placeholder="Search ticker or name"
+              value={assetQuery}
+              onChange={(e) => {
+                setAssetQuery(e.target.value);
+                setSwitchError(null);
+              }}
+              aria-label="Search cross-chain assets"
+              autoComplete="off"
+              spellCheck={false}
+            />
+            {q ? (
+              <div className="coin-chips" role="listbox" aria-label="Cross-chain assets" style={{ marginTop: 8 }}>
+                {crossMatches.map((c) => (
+                  <button
+                    type="button"
+                    key={c.id}
+                    role="option"
+                    aria-selected={c.id === view.currency_id}
+                    className={`coin-chip ${c.id === view.currency_id ? "on" : ""}`}
+                    onClick={() => pickCurrency(c.id)}
+                    disabled={switching}
+                    title={`${c.name} · ${c.network}`}
+                  >
+                    <span
+                      aria-hidden
+                      style={{
+                        width: 16,
+                        height: 16,
+                        borderRadius: "50%",
+                        background: "#e9e5f6",
+                        display: "inline-flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        fontSize: 9,
+                        fontWeight: 700,
+                      }}
+                    >
+                      {c.symbol.slice(0, 1)}
+                    </span>
+                    <span>{c.symbol}</span>
+                    <em>{c.network}</em>
+                  </button>
+                ))}
+                {crossMatches.length === 0 && (
+                  <span className="muted small">No asset matches “{assetQuery}”.</span>
+                )}
+              </div>
+            ) : (
+              <div className="muted small" style={{ marginTop: 6 }}>
+                Type a ticker or name. The provider converts it to USDT-BEP20 for
+                the merchant; the exact amount is shown before you pay.
+              </div>
+            )}
+          </details>
         </div>
       )}
 
@@ -549,32 +631,59 @@ export function CheckoutClient(p: Props) {
         </div>
       </div>
 
+      {view.cross_chain && (
+        <div className="alert alert-info" style={{ display: "flex", gap: 10 }}>
+          <Icon name="globe" size={15} />
+          <span>
+            Send exactly <b>{trimZeros(view.amount)} {view.currency}</b>. The
+            provider converts it to{" "}
+            <b>~{trimZeros(view.expected_usdt ?? "0")} USDT-BEP20</b> for the
+            merchant. Provider network and liquidity fees are included in the
+            amount shown.
+          </span>
+        </div>
+      )}
+
       {/* Transparent fee breakdown: the merchant's price plus the live gas and
-          swap fees charged in the coin the buyer is paying with. */}
-      <div className="fee-lines">
-        <div>
-          <span>Price</span>
-          <span>${trimZeros(view.base_usd)}</span>
+          swap fees charged in the coin the buyer is paying with. Cross-chain
+          orders have the provider fee embedded in the quoted crypto amount. */}
+      {view.cross_chain ? (
+        <div className="fee-lines">
+          <div>
+            <span>Price</span>
+            <span>${trimZeros(view.base_usd)}</span>
+          </div>
+          <div>
+            <span>Provider fee</span>
+            <span className="muted">included in the amount</span>
+          </div>
         </div>
-        <div>
-          <span>Network gas fee</span>
-          <span>
-            {trimZeros(view.gas_fee)} {view.currency}
-            {view.gas_fee_usd ? (
-              <em className="muted"> (${view.gas_fee_usd})</em>
-            ) : null}
-          </span>
+      ) : (
+        <div className="fee-lines">
+          <div>
+            <span>Price</span>
+            <span>${trimZeros(view.base_usd)}</span>
+          </div>
+          <div>
+            <span>Network gas fee</span>
+            <span>
+              {trimZeros(view.gas_fee)} {view.currency}
+              {view.gas_fee_usd ? (
+                <em className="muted"> (${view.gas_fee_usd})</em>
+              ) : null}
+            </span>
+          </div>
+          <div>
+            <span>Swap fee</span>
+            <span>
+              {trimZeros(view.swap_fee)} {view.currency}
+              {view.swap_fee_usd ? (
+                <em className="muted"> (${view.swap_fee_usd})</em>
+              ) : null}
+            </span>
+          </div>
         </div>
-        <div>
-          <span>Swap fee</span>
-          <span>
-            {trimZeros(view.swap_fee)} {view.currency}
-            {view.swap_fee_usd ? (
-              <em className="muted"> (${view.swap_fee_usd})</em>
-            ) : null}
-          </span>
-        </div>
-      </div>
+      )}
 
       {showStayNotice && (
         <div className="pay-notice">

@@ -141,6 +141,23 @@ model Payment {
   refundedAmount  String   @default("0")
   cancelledAt     DateTime?
 
+  // ---- cross-chain pay-in (provider order) --------------------------------
+  // When set, the buyer pays `payinAmount` of `payinCurrencyId` to
+  // `payinAddress`; the provider converts it to USDT-BEP20 and forwards it to
+  // the gateway. `amount`/`amountReceived` stay in USDT (18 dp) so the existing
+  // ledger and webhooks keep working.
+  provider         String?
+  providerRef      String?
+  providerStatus   String?
+  payinCurrencyId  String?
+  payinSymbol      String?
+  payinNetwork     String?
+  payinAddress     String?
+  payinAmount      String?
+  payinDecimals    Int?
+  providerToAmount String?
+  quoteExpiresAt   DateTime?
+
   expiresAt       DateTime
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
@@ -151,6 +168,7 @@ model Payment {
 
   @@index([merchantId, createdAt])
   @@index([status])
+  @@index([provider, status])
   @@unique([merchantId, orderId])
 }
 

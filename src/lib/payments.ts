@@ -7,6 +7,15 @@ import { deriveAddress } from "./wallet";
 import { getSwapFeeBps, type FeeMode } from "./settlement";
 import { quotePayment, type Quote } from "./pricing";
 import { parseUnits, formatUnits } from "./units";
+import {
+  createPayinOrder,
+  isPayinConfigured,
+  quotePayin,
+  resolvePayinAsset,
+  usdTo18,
+  type PayinAsset,
+} from "./payin/service";
+import { getSettlementDestination } from "./payout";
 
 /** Merchant-facing ledger is always USD/USDT, stored with 18 decimals. */
 const USD_DECIMALS = 18;
@@ -148,6 +157,12 @@ export async function createPayment(input: CreatePaymentInput) {
     }
   }
 
+  // Resolve the buyer's requested asset. Native assets keep the direct
+  // on-chain path; a catalogue asset creates a provider pay-in order instead.
+  const requested = input.currency ?? "USDT.BEP20";
+  const cross = resolvePayinAsset(requested, input.network);
+  if (cross) return createCrossChainPayment(input, cross);
+
   const currency = resolveCurrency(input.currency ?? "USDT.BEP20", input.network);
 
   // The merchant prices in USD; this is also the merchant's USDT credit.
@@ -239,6 +254,121 @@ export async function createPayment(input: CreatePaymentInput) {
   return { payment, currency, quote };
 }
 
+/**
+ * Create an invoice paid in a catalogue asset. The provider order is created
+ * before the row is persisted; if anything fails, no invoice is left behind.
+ *
+ * Accounting stays in USDT: `amount` is the expected USDT output, `baseAmount`
+ * is the merchant's USD price, and `payin*` holds the buyer's asset and amount.
+ */
+async function createCrossChainPayment(
+  input: CreatePaymentInput,
+  asset: PayinAsset,
+) {
+  const baseUsd = normalizeAmount(input.amount, USD_DECIMALS);
+  if (parseUnits(baseUsd, USD_DECIMALS) < parseUnits(MIN_INVOICE_USD, USD_DECIMALS)) {
+    throw new ApiError(
+      400,
+      "AMOUNT_TOO_LOW",
+      `The minimum invoice amount is $${MIN_INVOICE_USD}.`,
+    );
+  }
+
+  if (!isPayinConfigured()) {
+    throw new ApiError(
+      503,
+      "CROSS_CHAIN_UNAVAILABLE",
+      "Cross-chain payments are not configured on this deployment.",
+    );
+  }
+
+  const quote = await quotePayin({ asset, baseUsd });
+  const settlementAddress = await getSettlementDestination();
+  if (!settlementAddress) {
+    throw new ApiError(
+      503,
+      "SETTLEMENT_UNAVAILABLE",
+      "No settlement address is configured for cross-chain payments.",
+    );
+  }
+  const order = await createPayinOrder({
+    asset,
+    quote,
+    settlementAddress,
+  });
+
+  const merchantRow = await prisma.merchant.findUnique({
+    where: { id: input.merchantId },
+    select: { toleranceUsd: true },
+  });
+  const toleranceAmount = usdTo18(merchantRow?.toleranceUsd ?? "0");
+
+  const expiresIn =
+    input.expiresIn && input.expiresIn > 0 ? Math.min(input.expiresIn, 86400) : 1800;
+  const requestedExpiry = Date.now() + expiresIn * 1000;
+  const providerExpiry = quote.validUntil ? Date.parse(quote.validUntil) : NaN;
+  const expiresAt = new Date(
+    Math.max(
+      Date.now() + 60_000,
+      Number.isFinite(providerExpiry)
+        ? Math.min(requestedExpiry, providerExpiry)
+        : requestedExpiry,
+    ),
+  );
+
+  const index = await nextIndex();
+  const payment = await prisma.payment
+    .create({
+      data: {
+        merchantId: input.merchantId,
+        orderId: input.orderId ?? null,
+        currencyId: "USDT.BEP20",
+        symbol: "USDT",
+        network: "BEP20",
+        decimals: 18,
+        amount: quote.toAmount,
+        amountReceived: "0",
+        baseAmount: baseUsd,
+        feeAmount: "0",
+        networkFee: "0",
+        toleranceAmount,
+        netAmount: baseUsd,
+        feeMode: "payer",
+        address: order.payinAddress,
+        derivationIndex: index,
+        status: "waiting",
+        provider: "changenow",
+        providerRef: order.id,
+        providerStatus: order.status,
+        payinCurrencyId: asset.id,
+        payinSymbol: asset.ticker.toUpperCase(),
+        payinNetwork: asset.network,
+        payinAddress: order.payinAddress,
+        payinAmount: order.fromAmount,
+        providerToAmount: order.toAmount ?? quote.toAmount,
+        quoteExpiresAt: quote.validUntil ? new Date(quote.validUntil) : null,
+        callbackUrl: input.callbackUrl ?? null,
+        successUrl: input.successUrl ?? null,
+        description: input.description ?? null,
+        cancelUrl: input.cancelUrl ?? null,
+        partiallyPaidUrl: input.partiallyPaidUrl ?? null,
+        refundAddress: input.refundAddress ?? null,
+        expiresAt,
+      },
+    })
+    .catch(async (err: unknown) => {
+      if (isUniqueViolation(err) && input.orderId) {
+        const existing = await prisma.payment.findFirst({
+          where: { merchantId: input.merchantId, orderId: input.orderId },
+        });
+        if (existing) return existing;
+      }
+      throw err;
+    });
+
+  return { payment, currency: null, quote: null };
+}
+
 export type PaymentWithSweeps = Prisma.PaymentGetPayload<{
   include: { sweeps: true };
 }>;
@@ -322,6 +452,15 @@ export type SerializedPayment = {
   net_amount: string;
   fee_mode: string;
   refunded_amount: string;
+  /** Present only for cross-chain pay-in orders. */
+  provider: string | null;
+  provider_status: string | null;
+  payin_currency: string | null;
+  payin_currency_id: string | null;
+  payin_network: string | null;
+  payin_address: string | null;
+  payin_amount: string | null;
+  expected_usdt: string | null;
 };
 
 export function serializePayment(p: Payment, baseUrl: string): SerializedPayment {
@@ -351,6 +490,14 @@ export function serializePayment(p: Payment, baseUrl: string): SerializedPayment
     net_amount: p.netAmount,
     fee_mode: p.feeMode,
     refunded_amount: p.refundedAmount,
+    provider: p.provider ?? null,
+    provider_status: p.providerStatus ?? null,
+    payin_currency: p.payinSymbol ?? null,
+    payin_currency_id: p.payinCurrencyId ?? null,
+    payin_network: p.payinNetwork ?? null,
+    payin_address: p.payinAddress ?? null,
+    payin_amount: p.payinAmount ?? null,
+    expected_usdt: p.provider ? p.amount : null,
   };
 }
 

@@ -4,6 +4,7 @@ import { rateLimit, clientIp } from "@/lib/ratelimit";
 import { OverloadedError, TimeoutError } from "@/lib/resilience";
 import { attemptDelivery } from "@/lib/webhooks";
 import { isCheckDue, syncPayment } from "@/lib/watcher/check";
+import { syncPayinPayment } from "@/lib/payin/poll";
 import { scheduleConsolidation } from "@/lib/sweep/consolidate";
 
 // GET /api/pay/{id} — public status feed for the hosted checkout page.
@@ -52,7 +53,21 @@ export async function GET(
     // merchant name is merged back in instead of costing another round-trip.
     let current = payment;
     let checked = false;
-    if (isCheckDue(payment, Date.now(), force)) {
+    if (payment.provider === "changenow") {
+      // Cross-chain orders settle at the provider; poll the order instead of a
+      // local deposit address.
+      const synced = await syncPayinPayment(payment, { force });
+      current = { ...synced.payment, merchant: payment.merchant };
+      checked = true;
+      if (synced.webhookId) {
+        const deliveryId = synced.webhookId;
+        try {
+          after(() => attemptDelivery(deliveryId).catch(() => undefined));
+        } catch {
+          /* not in a request scope (e.g. static render) — the cron retries it */
+        }
+      }
+    } else if (isCheckDue(payment, Date.now(), force)) {
       const synced = await syncPayment(payment);
       current = { ...synced.payment, merchant: payment.merchant };
       checked = true;
@@ -67,8 +82,9 @@ export async function GET(
     }
 
     // A confirmed USDT deposit is consolidated to the operator's address as
-    // soon as it is seen. Best-effort: the cron also picks it up.
-    if (current.status === "finished" && !current.settledAt) {
+    // soon as it is seen. Cross-chain settlements already arrive at the
+    // settlement address, so they are never swept again.
+    if (!current.provider && current.status === "finished" && !current.settledAt) {
       try {
         after(() => scheduleConsolidation(current));
       } catch {
@@ -94,6 +110,14 @@ export async function GET(
         refund_address: current.refundAddress,
         merchant: current.merchant?.name ?? null,
         expires_at: current.expiresAt.toISOString(),
+        provider: current.provider ?? null,
+        provider_status: current.providerStatus ?? null,
+        payin_currency: current.payinSymbol ?? null,
+        payin_currency_id: current.payinCurrencyId ?? null,
+        payin_network: current.payinNetwork ?? null,
+        payin_amount: current.payinAmount ?? null,
+        payin_address: current.payinAddress ?? null,
+        expected_usdt: current.provider ? current.amount : null,
         /** True when this response walked the chain (vs. a cached status read). */
         checked,
       },

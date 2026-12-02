@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import QRCode from "qrcode";
 import { prisma } from "@/lib/db";
 import { findCurrency, paymentCurrencies } from "@/lib/currencies";
+import { CROSS_CHAIN_ASSETS } from "@/lib/swap/catalogue";
 import { paymentUri, paymentUriSupportsAmount } from "@/lib/payment-uri";
 import { txUrlPrefix } from "@/lib/explorer";
 import { CheckoutClient } from "./checkout-client";
@@ -59,15 +60,24 @@ export default async function PayPage({
 
   if (!payment) notFound();
 
-  const currency = findCurrency(payment.currencyId);
-  const uri = paymentUri(currency, payment.address, payment.amount);
+  const isCross = payment.provider === "changenow";
+  const currency = isCross ? null : findCurrency(payment.currencyId);
+  const payinAddress = payment.payinAddress ?? payment.address;
+  const payinAmount = payment.payinAmount ?? payment.amount;
+  const payinSymbol = payment.payinSymbol ?? payment.symbol;
+  const payinNetwork = payment.payinNetwork ?? payment.network;
+  const uri = isCross
+    ? payinAddress
+    : paymentUri(currency ?? undefined, payment.address, payment.amount);
   // Show a human network name: the coin's chain for native coins, the token
   // standard (ERC20/TRC20/...) for tokens — a "MAINNET" label helps nobody.
-  const networkLabel = currency
-    ? currency.kind === "token"
-      ? currency.networkCode
-      : currency.network
-    : payment.network;
+  const networkLabel = isCross
+    ? payinNetwork.toUpperCase()
+    : currency
+      ? currency.kind === "token"
+        ? currency.networkCode
+        : currency.network
+      : payment.network;
 
   const qrOptions = {
     margin: 1,
@@ -75,10 +85,12 @@ export default async function PayPage({
     errorCorrectionLevel: "M" as const,
     color: { dark: "#0b0f1a", light: "#ffffff" },
   };
-  const qrAddress = await QRCode.toDataURL(payment.address, qrOptions);
+  const qrAddress = await QRCode.toDataURL(payinAddress, qrOptions);
   // Only worth a second QR when the URI adds information (address + amount).
   const qrUri =
-    uri !== payment.address ? await QRCode.toDataURL(uri, qrOptions) : null;
+    !isCross && uri !== payment.address
+      ? await QRCode.toDataURL(uri, qrOptions)
+      : null;
 
   const currencies = paymentCurrencies().map((c) => ({
     id: c.id,
@@ -86,6 +98,13 @@ export default async function PayPage({
     name: c.name,
     network: c.kind === "token" ? c.networkCode : c.network,
     logo: c.logo,
+  }));
+  const crossChainCurrencies = CROSS_CHAIN_ASSETS.map((a) => ({
+    id: a.id,
+    symbol: a.ticker.toUpperCase(),
+    name: a.name,
+    network: a.network.toUpperCase(),
+    logo: "",
   }));
 
   return (
@@ -101,27 +120,30 @@ export default async function PayPage({
         description={payment.description}
         orderId={payment.orderId}
         currencies={currencies}
+        crossChainCurrencies={crossChainCurrencies}
         initial={{
           status: payment.status,
-          amount: payment.amount,
-          currency: payment.symbol,
-          currency_id: payment.currencyId,
+          amount: payinAmount,
+          currency: payinSymbol,
+          currency_id: payment.payinCurrencyId ?? payment.currencyId,
           network: networkLabel,
-          address: payment.address,
-          coin_name: currency?.name ?? payment.symbol,
+          address: payinAddress,
+          coin_name: isCross ? payinSymbol : currency?.name ?? payment.symbol,
           logo: currency?.logo ?? "",
           min_confirmations: currency?.minConfirmations ?? 1,
           qr: qrAddress,
           qr_uri: qrUri,
-          qr_amount_supported: paymentUriSupportsAmount(currency),
+          qr_amount_supported: isCross ? false : paymentUriSupportsAmount(currency ?? undefined),
           payment_uri: uri,
           explorer_tx_prefix: currency ? txUrlPrefix(currency) : null,
           base_usd: payment.baseAmount,
-          gas_fee: payment.networkFee,
-          swap_fee: payment.feeAmount,
+          gas_fee: isCross ? "0" : payment.networkFee,
+          swap_fee: isCross ? "0" : payment.feeAmount,
           gas_fee_usd: null,
           swap_fee_usd: null,
           total_usd: null,
+          cross_chain: isCross,
+          expected_usdt: isCross ? payment.amount : undefined,
         }}
       />
     </div>

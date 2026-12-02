@@ -47,6 +47,7 @@ import { processDueDeliveries } from "./src/lib/webhooks";
 import { runConsolidationTick } from "./src/lib/sweep/consolidate";
 import { runSwapTick } from "./src/lib/convert/tick";
 import { runPayoutTick, forwardOperatorProfit } from "./src/lib/payout";
+import { runPayinTick } from "./src/lib/payin/poll";
 import {
   clientIp,
   rateLimit,
@@ -388,6 +389,19 @@ export default {
           }
         } catch (err) {
           console.error("[cron] swap failed:", errorMessage(err));
+        }
+
+        // Poll cross-chain pay-in orders. No local chain scan is needed: the
+        // provider reports when the USDT has been forwarded to settlement.
+        try {
+          const x = await runPayinTick(2);
+          if (x.checked > 0 || x.errors > 0) {
+            console.log(
+              `[cron] payin checked=${x.checked} finished=${x.finished} errors=${x.errors}`,
+            );
+          }
+        } catch (err) {
+          console.error("[cron] payin failed:", errorMessage(err));
         }
 
         // Auto-withdraw: pay merchants their balance minus the gateway

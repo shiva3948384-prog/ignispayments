@@ -16,6 +16,9 @@ type RecentPayment = {
   status: string;
   createdAt: Date;
   orderId: string | null;
+  payinSymbol?: string | null;
+  payinNetwork?: string | null;
+  payinAmount?: string | null;
 };
 
 function statusClass(status: string): string {
@@ -96,6 +99,9 @@ export default async function DashboardPage() {
           status: true,
           createdAt: true,
           orderId: true,
+          payinSymbol: true,
+          payinNetwork: true,
+          payinAmount: true,
         },
       })
       .catch(() => [] as RecentPayment[]),
@@ -247,34 +253,58 @@ export default async function DashboardPage() {
           </div>
         ) : (
           <div className="ov-list">
-            {latest.map((p) => (
-              <Link
-                className="ov-row"
-                key={p.id}
-                href={`/pay/${p.id}`}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={`/coins/${p.symbol.toLowerCase()}.svg`}
-                  alt={p.symbol}
-                  width={30}
-                  height={30}
-                />
-                <div className="ov-row-meta">
-                  <span className="ov-row-sym">{p.symbol}</span>
-                  <span className="ov-row-net">
-                    {p.network}
-                    {p.orderId ? ` · ${p.orderId}` : ""}
+            {latest.map((p) => {
+              const sym = p.payinSymbol ?? p.symbol;
+              const net = p.payinNetwork ? p.payinNetwork.toUpperCase() : p.network;
+              const amt = p.payinAmount ?? p.amount;
+              return (
+                <Link
+                  className="ov-row"
+                  key={p.id}
+                  href={`/pay/${p.id}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {p.payinSymbol ? (
+                    <span
+                      aria-hidden
+                      style={{
+                        width: 30,
+                        height: 30,
+                        borderRadius: "50%",
+                        background: "#e9e5f6",
+                        display: "inline-flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        fontSize: 12,
+                        fontWeight: 700,
+                      }}
+                    >
+                      {sym.slice(0, 1)}
+                    </span>
+                  ) : (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={`/coins/${p.symbol.toLowerCase()}.svg`}
+                      alt={p.symbol}
+                      width={30}
+                      height={30}
+                    />
+                  )}
+                  <div className="ov-row-meta">
+                    <span className="ov-row-sym">{sym}</span>
+                    <span className="ov-row-net">
+                      {net}
+                      {p.orderId ? ` · ${p.orderId}` : ""}
+                    </span>
+                  </div>
+                  <span className="ov-row-amt">
+                    {trimAmount(amt)} <small>{sym}</small>
                   </span>
-                </div>
-                <span className="ov-row-amt">
-                  {trimAmount(p.amount)} <small>{p.symbol}</small>
-                </span>
-                <span className={statusClass(p.status)}>{p.status}</span>
-              </Link>
-            ))}
+                  <span className={statusClass(p.status)}>{p.status}</span>
+                </Link>
+              );
+            })}
           </div>
         )}
       </div>

@@ -122,6 +122,9 @@ export default async function PaymentsPage({
             const mismatched = ["overpaid", "underpaid", "partially_paid"].includes(
               p.status,
             );
+            const paySymbol = p.payinSymbol ?? p.symbol;
+            const payAmount = p.payinAmount ?? p.amount;
+            const payNetwork = p.payinNetwork ? p.payinNetwork.toUpperCase() : p.network;
             return (
               <article
                 className="pay-card"
@@ -130,17 +133,36 @@ export default async function PaymentsPage({
               >
                 <div className="pay-card-top">
                   <span className="pay-coin">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={`/coins/${p.symbol.toLowerCase()}.svg`}
-                      alt={p.symbol}
-                      width={26}
-                      height={26}
-                    />
+                    {p.payinSymbol ? (
+                      <span
+                        aria-hidden
+                        style={{
+                          width: 26,
+                          height: 26,
+                          borderRadius: "50%",
+                          background: "#e9e5f6",
+                          display: "inline-flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          fontSize: 11,
+                          fontWeight: 700,
+                        }}
+                      >
+                        {paySymbol.slice(0, 1)}
+                      </span>
+                    ) : (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={`/coins/${p.symbol.toLowerCase()}.svg`}
+                        alt={p.symbol}
+                        width={26}
+                        height={26}
+                      />
+                    )}
                   </span>
                   <div>
-                    <div className="pay-sym">{p.symbol}</div>
-                    <div className="pay-net">{p.network}</div>
+                    <div className="pay-sym">{paySymbol}</div>
+                    <div className="pay-net">{payNetwork}</div>
                   </div>
                   <span className={statusClass(p.status)} style={{ marginLeft: "auto" }}>
                     {p.status}
@@ -148,7 +170,12 @@ export default async function PaymentsPage({
                 </div>
 
                 <div className="pay-amt">
-                  {trimAmount(p.amount)} <small>{p.symbol}</small>
+                  {trimAmount(payAmount)} <small>{paySymbol}</small>
+                  {p.payinSymbol ? (
+                    <div className="pay-rcvd">
+                      credits {trimAmount(p.amountReceived || p.amount)} USDT
+                    </div>
+                  ) : null}
                   {mismatched && (
                     <div className="pay-rcvd">received {trimAmount(p.amountReceived)}</div>
                   )}

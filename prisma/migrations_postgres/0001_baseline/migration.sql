@@ -73,6 +73,17 @@ CREATE TABLE "Payment" (
     "refundAddress" TEXT,
     "refundedAmount" TEXT NOT NULL DEFAULT '0',
     "cancelledAt" TIMESTAMP(3),
+    "provider" TEXT,
+    "providerRef" TEXT,
+    "providerStatus" TEXT,
+    "payinCurrencyId" TEXT,
+    "payinSymbol" TEXT,
+    "payinNetwork" TEXT,
+    "payinAddress" TEXT,
+    "payinAmount" TEXT,
+    "payinDecimals" INTEGER,
+    "providerToAmount" TEXT,
+    "quoteExpiresAt" TIMESTAMP(3),
     "expiresAt" TIMESTAMP(3) NOT NULL,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
@@ -265,6 +276,7 @@ CREATE INDEX "Payment_merchantId_createdAt_idx" ON "Payment"("merchantId", "crea
 
 -- CreateIndex
 CREATE INDEX "Payment_status_idx" ON "Payment"("status");
+CREATE INDEX "Payment_provider_status_idx" ON "Payment"("provider", "status");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "Payment_merchantId_orderId_key" ON "Payment"("merchantId", "orderId");
