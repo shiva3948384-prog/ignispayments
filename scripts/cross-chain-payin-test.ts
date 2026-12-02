@@ -149,6 +149,7 @@ async function main(): Promise<void> {
     const c = new ChangeNowPayinClient(http, BASE);
     const q = await c.quoteForUsd({ asset: { currency: "xrp", network: "xrp" }, targetUsd: "10" });
     check("fixed-fee quote reaches the target", Number(q.toAmount) >= 10, q.toAmount);
+    check("fixed-fee quote is not grossly over target", Number(q.toAmount) <= 10.2, q.toAmount);
     check("fixed-fee quote is above the minimum", Number(q.fromAmount) >= 0.01, q.fromAmount);
   }
 

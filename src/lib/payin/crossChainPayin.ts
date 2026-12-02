@@ -396,15 +396,31 @@ export class ChangeNowPayinClient {
       throw new PayinError("PAYIN_NO_QUOTE", "Pay-in provider returned no quote.");
     }
 
-    // One correction pass: fees make the relationship slightly non-linear.
-    if (units(toAmount) < targetUnits) {
-      fromScaled = ceilDiv(units(fromAmount) * targetUnits * 1001n, units(toAmount) * 1000n);
-      fromAmount = formatUnits18(fromScaled);
+    // Fees are fixed, so linear scaling overshoots when the minimum quote is
+    // fee-dominated. Adjust in both directions until the output is within ~2%
+    // of the target (or the provider minimum is reached).
+    const maxOut = (targetUnits * 102n) / 100n;
+    for (let i = 0; i < 4; i++) {
+      const toUnits = units(toAmount);
+      if (toUnits >= targetUnits && toUnits <= maxOut) break;
+
+      fromScaled =
+        toUnits < targetUnits
+          ? ceilDiv(units(fromAmount) * targetUnits * 1001n, toUnits * 1000n)
+          : ceilDiv(units(fromAmount) * targetUnits * 999n, toUnits * 1000n);
+      const clamped = fromScaled < units(minFromAmount);
+      if (clamped) fromScaled = units(minFromAmount);
+
+      const nextAmount = formatUnits18(fromScaled);
+      if (nextAmount === fromAmount) break;
+      fromAmount = nextAmount;
       data = await this.estimate(args.asset, fromAmount);
-      toAmount = asDecimal(data.toAmount);
-      if (!toAmount || !positiveDecimal(toAmount)) {
+      const nextTo = asDecimal(data.toAmount);
+      if (!nextTo || !positiveDecimal(nextTo)) {
         throw new PayinError("PAYIN_NO_QUOTE", "Pay-in provider returned no quote.");
       }
+      toAmount = nextTo;
+      if (clamped) break;
     }
 
     if (units(fromAmount) < units(minFromAmount)) {
