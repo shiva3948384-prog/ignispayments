@@ -101,7 +101,7 @@ export async function GET(
         currency: current.symbol,
         currency_id: current.currencyId,
         network: current.network,
-        address: current.address,
+        address: current.payinAddress ?? current.address,
         confirmations: current.confirmations,
         txid: current.txid,
         order_id: current.orderId,

@@ -5,7 +5,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { rateLimit, clientIp } from "@/lib/ratelimit";
 import { findCurrency } from "@/lib/currencies";
-import { resolveCurrency } from "@/lib/payments";
+import { resolveCurrency, crossChainPaymentAddress } from "@/lib/payments";
 import { deriveAddress } from "@/lib/wallet";
 import { quotePayment } from "@/lib/pricing";
 import { getSwapFeeBps } from "@/lib/settlement";
@@ -175,7 +175,7 @@ export async function POST(
         amount: quote.toAmount,
         feeAmount: "0",
         networkFee: "0",
-        address: order.payinAddress,
+        address: crossChainPaymentAddress(),
         provider: "changenow",
         providerRef: order.id,
         providerStatus: order.status,

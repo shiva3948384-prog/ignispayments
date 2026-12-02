@@ -108,7 +108,7 @@ export function buildPayload(
     currency: payment.symbol,
     currency_id: payment.currencyId,
     network: payment.network,
-    address: payment.address,
+    address: payment.payinAddress ?? payment.address,
     txid: payment.txid,
     confirmations: payment.confirmations,
     created_at: payment.createdAt.toISOString(),

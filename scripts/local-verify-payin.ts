@@ -57,10 +57,7 @@ async function main(): Promise<void> {
         createCount++;
         json({
           id: `mock-order-${createCount}`,
-          payinAddress:
-            createCount === 1
-              ? "rEb8TK3gBgk5auZkwc6sHnwrGVJH8DuaLh"
-              : `rMockPayinAddress${String(createCount).padStart(18, "0")}`,
+          payinAddress: "rEb8TK3gBgk5auZkwc6sHnwrGVJH8DuaLh",
           payinExtraId: "12345",
           payoutAddress: body.address,
           amount: body.fromAmount,
@@ -119,6 +116,11 @@ async function main(): Promise<void> {
     check("provider order id recorded", p.providerRef === "mock-order-1", p.providerRef ?? "");
     check("payin asset is XRP", p.payinCurrencyId === "xrp.xrp", p.payinCurrencyId ?? "");
     check("payin address is shown", p.payinAddress?.startsWith("r") ?? false, p.payinAddress ?? "");
+    check(
+      "internal address is unique and separate from the provider address",
+      p.address.startsWith("xchain:") && p.address !== p.payinAddress,
+      p.address,
+    );
     check("payin memo/tag is stored", p.payinExtraId === "12345", p.payinExtraId ?? "");
     check("payin amount is quoted", Number(p.payinAmount) > 0, p.payinAmount ?? "");
     check("accounting amount is USDT", p.currencyId === "USDT.BEP20" && p.symbol === "USDT");
@@ -144,6 +146,11 @@ async function main(): Promise<void> {
       orderId: orderId2,
       description: "local underpayment verification",
     });
+    check(
+      "provider address reuse is accepted",
+      created2.payment.payinAddress === p.payinAddress,
+      created2.payment.payinAddress ?? "",
+    );
     const second = await syncPayinPayment(created2.payment, { force: true });
     check("short settlement is underpaid", second.payment.status === "underpaid", second.payment.status);
     check("short settlement is not credited", second.payment.settledAt == null);

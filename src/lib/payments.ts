@@ -21,6 +21,19 @@ import { getSettlementDestination } from "./payout";
 const USD_DECIMALS = 18;
 
 /**
+ * Cross-chain payments store the provider's real deposit address in
+ * `payinAddress`. `Payment.address` is still `@unique`, and providers may reuse
+ * the same pay-in address across orders, so keep a unique internal token there.
+ */
+export function crossChainPaymentAddress(): string {
+  try {
+    return `xchain:${globalThis.crypto.randomUUID()}`;
+  } catch {
+    return `xchain:${Date.now()}_${Math.random().toString(36).slice(2, 12)}`;
+  }
+}
+
+/**
  * Smallest invoice the gateway accepts, in USD. Below this the buyer's gas +
  * swap fees dominate the payment, so we reject it up front with a clear error.
  */
@@ -334,7 +347,7 @@ async function createCrossChainPayment(
         toleranceAmount,
         netAmount: baseUsd,
         feeMode: "payer",
-        address: order.payinAddress,
+        address: crossChainPaymentAddress(),
         derivationIndex: index,
         status: "waiting",
         provider: "changenow",
@@ -469,7 +482,7 @@ export function serializePayment(p: Payment, baseUrl: string): SerializedPayment
   return {
     payment_id: p.id,
     status: p.status,
-    address: p.address,
+    address: p.payinAddress ?? p.address,
     amount: p.amount,
     amount_received: p.amountReceived,
     currency: p.symbol,
