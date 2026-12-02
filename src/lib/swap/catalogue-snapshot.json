@@ -1,9 +1,10 @@
 {
-  "generatedAt": "2026-12-01T17:37:08.943Z",
+  "generatedAt": "2026-12-02T07:05:23.909Z",
   "source": "https://api.changenow.io/v2/exchange/currencies?active=true&flow=standard",
   "settlement": "USDT.BEP20",
   "totalRows": 868,
   "fiatRows": 94,
+  "excludedBrandRows": 1,
   "assets": [
     {
       "ticker": "2z",
@@ -119,6 +120,11 @@
       "ticker": "aixbt",
       "name": "aixbt by Virtuals",
       "network": "base"
+    },
+    {
+      "ticker": "ake",
+      "name": "AKEDO",
+      "network": "bsc"
     },
     {
       "ticker": "akt",
@@ -269,6 +275,11 @@
       "ticker": "atlas",
       "name": "Star Atlas",
       "network": "sol"
+    },
+    {
+      "ticker": "atom",
+      "name": "Cosmos",
+      "network": "atom"
     },
     {
       "ticker": "auction",
@@ -947,11 +958,6 @@
     },
     {
       "ticker": "dia",
-      "name": "DIA (Binance Smart Chain)",
-      "network": "bsc"
-    },
-    {
-      "ticker": "dia",
       "name": "DIA",
       "network": "eth"
     },
@@ -1219,11 +1225,6 @@
       "ticker": "fartcoin",
       "name": "Fartcoin",
       "network": "sol"
-    },
-    {
-      "ticker": "fdusd",
-      "name": "First Digital USD",
-      "network": "eth"
     },
     {
       "ticker": "fet",
@@ -2229,11 +2230,6 @@
       "ticker": "not",
       "name": "Notcoin",
       "network": "ton"
-    },
-    {
-      "ticker": "now",
-      "name": "ChangeNOW Token (BEP-20)",
-      "network": "bsc"
     },
     {
       "ticker": "now",
@@ -3877,8 +3873,8 @@
     }
   ],
   "counts": {
-    "assets": 774,
-    "symbols": 649,
-    "networks": 69
+    "assets": 773,
+    "symbols": 650,
+    "networks": 70
   }
 }

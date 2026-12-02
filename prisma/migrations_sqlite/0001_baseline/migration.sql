@@ -144,6 +144,15 @@ CREATE TABLE "Withdrawal" (
     "merchantId" TEXT NOT NULL,
     "amount" TEXT NOT NULL,
     "address" TEXT NOT NULL,
+    "currencyId" TEXT NOT NULL DEFAULT 'USDT.BEP20',
+    "network" TEXT NOT NULL DEFAULT 'BEP20',
+    "provider" TEXT,
+    "providerRef" TEXT,
+    "payinAddress" TEXT,
+    "payinAmount" TEXT,
+    "quotedAmount" TEXT,
+    "quoteExpiresAt" DATETIME,
+    "depositTxid" TEXT,
     "status" TEXT NOT NULL DEFAULT 'pending',
     "txid" TEXT,
     "note" TEXT,
@@ -265,6 +274,7 @@ CREATE INDEX "Withdrawal_merchantId_createdAt_idx" ON "Withdrawal"("merchantId",
 
 -- CreateIndex
 CREATE INDEX "Withdrawal_status_idx" ON "Withdrawal"("status");
+CREATE INDEX "Withdrawal_providerRef_idx" ON "Withdrawal"("providerRef");
 
 -- CreateIndex
 CREATE INDEX "Refund_merchantId_createdAt_idx" ON "Refund"("merchantId", "createdAt");

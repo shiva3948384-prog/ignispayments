@@ -19,7 +19,7 @@ import { pageMetadata } from "@/lib/metadata";
 export const metadata = pageMetadata({
   title: "Supported cryptocurrencies",
   description:
-    "18 native assets accepted today, plus 649 cross-chain assets listed in ChangeNOW's active catalogue across 69 networks. Native payments settle in USDT-BEP20.",
+    "18 native assets accepted today, plus 650 cross-chain assets listed in our active cross-chain catalogue across 70 networks. Native payments settle in USDT-BEP20.",
   path: "/currencies",
 });
 
@@ -34,7 +34,7 @@ export default function CurrenciesPage() {
         <PageHero
           eyebrow={`${CURRENCIES.length} native + ${CROSS_CHAIN_SYMBOL_COUNT} catalogue`}
           title="Supported currencies"
-          lead={`Pay in the coin you already hold. ${CURRENCIES.length} native assets are accepted and settle directly today. A further ${CROSS_CHAIN_SYMBOL_COUNT} assets are listed in ChangeNOW's active catalogue and are being enabled for cross-chain checkout, converting to USDT on BNB Smart Chain (BEP20).`}
+          lead={`Pay in the coin you already hold. ${CURRENCIES.length} native assets are accepted and settle directly today. A further ${CROSS_CHAIN_SYMBOL_COUNT} assets are listed in our active cross-chain catalogue and are being enabled for cross-chain checkout, converting to USDT on BNB Smart Chain (BEP20).`}
         >
           <div className="chip-row">
             <span className="chip">USDT-BEP20 settlement</span>
@@ -109,12 +109,13 @@ export default function CurrenciesPage() {
         <section className="section container" id="cross-chain">
           <div className="section-head" style={{ marginBottom: 18 }}>
             <span className="eyebrow">Cross-chain catalogue</span>
-            <h2>{CROSS_CHAIN_SYMBOL_COUNT} assets in the ChangeNOW catalogue</h2>
+            <h2>{CROSS_CHAIN_SYMBOL_COUNT} assets in our cross-chain catalogue</h2>
             <p>
-              These assets are listed as active by ChangeNOW and are being enabled
-              for cross-chain checkout. An asset is accepted only once the
-              quote → deposit → USDT-BEP20 settlement path is live for it; until
-              then it is catalogue-only and cannot be paid through checkout.
+              These assets are listed as active in our cross-chain catalogue and
+              are being enabled for cross-chain checkout. An asset is accepted
+              only once the quote → deposit → USDT-BEP20 settlement path is live
+              for it; until then it is catalogue-only and cannot be paid through
+              checkout.
             </p>
           </div>
 
@@ -129,7 +130,7 @@ export default function CurrenciesPage() {
           <p className="muted small" style={{ marginTop: 14 }}>
             Catalogue listing is not live acceptance. Cross-chain minimums,
             network fees and the exact received amount are confirmed per payment
-            at quote time, and a payment is only final once the ChangeNOW order
+            at quote time, and a payment is only final once the cross-chain order
             settles to USDT-BEP20.
           </p>
         </section>
@@ -138,7 +139,7 @@ export default function CurrenciesPage() {
           <div className="cta-band">
             <h2>Need a coin that is not listed?</h2>
             <p>
-              The catalogue is refreshed from ChangeNOW&apos;s public asset list.
+              The catalogue is refreshed from our cross-chain asset list.
               If an asset is missing, contact us and we will check whether it can
               be added to the cross-chain route.
             </p>

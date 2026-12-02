@@ -31,7 +31,7 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "Which cryptocurrencies can my customers pay with?",
-    a: `18 native assets across major networks — including BTC, ETH, USDT, USDC, SOL, BNB, TRX, TON, DOGE, LTC, BCH, AVAX, POL, DAI and LINK — plus ${CROSS_CHAIN_SYMBOL_COUNT} assets listed in ChangeNOW's active catalogue. Cross-chain checkout for those catalogue assets is being enabled; they are not advertised as accepted until it is live.`,
+    a: `18 native assets across major networks — including BTC, ETH, USDT, USDC, SOL, BNB, TRX, TON, DOGE, LTC, BCH, AVAX, POL, DAI and LINK — plus ${CROSS_CHAIN_SYMBOL_COUNT} assets listed in our active cross-chain catalogue. Cross-chain checkout for those catalogue assets is being enabled; they are not advertised as accepted until it is live.`,
   },
   {
     q: "What fees does IgnisPayments charge?",
@@ -55,11 +55,11 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "Why choose IgnisPayments as a crypto payment gateway?",
-    a: `IgnisPayments combines one REST API, 18 native coins, ${CROSS_CHAIN_SYMBOL_COUNT} catalogue assets via ChangeNOW, USDT-BEP20 settlement and low, predictable fees — a flat $0.01 network fee plus a 0.5% swap fee — with instant on-chain withdrawals. Merchants integrate in minutes and never run a node or manage wallets.`,
+    a: `IgnisPayments combines one REST API, 18 native coins, ${CROSS_CHAIN_SYMBOL_COUNT} catalogue assets through cross-chain routing, USDT-BEP20 settlement and low, predictable fees — a flat $0.01 network fee plus a 0.5% swap fee — with instant on-chain withdrawals. Merchants integrate in minutes and never run a node or manage wallets.`,
   },
   {
     q: "How does IgnisPayments compare with other crypto payment gateways?",
-    a: `Instead of a percentage of every sale, IgnisPayments charges a flat $0.01 network fee per payment and a 0.5% swap fee only when a coin is converted to USDT. It accepts 18 native assets, lists ${CROSS_CHAIN_SYMBOL_COUNT} more in the ChangeNOW catalogue, settles every native invoice in USDT-BEP20, and exposes a single JSON endpoint with HMAC-signed webhooks.`,
+    a: `Instead of a percentage of every sale, IgnisPayments charges a flat $0.01 network fee per payment and a 0.5% swap fee only when a coin is converted to USDT. It accepts 18 native assets, lists ${CROSS_CHAIN_SYMBOL_COUNT} more in our cross-chain catalogue, settles every native invoice in USDT-BEP20, and exposes a single JSON endpoint with HMAC-signed webhooks.`,
   },
 ];
 
@@ -98,7 +98,7 @@ const FEATURES: { icon: IconName; title: string; body: string }[] = [
 
 const TRUST = [
   { icon: "shield" as IconName, label: "18 native assets", note: "Direct settlement" },
-  { icon: "globe" as IconName, label: `${CROSS_CHAIN_SYMBOL_COUNT} catalogue assets`, note: "Via ChangeNOW" },
+  { icon: "globe" as IconName, label: `${CROSS_CHAIN_SYMBOL_COUNT} catalogue assets`, note: "Cross-chain routing" },
   { icon: "webhook" as IconName, label: "Signed webhooks", note: "HMAC-SHA256 IPN" },
   { icon: "bolt" as IconName, label: "3s chain checks", note: "Real-time status" },
 ];
@@ -262,7 +262,7 @@ export default async function LandingPage() {
         provider: { "@id": `${SITE_URL}/#organization` },
         isPartOf: { "@id": `${SITE_URL}/#website` },
         featureList: [
-          `Accept 18 native cryptocurrencies through one REST API, with ${CROSS_CHAIN_SYMBOL_COUNT} more in the ChangeNOW catalogue`,
+          `Accept 18 native cryptocurrencies through one REST API, with ${CROSS_CHAIN_SYMBOL_COUNT} more in our cross-chain catalogue`,
           "Settle every payment in USDT-BEP20",
           "Flat $0.01 network fee per payment",
           "0.5% swap fee, 0% for USDT-BEP20",
@@ -344,7 +344,7 @@ export default async function LandingPage() {
             <p className="sub fade-up d2">
               Accept BTC, ETH, USDT, USDC, SOL, BNB and more through a single REST
               API. 18 native assets are accepted today; {CROSS_CHAIN_SYMBOL_COUNT}{" "}
-              more are in the ChangeNOW catalogue for cross-chain checkout. You
+              more are in our cross-chain catalogue for cross-chain checkout. You
               settle in USDT-BEP20.
             </p>
 
@@ -514,7 +514,7 @@ export default async function LandingPage() {
             ))}
           </div>
           <p className="muted" style={{ marginTop: 18 }}>
-            Plus <b>{CROSS_CHAIN_SYMBOL_COUNT}</b> assets in the ChangeNOW catalogue
+            Plus <b>{CROSS_CHAIN_SYMBOL_COUNT}</b> assets in our cross-chain catalogue
             ({CROSS_CHAIN_COUNT} asset/network pairs), being enabled for cross-chain
             checkout.{" "}
             <Link href="/currencies#cross-chain">See the full catalogue →</Link>
