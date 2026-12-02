@@ -13,6 +13,8 @@ import { isDemoMerchantEmail } from "@/lib/demo";
 import { paymentUri, paymentUriSupportsAmount } from "@/lib/payment-uri";
 import { txUrlPrefix } from "@/lib/explorer";
 import { parseUnits } from "@/lib/units";
+import { createPayinOrder, quotePayin, resolvePayinAsset } from "@/lib/payin/service";
+import { getSettlementDestination } from "@/lib/payout";
 
 // POST /api/pay/{id}/select — the buyer chooses which coin to pay with.
 //
@@ -80,17 +82,135 @@ export async function POST(
     return NextResponse.json({ error: "This payment has expired." }, { status: 409 });
   }
 
-  let currency;
+  let currency: ReturnType<typeof resolveCurrency> | null = null;
   try {
     currency = resolveCurrency(parsed.data.currency_id);
   } catch {
-    return NextResponse.json({ error: "Unsupported currency." }, { status: 400 });
+    currency = null;
+  }
+
+  if (!currency) {
+    let asset;
+    try {
+      asset = resolvePayinAsset(parsed.data.currency_id);
+    } catch (err) {
+      return NextResponse.json(
+        { error: (err as Error).message || "Unsupported currency." },
+        { status: 400 },
+      );
+    }
+    if (!asset) {
+      return NextResponse.json({ error: "Unsupported currency." }, { status: 400 });
+    }
+
+    // A provider order is a real address. Never create a second one for the
+    // same invoice: the buyer could fund the old address after the switch.
+    if (payment.providerRef) {
+      if (payment.payinCurrencyId === asset.id && payment.payinAddress) {
+        return NextResponse.json(await buildCrossChainView(payment), {
+          headers: { "Cache-Control": "no-store" },
+        });
+      }
+      return NextResponse.json(
+        {
+          error:
+            "This payment already has a cross-chain order. Cancel it and create a new invoice to change assets.",
+        },
+        { status: 409 },
+      );
+    }
+
+    let quote;
+    try {
+      quote = await quotePayin({ asset, baseUsd: payment.baseAmount });
+    } catch (err) {
+      const status = (err as { status?: number }).status ?? 503;
+      return NextResponse.json(
+        { error: (err as Error).message || "Could not quote this asset." },
+        { status },
+      );
+    }
+
+    let settlementAddress: string | null;
+    try {
+      settlementAddress = await getSettlementDestination();
+    } catch {
+      settlementAddress = null;
+    }
+    if (!settlementAddress) {
+      return NextResponse.json(
+        { error: "Cross-chain settlement is not configured." },
+        { status: 503 },
+      );
+    }
+
+    let order;
+    try {
+      order = await createPayinOrder({ asset, quote, settlementAddress });
+    } catch (err) {
+      const status = (err as { status?: number }).status ?? 503;
+      return NextResponse.json(
+        { error: (err as Error).message || "Could not create the pay-in order." },
+        { status },
+      );
+    }
+
+    const providerExpiry = quote.validUntil ? Date.parse(quote.validUntil) : NaN;
+    const expiresAt = new Date(
+      Math.max(
+        Date.now() + 60_000,
+        Number.isFinite(providerExpiry)
+          ? Math.min(payment.expiresAt.getTime(), providerExpiry)
+          : payment.expiresAt.getTime(),
+      ),
+    );
+
+    const updated = await prisma.payment.update({
+      where: { id: payment.id },
+      data: {
+        currencyId: "USDT.BEP20",
+        symbol: "USDT",
+        network: "BEP20",
+        decimals: 18,
+        amount: quote.toAmount,
+        feeAmount: "0",
+        networkFee: "0",
+        address: order.payinAddress,
+        provider: "changenow",
+        providerRef: order.id,
+        providerStatus: order.status,
+        payinCurrencyId: asset.id,
+        payinSymbol: asset.ticker.toUpperCase(),
+        payinNetwork: asset.network,
+        payinAddress: order.payinAddress,
+        payinAmount: order.fromAmount,
+        payinExtraId: order.payinExtraId ?? null,
+        providerToAmount: order.toAmount ?? quote.toAmount,
+        quoteExpiresAt: quote.validUntil ? new Date(quote.validUntil) : null,
+        expiresAt,
+      },
+    });
+
+    return NextResponse.json(await buildCrossChainView(updated), {
+      headers: { "Cache-Control": "no-store" },
+    });
   }
 
   // Same coin: nothing to do, return the current view.
   if (payment.currencyId === currency.id) {
     const view = await buildView(payment, currency);
     return NextResponse.json(view, { headers: { "Cache-Control": "no-store" } });
+  }
+
+  // Switching away from a live provider order would orphan its address.
+  if (payment.providerRef) {
+    return NextResponse.json(
+      {
+        error:
+          "This payment already has a cross-chain order. Cancel it and create a new invoice to change assets.",
+      },
+      { status: 409 },
+    );
   }
 
   let quote;
@@ -127,6 +247,16 @@ export async function POST(
       networkFee: quote.gasFee,
       feeAmount: quote.swapFee,
       address: derived.address,
+      provider: null,
+      providerRef: null,
+      providerStatus: null,
+      payinCurrencyId: null,
+      payinSymbol: null,
+      payinNetwork: null,
+      payinAddress: null,
+      payinAmount: null,
+      providerToAmount: null,
+      quoteExpiresAt: null,
     },
   });
 
@@ -189,5 +319,51 @@ async function buildView(
     gas_fee_usd: quote?.gasFeeUsd ?? null,
     swap_fee_usd: quote?.swapFeeUsd ?? null,
     total_usd: quote?.totalUsd ?? null,
+  };
+}
+
+/** View for a payment whose buyer pays a catalogue asset via the provider. */
+async function buildCrossChainView(payment: {
+  id: string;
+  status: string;
+  baseAmount: string;
+  amount: string;
+  payinSymbol: string | null;
+  payinCurrencyId: string | null;
+  payinNetwork: string | null;
+  payinAddress: string | null;
+  payinAmount: string | null;
+  payinExtraId: string | null;
+  expiresAt: Date;
+}) {
+  const address = payment.payinAddress ?? "";
+  const amount = payment.payinAmount ?? "";
+  const qr = await QRCode.toDataURL(address, QR_OPTIONS);
+  return {
+    payment_id: payment.id,
+    status: payment.status,
+    amount,
+    currency: payment.payinSymbol ?? "",
+    currency_id: payment.payinCurrencyId ?? "",
+    network: (payment.payinNetwork ?? "").toUpperCase(),
+    address,
+    coin_name: payment.payinSymbol ?? "",
+    logo: "",
+    min_confirmations: 1,
+    explorer_tx_prefix: null,
+    qr,
+    qr_uri: null,
+    qr_amount_supported: false,
+    payment_uri: address,
+    expires_at: payment.expiresAt.toISOString(),
+    base_usd: payment.baseAmount,
+    gas_fee: "0",
+    swap_fee: "0",
+    gas_fee_usd: null,
+    swap_fee_usd: null,
+    total_usd: null,
+    cross_chain: true,
+    expected_usdt: payment.amount,
+    extra_id: payment.payinExtraId ?? null,
   };
 }

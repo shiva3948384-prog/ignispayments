@@ -1,0 +1,73 @@
+{
+  "generatedAt": "2026-12-01T17:11:28.381Z",
+  "mode": "READ_ONLY_NO_KEY_NO_FUNDS",
+  "source": "https://api.changenow.io/v2",
+  "currencies": {
+    "rows": 868,
+    "distinctSymbols": 740,
+    "distinctSymbolNetwork": 868,
+    "fiatRows": 94,
+    "meets350DistinctSymbols": true
+  },
+  "settlement": {
+    "asset": "USDT.BEP20",
+    "currency": "usdt",
+    "network": "bsc",
+    "present": true
+  },
+  "minAmountSamples": [
+    {
+      "currency": "btc",
+      "network": "btc",
+      "httpStatus": 200,
+      "minAmount": 0.0000162,
+      "ok": true
+    },
+    {
+      "currency": "eth",
+      "network": "eth",
+      "httpStatus": 200,
+      "minAmount": 0.0001549,
+      "ok": true
+    },
+    {
+      "currency": "xrp",
+      "network": "xrp",
+      "httpStatus": 200,
+      "minAmount": 0.040113,
+      "ok": true
+    },
+    {
+      "currency": "sol",
+      "network": "sol",
+      "httpStatus": 200,
+      "minAmount": 0.00525,
+      "ok": true
+    },
+    {
+      "currency": "doge",
+      "network": "doge",
+      "httpStatus": 200,
+      "minAmount": 12.7735637,
+      "ok": true
+    },
+    {
+      "currency": "ada",
+      "network": "ada",
+      "httpStatus": 200,
+      "minAmount": 3.15,
+      "ok": true
+    }
+  ],
+  "estimateWithoutKey": {
+    "httpStatus": 401,
+    "body": "Unauthorized",
+    "interpretation": "order/quote path requires CHANGENOW_API_KEY"
+  },
+  "acceptance": {
+    "catalogueVerifiedReadOnly": true,
+    "orderCreationReady": false,
+    "advertisedAsLive": false,
+    "reason": "No CHANGENOW_API_KEY is configured; a currency is not 'accepted' until the order + settlement path is exercised."
+  }
+}

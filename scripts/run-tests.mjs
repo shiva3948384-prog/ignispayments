@@ -34,6 +34,10 @@ const tests = [
   "scripts/payouts-test.ts",
   "scripts/swap-router-test.ts",
   "scripts/catalogue-test.ts",
+  "scripts/multi-asset-payout-test.ts",
+  "scripts/cross-asset-payout-test.ts",
+  "scripts/cross-chain-payin-test.ts",
+  "scripts/payin-evaluate-test.ts",
 ];
 
 const results = [];

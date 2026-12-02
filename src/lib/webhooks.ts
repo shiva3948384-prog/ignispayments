@@ -82,6 +82,15 @@ export type WebhookPayload = {
   confirmations: number;
   created_at: string;
   updated_at: string;
+  /** Cross-chain pay-in details (null for native on-chain payments). */
+  provider: string | null;
+  payin_currency: string | null;
+  payin_currency_id: string | null;
+  payin_network: string | null;
+  payin_address: string | null;
+  payin_amount: string | null;
+  payin_extra_id: string | null;
+  expected_usdt: string | null;
 };
 
 export function buildPayload(
@@ -104,6 +113,14 @@ export function buildPayload(
     confirmations: payment.confirmations,
     created_at: payment.createdAt.toISOString(),
     updated_at: payment.updatedAt.toISOString(),
+    provider: payment.provider ?? null,
+    payin_currency: payment.payinSymbol ?? null,
+    payin_currency_id: payment.payinCurrencyId ?? null,
+    payin_network: payment.payinNetwork ?? null,
+    payin_address: payment.payinAddress ?? null,
+    payin_amount: payment.payinAmount ?? null,
+    payin_extra_id: payment.payinExtraId ?? null,
+    expected_usdt: payment.provider ? payment.amount : null,
     ...(extra ?? {}),
   };
 }
@@ -246,6 +263,14 @@ export async function sendTestWebhook(merchantId: string, url: string): Promise<
     confirmations: 19,
     created_at: now,
     updated_at: now,
+    provider: null,
+    payin_currency: null,
+    payin_currency_id: null,
+    payin_network: null,
+    payin_address: null,
+    payin_amount: null,
+    payin_extra_id: null,
+    expected_usdt: null,
   };
   const delivery = await prisma.webhookDelivery.create({
     data: {

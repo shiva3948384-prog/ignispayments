@@ -3,13 +3,19 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-export function WithdrawalActions({ id }: { id: string }) {
+export function WithdrawalActions({
+  id,
+  canPay = false,
+}: {
+  id: string;
+  canPay?: boolean;
+}) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [txid, setTxid] = useState("");
   const [err, setErr] = useState<string | null>(null);
 
-  async function act(action: "paid" | "rejected") {
+  async function act(action: "paid" | "rejected" | "pay") {
     if (busy) return;
     setBusy(true);
     setErr(null);
@@ -21,8 +27,11 @@ export function WithdrawalActions({ id }: { id: string }) {
       });
       const json = await res.json();
       if (!res.ok) {
-        setErr(json.error ?? "Failed.");
+        setErr(json.error ?? json.reason ?? "Failed.");
         return;
+      }
+      if (json.reason && !String(json.reason).includes("processing")) {
+        setErr(String(json.reason));
       }
       router.refresh();
     } catch {
@@ -43,7 +52,17 @@ export function WithdrawalActions({ id }: { id: string }) {
         autoComplete="off"
         spellCheck={false}
       />
-      <div className="row" style={{ gap: 6 }}>
+      <div className="row" style={{ gap: 6, flexWrap: "wrap" }}>
+        {canPay && (
+          <button
+            className="btn btn-sm"
+            type="button"
+            onClick={() => act("pay")}
+            disabled={busy}
+          >
+            Pay cross-chain
+          </button>
+        )}
         <button
           className="btn btn-sm btn-primary"
           type="button"
