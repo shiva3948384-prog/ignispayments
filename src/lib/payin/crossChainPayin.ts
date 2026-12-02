@@ -72,6 +72,8 @@ export interface PayinOrder {
   toAmount?: string;
   status: string;
   validUntil?: string;
+  /** Memo/destination tag required by some pay-in networks. */
+  payinExtraId?: string;
   raw: Record<string, unknown>;
 }
 
@@ -497,6 +499,7 @@ export class ChangeNowPayinClient {
       toAmount: asDecimal(data.toAmount),
       status: pickString(data, "status") ?? "waiting",
       validUntil: pickString(data, "validUntil"),
+      payinExtraId: pickString(data, "payinExtraId", "payinTag", "memo"),
       raw: data,
     };
   }

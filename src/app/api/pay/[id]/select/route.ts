@@ -184,6 +184,7 @@ export async function POST(
         payinNetwork: asset.network,
         payinAddress: order.payinAddress,
         payinAmount: order.fromAmount,
+        payinExtraId: order.payinExtraId ?? null,
         providerToAmount: order.toAmount ?? quote.toAmount,
         quoteExpiresAt: quote.validUntil ? new Date(quote.validUntil) : null,
         expiresAt,
@@ -332,6 +333,7 @@ async function buildCrossChainView(payment: {
   payinNetwork: string | null;
   payinAddress: string | null;
   payinAmount: string | null;
+  payinExtraId: string | null;
   expiresAt: Date;
 }) {
   const address = payment.payinAddress ?? "";
@@ -362,5 +364,6 @@ async function buildCrossChainView(payment: {
     total_usd: null,
     cross_chain: true,
     expected_usdt: payment.amount,
+    extra_id: payment.payinExtraId ?? null,
   };
 }

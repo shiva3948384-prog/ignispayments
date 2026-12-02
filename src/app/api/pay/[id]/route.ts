@@ -116,6 +116,7 @@ export async function GET(
         payin_currency_id: current.payinCurrencyId ?? null,
         payin_network: current.payinNetwork ?? null,
         payin_amount: current.payinAmount ?? null,
+        payin_extra_id: current.payinExtraId ?? null,
         payin_address: current.payinAddress ?? null,
         expected_usdt: current.provider ? current.amount : null,
         /** True when this response walked the chain (vs. a cached status read). */

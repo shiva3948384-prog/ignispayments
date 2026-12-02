@@ -31,6 +31,8 @@ export type CheckoutView = {
   cross_chain?: boolean;
   /** Expected USDT-BEP20 settlement for a cross-chain order. */
   expected_usdt?: string;
+  /** Memo/destination tag required by some pay-in networks. */
+  extra_id?: string | null;
 };
 
 export type CoinOption = {
@@ -158,6 +160,7 @@ function viewFromJson(d: {
   total_usd?: string | null;
   cross_chain?: boolean;
   expected_usdt?: string;
+  extra_id?: string | null;
 }): CheckoutView {
   return {
     status: d.status ?? "waiting",
@@ -182,6 +185,7 @@ function viewFromJson(d: {
     total_usd: d.total_usd ?? null,
     cross_chain: d.cross_chain ?? false,
     expected_usdt: d.expected_usdt,
+    extra_id: d.extra_id ?? null,
   };
 }
 
@@ -194,7 +198,7 @@ export function CheckoutClient(p: Props) {
     txid: null,
     refund_address: null,
   });
-  const [copied, setCopied] = useState<"address" | "amount" | "ref" | null>(null);
+  const [copied, setCopied] = useState<"address" | "amount" | "ref" | "extra" | null>(null);
   const [qrMode, setQrMode] = useState<"address" | "amount">(
     p.initial.qr_uri && p.initial.qr_amount_supported ? "amount" : "address",
   );
@@ -286,9 +290,15 @@ export function CheckoutClient(p: Props) {
     }
   }, [shouldReturn, p.successUrl]);
 
-  async function copy(what: "address" | "amount" | "ref") {
+  async function copy(what: "address" | "amount" | "ref" | "extra") {
     const value =
-      what === "address" ? view.address : what === "amount" ? view.amount : p.id;
+      what === "address"
+        ? view.address
+        : what === "amount"
+          ? view.amount
+          : what === "extra"
+            ? view.extra_id ?? ""
+            : p.id;
     try {
       await navigator.clipboard?.writeText(value);
     } catch {
@@ -830,6 +840,20 @@ export function CheckoutClient(p: Props) {
               {copied === "address" ? <Icon name="check" size={14} /> : "Copy"}
             </button>
           </div>
+
+          {view.extra_id ? (
+            <>
+              <div className="addr-label" style={{ marginTop: 14 }}>
+                Memo / destination tag (required)
+              </div>
+              <div className="addr-row">
+                <div className="code">{view.extra_id}</div>
+                <button className="btn btn-sm" onClick={() => copy("extra")}>
+                  {copied === "extra" ? <Icon name="check" size={14} /> : "Copy"}
+                </button>
+              </div>
+            </>
+          ) : null}
 
           <div className="between" style={{ marginTop: 16 }}>
             <span className="countdown">

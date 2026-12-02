@@ -154,6 +154,7 @@ model Payment {
   payinNetwork     String?
   payinAddress     String?
   payinAmount      String?
+  payinExtraId     String?
   payinDecimals    Int?
   providerToAmount String?
   quoteExpiresAt   DateTime?

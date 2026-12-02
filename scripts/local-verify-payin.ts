@@ -61,6 +61,7 @@ async function main(): Promise<void> {
             createCount === 1
               ? "rEb8TK3gBgk5auZkwc6sHnwrGVJH8DuaLh"
               : `rMockPayinAddress${String(createCount).padStart(18, "0")}`,
+          payinExtraId: "12345",
           payoutAddress: body.address,
           amount: body.fromAmount,
           toAmount: "10.01",
@@ -118,6 +119,7 @@ async function main(): Promise<void> {
     check("provider order id recorded", p.providerRef === "mock-order-1", p.providerRef ?? "");
     check("payin asset is XRP", p.payinCurrencyId === "xrp.xrp", p.payinCurrencyId ?? "");
     check("payin address is shown", p.payinAddress?.startsWith("r") ?? false, p.payinAddress ?? "");
+    check("payin memo/tag is stored", p.payinExtraId === "12345", p.payinExtraId ?? "");
     check("payin amount is quoted", Number(p.payinAmount) > 0, p.payinAmount ?? "");
     check("accounting amount is USDT", p.currencyId === "USDT.BEP20" && p.symbol === "USDT");
     check("expected USDT is stored", Number(p.amount) >= 10, p.amount);

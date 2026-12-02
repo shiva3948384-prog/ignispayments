@@ -144,6 +144,7 @@ export default async function PayPage({
           total_usd: null,
           cross_chain: isCross,
           expected_usdt: isCross ? payment.amount : undefined,
+          extra_id: isCross ? payment.payinExtraId : null,
         }}
       />
     </div>

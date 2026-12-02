@@ -89,6 +89,7 @@ export type WebhookPayload = {
   payin_network: string | null;
   payin_address: string | null;
   payin_amount: string | null;
+  payin_extra_id: string | null;
   expected_usdt: string | null;
 };
 
@@ -118,6 +119,7 @@ export function buildPayload(
     payin_network: payment.payinNetwork ?? null,
     payin_address: payment.payinAddress ?? null,
     payin_amount: payment.payinAmount ?? null,
+    payin_extra_id: payment.payinExtraId ?? null,
     expected_usdt: payment.provider ? payment.amount : null,
     ...(extra ?? {}),
   };
@@ -267,6 +269,7 @@ export async function sendTestWebhook(merchantId: string, url: string): Promise<
     payin_network: null,
     payin_address: null,
     payin_amount: null,
+    payin_extra_id: null,
     expected_usdt: null,
   };
   const delivery = await prisma.webhookDelivery.create({

@@ -242,6 +242,7 @@ async function main(): Promise<void> {
           body: {
             id: "order-1",
             payinAddress: "rEb8TK3gBgk5auZkwc6sHnwrGVJH8DuaLh",
+            payinExtraId: "12345",
             amount: "13.2",
             toAmount: "10.01",
             status: "waiting",
@@ -272,6 +273,7 @@ async function main(): Promise<void> {
     eq("payin address can be non-EVM", o.payinAddress.startsWith("r"), true);
     eq("order output", o.toAmount, "10.01");
     eq("order status", o.status, "waiting");
+    eq("order memo/tag", o.payinExtraId, "12345");
   }
 
   {

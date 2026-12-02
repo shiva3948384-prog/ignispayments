@@ -75,6 +75,7 @@ CREATE TABLE "Payment" (
     "payinNetwork" TEXT,
     "payinAddress" TEXT,
     "payinAmount" TEXT,
+    "payinExtraId" TEXT,
     "payinDecimals" INTEGER,
     "providerToAmount" TEXT,
     "quoteExpiresAt" DATETIME,

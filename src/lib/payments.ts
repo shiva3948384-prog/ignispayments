@@ -345,6 +345,7 @@ async function createCrossChainPayment(
         payinNetwork: asset.network,
         payinAddress: order.payinAddress,
         payinAmount: order.fromAmount,
+        payinExtraId: order.payinExtraId ?? null,
         providerToAmount: order.toAmount ?? quote.toAmount,
         quoteExpiresAt: quote.validUntil ? new Date(quote.validUntil) : null,
         callbackUrl: input.callbackUrl ?? null,
@@ -460,6 +461,7 @@ export type SerializedPayment = {
   payin_network: string | null;
   payin_address: string | null;
   payin_amount: string | null;
+  payin_extra_id: string | null;
   expected_usdt: string | null;
 };
 
@@ -497,6 +499,7 @@ export function serializePayment(p: Payment, baseUrl: string): SerializedPayment
     payin_network: p.payinNetwork ?? null,
     payin_address: p.payinAddress ?? null,
     payin_amount: p.payinAmount ?? null,
+    payin_extra_id: p.payinExtraId ?? null,
     expected_usdt: p.provider ? p.amount : null,
   };
 }
